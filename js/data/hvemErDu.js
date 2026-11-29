@@ -17,6 +17,19 @@
  *   multiChoice - flere valg; `eksklusiv: true` på et valg = "ingen af de andre"
  *   eftersyn    - tre ja/nej-spørgsmål (`spoergsmaal`); motoren giver svaret
  *   skriv       - tekstfelter (`fields`), evt. med startsætning og status-valg
+ *   ordKort     - ord, der vælges til og fra, plus "Mit eget ord" (3.2, 4.2)
+ *   udvalg      - vælg mellem `min` og `max` af de ord, hun har valgt (3.3, 4.3)
+ *   samling     - hendes værdier eller træk som kort, plus status-valg (3.6, 4.6)
+ *   rolleTjek   - "Kan du være det?" med fjern / beskriv igen (4.5)
+ *
+ * GENTAGNE BOBLER: en boble med `gentages: "vaerdier"` (3.4) eller
+ * `gentages: "personlighed"` (4.4) vises én gang pr. værdi/træk. Motoren
+ * giver dem id'erne "3.4-0", "3.4-1" ... og sætter navnet ind, hvor der står
+ * {navn}.
+ *
+ * Flere valgfrie felter på "skriv":
+ *   eksempel  - { tekst, kunFoerste } et eksempel, der kan foldes ud
+ *   springOver - { tekst, somKnap } et lille link (eller en knap), der går videre uden at udfylde
  *
  * Valgfrie påhæng (virker på alle typer):
  *   guideLine + guideAvatar  - 💬-linje som guide-boble (js/components/guide.js)
@@ -405,6 +418,349 @@ export const BOBLER = {
         ideBank: { tekst: "Fik du en tanke om en metode eller et budskab? Læg den i idé-banken, så venter den på dig." },
         nextButtonText: "Videre til dine værdier",
         next: null /* motoren: 3E.1 (værdier valgt i 1.5) eller 3.1 */
+    },
+
+    /*---- Modul 3 — Dine værdier. Vej: Eftersyn (værdier valgt i 1.5) ----*/
+
+    "3E.1": {
+        id: "3E.1", modul: 3, type: "skriv",
+        heading: "Skriv dine værdier her",
+        paragraphs: ["Skriv de værdier, du allerede arbejder ud fra. Et ord eller en kort sætning for hver er nok."],
+        /*---- Op til syv felter. Flere end fem er tilladt her; 3E.2 tager fat på det ----*/
+        fields: [
+            { id: "vaerdi1", label: "Værdi", kort: true },
+            { id: "vaerdi2", label: "Værdi", kort: true },
+            { id: "vaerdi3", label: "Værdi", kort: true },
+            { id: "vaerdi4", label: "Værdi", kort: true },
+            { id: "vaerdi5", label: "Værdi", kort: true },
+            { id: "vaerdi6", label: "Værdi", kort: true },
+            { id: "vaerdi7", label: "Værdi", kort: true }
+        ],
+        kraeverTekst: true,
+        liste: true,
+        answerKey: "vaerdiNavne",
+        nextButtonText: "Lad os kigge på dem",
+        next: "3E.2"
+    },
+    "3E.2": {
+        id: "3E.2", modul: 3, type: "eftersyn",
+        heading: "Kan de bruges?",
+        paragraphs: ["Tre små spørgsmål om dine værdier som helhed."],
+        /*---- Id'erne er felterne i `vaerdiEftersyn` ----*/
+        spoergsmaal: [
+            { id: "betydning", tekst: "Ved jeg, hvad hver af dem betyder for min praksis – ikke bare som ord?" },
+            { id: "klientOplever", tekst: "Kan jeg pege på, hvordan en klient oplever dem, når hun er hos mig?", nystartet: "Kan jeg beskrive, hvad en klient skal kunne mærke af dem?" },
+            { id: "hjulpetValg", tekst: "Har de hjulpet mig med at sige ja eller nej til noget?", nystartet: "Har de hjulpet mig med at vælge noget til eller fra, fx mens jeg har bygget min praksis op?" }
+        ],
+        /*---- Tre udfald (motoren vælger i eftersynRespons()). Knappernes id'er bruges i customNext() og applySideEffects() ----*/
+        responser: {
+            alleJa: {
+                tekst: "Så har du værdier, der er i brug. Du kender dem godt – vil du også skrive, hvad de betyder for dig, så det står i din brandguide?",
+                knapper: [
+                    { id: "skrivInd", text: "Ja, lad mig skrive det ind" },
+                    { id: "gemNavne", text: "Gem bare navnene" }
+                ]
+            },
+            /*---- Tre gange ja, men flere end fem værdier ----*/
+            alleJaMange: {
+                tekst: "Dine værdier virker. Der er bare mange af dem, og det kan gøre dem sværere at prioritere efter. Vil du vælge de 3–5 vigtigste?",
+                knapper: [
+                    { id: "prioriter", text: "Ja, lad os prioritere" },
+                    { id: "beholdAlle", text: "Nej, de bliver alle sammen" }
+                ]
+            },
+            nogleNej: {
+                tekst: "Det er helt almindeligt. Mange har gode værdier, de aldrig har haft tid til at fylde ud. Vil du arbejde lidt med dem?",
+                knapper: [
+                    { id: "fyldUd", text: "Ja, lad os fylde dem ud" },
+                    { id: "godtNok", text: "Det er godt nok for nu" }
+                ]
+            }
+        },
+        answerKey: "vaerdiEftersyn",
+        next: null /* motoren: skrivInd → 3.4; gemNavne/beholdAlle/godtNok → 3.5; prioriter → 3.3; fyldUd → 3.3 (flere end fem) eller 3.4 */
+    },
+
+    /*---- Modul 3 — Vej: Hele vejen ----*/
+
+    "3.1": {
+        id: "3.1", modul: 3, type: "text",
+        heading: "Værdier, der kan bruges",
+        paragraphs: [
+            "En værdi er noget, din praksis står på. Ikke et ord, der lyder godt, men noget, du kan mærke, når du skal vælge. Derfor tager vi det i tre trin: først finder du de ord, der siger dig noget, så vælger du de vigtigste, og til sidst fylder du dem ud, så de kan bruges i hverdagen."
+        ],
+        nextButtonText: "Vis mig ordene",
+        next: "3.2"
+    },
+    "3.2": {
+        id: "3.2", modul: 3, type: "ordKort",
+        heading: "Hvilke ord siger dig noget?",
+        paragraphs: [
+            "Her er en række ord, som mange behandlere bruger om deres praksis. Tryk på dem, der siger dig noget. Vælg så mange, du vil – vi sorterer bagefter. Mangler du et ord, så skriv det selv."
+        ],
+        /*---- Værdi-ordene. Ret, tilføj eller fjern ord her (Heidi 2026-11-27: listen skal ligge i datafilen) ----*/
+        ord: ["nærvær", "tryghed", "ro", "ærlighed", "faglighed", "grundighed", "enkelhed", "respekt", "ligeværd", "omsorg", "nysgerrighed", "mod", "frihed", "fordybelse", "humor", "glæde", "åbenhed", "tillid", "ansvar", "kvalitet", "tilgængelighed", "fællesskab", "balance", "naturlighed"],
+        egetOrd: "Mit eget ord",
+        /*---- Den lille, grå linje, når hun har valgt et af de ord, mange bruger ----*/
+        almindeligeOrd: ["nærvær", "tryghed", "omsorg"],
+        almindeligLinje: "Det er helt fint at vælge et ord, mange andre også bruger. Det, der gør det til dit, er det, du fylder i det om lidt.",
+        /*---- Færre end `anbefaletMin` ord: svaret og de to knapper, når hun trykker "Videre". {antal} erstattes med antallet ----*/
+        anbefaletMin: 3,
+        faerre: {
+            tekst: "Du har valgt {antal}. Vi anbefaler tre til fem, så du har lidt at vælge imellem, når det bliver svært. Vil du kigge efter et par ord mere, eller fortsætte med dem, du har?",
+            kigMere: "Jeg kigger lidt mere",
+            fortsaet: "Jeg fortsætter med dem, jeg har"
+        },
+        answerKey: "vaerdiKort",
+        nextButtonText: "Videre",
+        next: null /* motoren: flere end fem → 3.3; ellers 3.4 (én boble pr. værdi) */
+    },
+    "3.3": {
+        id: "3.3", modul: 3, type: "udvalg",
+        heading: "De vigtigste",
+        paragraphs: [
+            "Nu skal vi ned på 3–5. Forestil dig, at du står over for en svær beslutning i din praksis. Måske et samarbejde, der lyder spændende, men ikke helt føles rigtigt. Hvilke værdier vil du helst kunne se tilbage på og vide, at du ikke gik på kompromis med? Vælg dem."
+        ],
+        /*---- Eftersyns-udgaven: når hun kommer fra tjekket af sine egne værdier (motoren vælger i resolveContent()) ----*/
+        paragraphsEftersyn: [
+            "Samme øvelse: forestil dig en svær beslutning i din praksis. Hvilke af dine værdier vil du helst kunne se tilbage på og vide, at du holdt fast i? Vælg 3–5."
+        ],
+        min: 3,
+        max: 5,
+        /*---- Vises, hvis hun prøver at vælge et sjette ----*/
+        maxBesked: "Det er svært at vælge fra. De andre ord forsvinder ikke – de er stadig en del af dig. Vi vælger bare dem, du vil lade dine beslutninger hvile på.",
+        answerKey: "vaerdiUdvalg",
+        nextButtonText: "Det er dem",
+        next: null /* motoren: 3.4 (én boble pr. valgt værdi) */
+    },
+    /*---- ÉN boble pr. værdi: motoren laver "3.4-0", "3.4-1" ... ud fra hendes værdier (`gentages`). {navn} erstattes med værdiens navn. Eksemplet vises kun i den første, idé-bank-hintet kun i den sidste ----*/
+    "3.4": {
+        id: "3.4", modul: 3, type: "skriv", gentages: "vaerdier",
+        heading: "{navn}",
+        paragraphs: ["Tre spørgsmål til <strong>{navn}</strong>. Korte svar er nok."],
+        eksempel: {
+            kunFoerste: true,
+            tekst: "Sådan kunne Lise, zoneterapeut, fylde <strong>ro</strong> ud: \"Ro betyder, at ingen skal skynde sig hos mig. Klienten mærker det ved, at der altid er tid til at lande, før vi går i gang. Derfor booker jeg aldrig behandlinger tæt efter hinanden, og jeg siger nej til at have travle drop-in-dage.\""
+        },
+        fields: [
+            { id: "betydning", rows: 3, label: "Hvad betyder det for dig og din praksis?", startsaetning: "For mig betyder {navn} …" },
+            {
+                id: "handling", rows: 3, label: "Hvordan kan det ses i det, du gør – hvad oplever klienten?", startsaetning: "Klienten mærker det ved, at …",
+                nystartet: { label: "Hvordan skal det kunne ses – hvad skal klienten kunne mærke?", startsaetning: "Klienten skal kunne mærke det ved, at …" }
+            },
+            {
+                id: "valg", rows: 3, label: "Hvad betyder det for dine valg – hvad vælger du til og fra?", startsaetning: "Derfor vælger jeg … og siger nej til …",
+                nystartet: { startsaetning: "Derfor vil jeg vælge … og sige nej til …" }
+            }
+        ],
+        /*---- Det lille link: værdien gemmes som hypotese uden udfyldning ----*/
+        springOver: { tekst: "Jeg springer denne over for nu" },
+        ideBank: { kunSidste: true, tekst: "Var der et ord, der dukkede op undervejs? Læg det i idé-banken – det kan blive til en overskrift eller en del af et navn." },
+        nextButtonText: "Videre",
+        next: null /* styret af værdi-køen: næste værdi, eller 3.5 efter den sidste (eller tilbage til 3.6, hvis hun kom derfra for at rette) */
+    },
+    "3.5": {
+        id: "3.5", modul: 3, type: "skriv",
+        heading: "Og det, din praksis ikke skal forbindes med",
+        paragraphs: [
+            "Nogle gange er det lettere at sige, hvad man <em>ikke</em> vil være. Er der noget, du ikke vil have, at din praksis bliver forbundet med? Det kan være en bestemt tone, et løfte, en måde at sælge på eller noget helt fjerde. Det er helt frivilligt, men det kan blive nyttigt senere."
+        ],
+        fields: [
+            { id: "ikkeForbindes1", kort: true, startsaetning: "Min praksis skal ikke forbindes med …" },
+            { id: "ikkeForbindes2", kort: true, startsaetning: "Min praksis skal ikke forbindes med …" },
+            { id: "ikkeForbindes3", kort: true, startsaetning: "Min praksis skal ikke forbindes med …" }
+        ],
+        liste: true,
+        springOver: { tekst: "Spring over", somKnap: true },
+        answerKey: "ikkeForbindes",
+        nextButtonText: "Videre",
+        next: "3.6"
+    },
+    "3.6": {
+        id: "3.6", modul: 3, type: "samling", samler: "vaerdier",
+        heading: "Dine værdier",
+        paragraphs: ["Her er de værdier, din praksis står på lige nu. Hvordan føles de?"],
+        /*---- Hun kan trykke "Ret" på et kort og rette netop den værdi; bagefter kommer hun tilbage hertil (hop med retur) ----*/
+        kanRettes: true,
+        retKnap: "Ret",
+        /*---- Står på et kort, hvor uddybningen mangler (eftersyn med "Gem bare navnene", eller en værdi, hun sprang over). Roligt, ikke som en fejl ----*/
+        manglerTekst: "Uddybningen kan skrives ind senere.",
+        markering: {
+            answerKey: "vaerdiMarkering",
+            responser: {
+                afklaret: "Godt. Næste gang du står med en beslutning, har du noget at holde den op imod.",
+                hypotese: "Fint. Du finder ud af, om de holder, når du bruger dem. Det kommer vi til om lidt."
+            },
+            nystartetTillaeg: "Dine værdier bliver for alvor prøvet af, når du får dine første klienter. Kig på dem igen til den tid."
+        },
+        guideLine: "En værdi bliver virkelig stærk, når den også kan ses i de ting, du gør.",
+        guideAvatar: "Sophia",
+        seOgsaa: { maal: "hvem-kan-du-hjaelpe", tekst: "Dine værdier kan pege på, hvem du helst vil arbejde med." },
+        nextButtonText: "Videre",
+        next: null /* motoren: 4E.1 ("Hvordan min praksis skal opleves" valgt i 1.5) eller 4.1 */
+    },
+
+    /*---- Modul 4 — Praksissens brandpersonlighed. Vej: Eftersyn (personlighed valgt i 1.5) ----*/
+
+    "4E.1": {
+        id: "4E.1", modul: 4, type: "skriv",
+        heading: "Skriv det her",
+        paragraphs: ["Hvordan skal din praksis opleves? Skriv de ord, du allerede bruger – fx \"rolig\", \"ligetil\" eller \"faglig\"."],
+        fields: [
+            { id: "traek1", label: "Træk", kort: true },
+            { id: "traek2", label: "Træk", kort: true },
+            { id: "traek3", label: "Træk", kort: true },
+            { id: "traek4", label: "Træk", kort: true },
+            { id: "traek5", label: "Træk", kort: true }
+        ],
+        kraeverTekst: true,
+        liste: true,
+        answerKey: "traekNavne",
+        nextButtonText: "Lad os kigge på dem",
+        next: "4E.2"
+    },
+    "4E.2": {
+        id: "4E.2", modul: 4, type: "eftersyn",
+        heading: "Holder de?",
+        paragraphs: ["Tre små spørgsmål."],
+        /*---- Id'erne er felterne i `personlighedEftersyn`. Svaret på det første afgør, om hun får de fem måder at se på (4.2) ----*/
+        spoergsmaal: [
+            { id: "passer", tekst: "Passer de til min praksis – og ikke bare til det, der lyder godt?" },
+            { id: "ikkeSaadan", tekst: "Ved jeg, hvad hvert træk ikke må blive til (fx at rolig ikke bliver kedelig)?" },
+            { id: "udenRolle", tekst: "Kan jeg være sådan i min praksis uden at spille en rolle?" }
+        ],
+        responser: {
+            alleJa: {
+                tekst: "Så ved du, hvordan din praksis skal opleves. Vil du også skrive \"sådan / ikke sådan\" ind for hvert træk, så det står i din brandguide?",
+                knapper: [
+                    { id: "skrivInd", text: "Ja, lad mig skrive det ind" },
+                    { id: "gemTraek", text: "Gem bare trækkene" }
+                ]
+            },
+            /*---- Nej til det første. "Videre"-knappens tekst er ikke fra manuskriptet ----*/
+            passerIkke: {
+                tekst: "Så kan det være en hjælp at se, hvilke andre måder en praksis kan opleves på.",
+                knapper: [
+                    { id: "andre", text: "Videre" },
+                    { id: "godtNok", text: "Det er godt nok for nu" }
+                ]
+            },
+            /*---- Ja til det første, nej til det andet og/eller tredje. "Videre"-knappens tekst er ikke fra manuskriptet ----*/
+            fyldUd: {
+                tekst: "Trækkene passer, de skal bare fyldes lidt ud.",
+                knapper: [
+                    { id: "fyldUd", text: "Videre" },
+                    { id: "godtNok", text: "Det er godt nok for nu" }
+                ]
+            }
+        },
+        answerKey: "personlighedEftersyn",
+        next: null /* motoren: skrivInd/fyldUd → 4.4; gemTraek/godtNok → 4.6; andre → 4.2 med hendes træk valgt */
+    },
+
+    /*---- Modul 4 — Vej: Hele vejen ----*/
+
+    "4.1": {
+        id: "4.1", modul: 4, type: "text",
+        heading: "Din praksis er ikke dit privatliv",
+        paragraphs: [
+            "Nu skal det handle om, hvordan din praksis skal opleves. Hvordan klienten har det, når hun læser din hjemmeside, skriver til dig eller sidder i dit rum. Det kalder man praksissens <em>brandpersonlighed</em>.",
+            "Det lyder måske, som om du skal finde på en personlighed eller spille en rolle. Det skal du ikke. Din praksis behøver heller ikke være en kopi af dig. En stille behandler kan sagtens have en praksis, der opleves varm, rolig og jordnær. En meget udadvendt behandler kan have en praksis, der opleves grundig og tryg. Det handler om at blive bevidst om, hvordan du vil have, at din praksis opleves – og så vise det på en måde, der føles naturlig for dig."
+        ],
+        nextButtonText: "Vis mig eksempler",
+        next: "4.2"
+    },
+    "4.2": {
+        id: "4.2", modul: 4, type: "ordKort",
+        heading: "Fem måder en praksis kan opleves på",
+        paragraphs: [
+            "Der er mere end én rigtig måde at være behandler på. Her er fem måder, en praksis kan opleves på. Du skal ikke vælge én af dem. Kig dem igennem, og tryk på de træk, der passer til <em>din</em> praksis – også selvom de kommer fra forskellige steder."
+        ],
+        /*---- De fem kort og deres træk. Ret dem her (Heidi 2026-11-27). Bygger på Jennifer Aakers fem dimensioner, som ikke nævnes for brugeren. "Smuk og forfinet" testes; alternativet er "Sanselig og omhyggelig" ----*/
+        grupper: [
+            { titel: "Varm og ægte", tekst: "Den praksis, hvor man føler sig velkommen fra første besked. Ærlig, imødekommende og uden facade.", ord: ["varm", "ærlig", "jordnær", "imødekommende", "hjemlig"] },
+            { titel: "Faglig og tryg", tekst: "Den praksis, hvor man har tillid til, at behandleren ved, hvad hun gør. Grundig og rolig.", ord: ["faglig", "grundig", "pålidelig", "rolig", "klar"] },
+            { titel: "Levende og modig", tekst: "Den praksis, der tør gå nye veje og smitter med sin energi.", ord: ["nysgerrig", "inspirerende", "modig", "frisk", "legende"] },
+            { titel: "Smuk og forfinet", tekst: "Den praksis, hvor alt er tænkt igennem, og hvor man føler sig forkælet.", ord: ["æstetisk", "blid", "elegant", "omhyggelig", "stilfuld"] },
+            { titel: "Ligetil og robust", tekst: "Den praksis uden dikkedarer, hvor man ved, hvad man får.", ord: ["ligetil", "praktisk", "direkte", "naturnær", "stærk"] }
+        ],
+        egetOrd: "Mit eget ord",
+        hjaelpelinje: "Vælg det, der passer til din praksis – ikke det, der lyder mest attraktivt.",
+        anbefaletMin: 3,
+        faerre: {
+            tekst: "Du har valgt {antal}. Vi anbefaler tre, men to ærlige træk er bedre end tre, hvor det sidste er valgt for at nå antallet. Vil du kigge lidt mere, eller fortsætte med dem, du har?",
+            kigMere: "Jeg kigger lidt mere",
+            fortsaet: "Jeg fortsætter med dem, jeg har"
+        },
+        answerKey: "personlighedTraek",
+        nextButtonText: "Videre",
+        next: null /* motoren: flere end fire → 4.3; ellers 4.4 (én boble pr. træk) */
+    },
+    "4.3": {
+        id: "4.3", modul: 4, type: "udvalg",
+        heading: "Tre eller fire træk",
+        paragraphs: [
+            "Lad os gøre det skarpere. Vælg de tre eller fire træk, som du allerhelst vil have, at en klient ville bruge om din praksis, hvis en veninde spurgte, hvordan det var."
+        ],
+        min: 3,
+        max: 4,
+        answerKey: "traekUdvalg",
+        nextButtonText: "Det er dem",
+        next: null /* motoren: 4.4 (én boble pr. træk) */
+    },
+    /*---- ÉN boble pr. træk, som 3.4 ("4.4-0", "4.4-1" ...). Eksemplet vises kun i den første ----*/
+    "4.4": {
+        id: "4.4", modul: 4, type: "skriv", gentages: "personlighed",
+        heading: "{navn}",
+        paragraphs: [
+            "Ethvert træk kan skride lidt, hvis man ikke passer på. Rolig kan blive kedelig. Ligetil kan blive kort for hovedet. Derfor beskriver du både, hvordan det skal være – og hvordan det ikke skal være."
+        ],
+        eksempel: {
+            kunFoerste: true,
+            tekst: "Ahmed, massør, har valgt <strong>ligetil</strong>. <em>Sådan:</em> \"Klare priser, korte beskeder og ingen fremmedord.\" <em>Ikke sådan:</em> \"Kort for hovedet eller ligeglad.\""
+        },
+        fields: [
+            { id: "saadan", rows: 2, label: "Sådan" },
+            { id: "ikkeSaadan", rows: 2, label: "Ikke sådan" }
+        ],
+        nextButtonText: "Videre",
+        next: null /* styret af træk-køen: næste træk, eller 4.5 efter det sidste (eller tilbage til 4.5, hvis hun kom derfra) */
+    },
+    "4.5": {
+        id: "4.5", modul: 4, type: "rolleTjek",
+        heading: "Kan du være det?",
+        paragraphs: ["Et sidste tjek. Læs dine træk igennem. Kan du være sådan i din praksis uden at skulle spille en rolle?"],
+        options: [
+            { id: "ja", text: "Ja, det kan jeg" },
+            { id: "rolle", text: "Et af trækkene føles som en rolle" }
+        ],
+        /*---- Når hun vælger "Et af trækkene føles som en rolle". Bliver der færre end tre træk tilbage, får hun samme valg som i 4.2 (motoren sender 4.2's `faerre` med) ----*/
+        rolle: {
+            spoergsmaal: "Det er godt, du mærker det. Hvilket af dem?",
+            tekst: "Du kan fjerne det, eller du kan beskrive det på en måde, der passer bedre til dig.",
+            fjern: "Fjern det",
+            beskriv: "Beskriv det igen"
+        },
+        nextButtonText: "Videre",
+        next: null /* motoren: ja → 4.6; "Beskriv det igen" → trækkets 4.4 og tilbage hertil; "Fjern det" → 4.5 igen (eller 4.2) */
+    },
+    "4.6": {
+        id: "4.6", modul: 4, type: "samling", samler: "personlighed",
+        heading: "Sådan skal din praksis opleves",
+        paragraphs: [
+            "Det her er din praksis' brandpersonlighed. Den er ikke noget, du skal spille. Den er en bevidsthed om, hvordan din praksis skal opleves, som du kan holde dine tekster, billeder og valg op imod. Også dine farver og billeder kan bygge videre på den."
+        ],
+        manglerTekst: "\"Sådan / ikke sådan\" kan skrives ind senere.",
+        markering: {
+            answerKey: "personlighedMarkering",
+            nystartetTillaeg: "Det her er den praksis, du er ved at bygge. Når klienterne kommer, kan du mærke efter, om den opleves sådan – og justere, hvis den ikke gør."
+        },
+        guideLine: "Du skal ikke være en anden. Din praksis skal bare kunne mærkes.",
+        guideAvatar: "Heidi",
+        seOgsaa: { maal: "tone-of-voice", tekst: "Hvordan din brandpersonlighed bliver til ord, der lyder som din praksis." },
+        ideBank: { tekst: "Er der et af dine træk, du gerne vil kunne se i et navn eller et slogan? Læg det i idé-banken." },
+        nextButtonText: "Videre",
+        next: "5.1" /* Modul 5 (Selektiv med kritik) - ikke bygget endnu, så motoren viser den midlertidige slutskærm */
     }
 };
 
@@ -413,6 +769,14 @@ export const BOBLER = {
 export const RECAP = {
     why: "Dit hvorfor",
     drivkraefter: "Dine drivkræfter",
+    vaerdier: "Dine værdier",
+    traek: "Dine træk",
     ja: "Ja",
     nej: "Nej"
+};
+
+/*---- Små knaptekster, der ikke står i manuskriptet ----*/
+export const SMAA_TEKSTER = {
+    tilfoejOrd: "Tilføj",
+    seEksempel: "Se et eksempel"
 };

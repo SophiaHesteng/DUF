@@ -3058,6 +3058,79 @@ h3.contrast-level--stor {
   color: var(--rum-daempet-tekst);
 }
 
+/*---- Modul 3-4: de fem måder i 4.2 (titel, kort tekst og trækkene under) ----*/
+.hvem-ordgruppe {
+  margin: 20px 0 0;
+}
+.hvem-ordgruppe h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.hvem-ordgruppe p {
+  margin: 0;
+}
+.hvem-ordgruppe .keyword-list {
+  margin-bottom: 0;
+}
+
+/*---- Værdi- og træk-kortene i 3.6, 4.5 og 4.6. Under hinanden, så de også kan læses på en smal skærm ----*/
+.hvem-samling {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.hvem-samlingskort {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: #E8ECD1;
+}
+.hvem-samlingskort h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.hvem-samlingskort p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.hvem-samlingskort .btn {
+  margin-top: 6px;
+}
+
+/*---- Eksemplet, der kan foldes ud (3.4, 4.4) ----*/
+.hvem-eksempel {
+  margin: 12px 0;
+}
+.hvem-eksempel summary {
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hvem-eksempel p {
+  margin: 8px 0 0;
+  padding-left: 12px;
+  border-left: 3px solid #B1BCA0;
+}
+
+/*---- "Jeg springer denne over for nu" (3.4): ligner et lille link ----*/
+.hvem-spring-over {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 14px;
+  color: #0F201B;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.hvem-spring-over:focus-visible {
+  outline: 3px solid #0C3A2D;
+  outline-offset: 2px;
+}
+
 #site-header {
   position: relative;
   z-index: 100;

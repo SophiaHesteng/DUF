@@ -90,14 +90,20 @@ Logos tekster står i `js/data/logo.js` (`BOBLER`, keyet på boble-id). Logikken
 
 ## Hvem er du som behandler? (Branding): veje, varianter og hop tilbage
 
-Teksterne står i `js/data/hvemErDu.js` (`BOBLER`, keyet på boble-id som i Logo). Logikken ligger i `js/engine/hvemErDuEngine.js`, skærmene i `js/engine/hvemErDuUi.js` (én funktion pr. boble-type: `text`, `choice`, `multiChoice`, `eftersyn`, `skriv`).
+Teksterne står i `js/data/hvemErDu.js` (`BOBLER`, keyet på boble-id som i Logo). Logikken ligger i `js/engine/hvemErDuEngine.js`, skærmene i `js/engine/hvemErDuUi.js` (én funktion pr. boble-type: `text`, `choice`, `multiChoice`, `eftersyn`, `skriv`, og fra Modul 3-4 `ordKort`, `udvalg`, `samling` og `rolleTjek`).
+
+Bygget til og med Modul 4. Efter 4.6 viser `visIkkeBygget()` i motoren en midlertidig slutskærm, indtil Modul 5-7 er bygget.
 
 - **Eftersyn eller hele vejen**: valget i 1.5 gemmes som `svar.harAllerede` (`why`, `vaerdier`, `personlighed`). `vejFor("why")` giver "eftersyn" eller "heleVejen", og `customNext()` sender hende til den rigtige indgang (fx 2E.1 eller 2.1).
 - **Nystartede**: svaret `erfaring` hentes fra `js/storage/brandingUdgangspunkt.js`. Rummet spørger altid i 1.6 (med det gemte svar forvalgt, så det kan ændres) og gemmer svaret dér, så Brandings andre rum kan læse det. Kun et svar fra Brandings åbningsrum (kilde `velkommen-branding`, når det er bygget) får 1.6 til at springes over. Nystartet-teksterne står i feltet `nystartet` på den boble, spørgsmålet, valget eller feltet, de hører til, og lægges oven på i `resolveContent()`. Ret dem i datafilen.
 - **Hvor flowet går hen**: et fast `next` på boblen, ellers `customNext()`. Bobler, hun selv vælger (myterne i 1.3, spørgsmålene i 2.3), kører som en kø (`runSequence()`), som i Logo.
 - **Svarene gemmes undervejs**: efter hver boble gemmer `gemPosition()` svarene og ruten (`saveSidePosition()`). Kommer hun tilbage, får hun "Fortsæt, hvor jeg slap" eller "Start forfra". Rummets færdige resultat gemmes først til sidst.
 - **To slags svar**: `this.svar` er det, der gemmes, og det rulles tilbage ved et hop tilbage (som i Logo), så en forladt gren ikke kommer med. `this.husk` er det, hun har skrevet og valgt, og det bruges kun til at udfylde felterne igen (`prefillFor()`). Derfor står teksten der stadig, når hun går tilbage og frem igen.
-- **Hop med retur** (fx rette én værdi fra oversigten og vende tilbage): `svar.returTil` og `erReturPunkt()` i `advance()`. Tages i brug fra Modul 3.
+- **Hop med retur**: "Ret" på en værdi i 3.6 sender hende til netop den værdis 3.4 og tilbage til 3.6; "Beskriv det igen" i 4.5 gør det samme med trækkets 4.4. Hvor hun skal tilbage til, står i `svar.returTil` (sat i `applySideEffects()`), og `erReturPunkt()` siger, hvilke bobler der sender hende tilbage. Begge bruges i `advance()`.
+- **Én boble pr. værdi eller træk** (3.4 og 4.4): boblen står én gang i datafilen med `gentages` og `{navn}` i teksten. Motoren laver id'erne `3.4-0`, `3.4-1` ... og viser dem som en kø (`vaerdiKoe()`, `traekKoe()`). `tilpasGentaget()` sætter navnet ind og viser eksemplet kun i den første og idé-bank-hintet kun i den sidste. Det, hun skriver, huskes pr. navn (`husk.vaerdiTekster`, `husk.traekTekster`), så teksten følger med, hvis hun vælger om.
+- **Værdier og træk i svaret**: `svar.vaerdier` (`{ navn, betydning, handling, valg, markering }`) og `svar.personlighed` (`{ traek, saadan, ikkeSaadan }`). Listerne laves af `saetVaerdier()` og `saetTraek()` ud fra 3E.1/3.2/3.3 og 4E.1/4.2/4.3, og felterne fyldes af `gemGentaget()`. `svar.faerreEndAnbefalet` og `svar.vaerdiPrioriteret` gemmes til brandguiden i Modul 7.
+- **Værdi-ordene (3.2) og de fem måder med deres træk (4.2)**: listerne `ord` og `grupper` ved de to bobler i datafilen. Ret, tilføj eller fjern ord dér.
+- **Eftersyn med tre udfald** (3E.2, 4E.2): `eftersynRespons()` vælger svaret, og knappernes id'er (fx `skrivInd`, `godtNok`) styrer `customNext()` og `applySideEffects()`.
 - **Startsætninger**: `startsaetning` på et felt står gråt i feltet og sættes ind, når hun klikker i det tomme felt. Skriver hun ikke videre, tæller feltet som tomt.
 - **Idé-bank-hint**: `ideBank: { tekst }` på en boble giver et lille felt og en knap (se "Idé-banken" nedenfor).
 - **"Hvorfor", ikke "why"**: brugerteksten siger altid "hvorfor" (Heidi 2026-11-29). Kun Sinek-linjen i 1.4 (`listeNote`) nævner ordet "why". I koden hedder svarene stadig `why`, `whyMarkering` osv.

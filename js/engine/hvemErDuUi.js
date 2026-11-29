@@ -5,7 +5,7 @@ import { SE_OGSAA_MAAL } from "../data/seOgsaaMaal.js";
 import { rumRammeHtml, bindRumRamme } from "../components/rumRamme.js";
 import { guideHtml } from "../components/guide.js";
 import { ideBankLinkHtml, ideBankHintHtml, bindIdeBank } from "../components/ideBank.js";
-import { RUM_NAVN, MARKERING } from "../data/hvemErDu.js";
+import { RUM_NAVN, MARKERING, SMAA_TEKSTER } from "../data/hvemErDu.js";
 
 /*----------------------------------------------------------------------------
  * Skærmene i "Hvem er du som behandler?" (Branding).
@@ -64,7 +64,7 @@ function recapHtml(recap) {
             : brugerTekstHtml(item.value)}</dd>`).join("")}</dl>`;
 }
 
-/*---- Fælles top: opsamling (øverst, jf. manuskriptets "vises øverst"), overskrift og brødtekst, lister, eksempler og den lille boks ----*/
+/*---- Fælles top: opsamling (øverst, jf. manuskriptets "vises øverst"), overskrift og brødtekst, lister, eksempler og den lille boks. `ctx.foerTekst` er HTML, der skal stå før brødteksten (fx værdi-kortene i 3.6) ----*/
 function headerHtml(boble, ctx = {}) {
     const eksempler = boble.eksempler
         ? `<ul class="hvem-eksempler">${boble.eksempler.map((e) => `<li><strong>${e.navn}:</strong> <em>${e.tekst}</em></li>`).join("")}</ul>`
@@ -73,6 +73,7 @@ function headerHtml(boble, ctx = {}) {
     return `
         <h2 class="section-heading">${boble.heading}</h2>
         ${recapHtml(ctx.recap)}
+        ${ctx.foerTekst || ""}
         <div class="section-body">
             ${(boble.paragraphs || []).map((p) => `<p>${p}</p>`).join("")}
             ${boble.list ? `<ul>${boble.list.map((item) => `<li>${item}</li>`).join("")}</ul>` : ""}
@@ -303,19 +304,26 @@ function showSkrivBoble(boble, ctx, onNext, onExit) {
         ? `<div class="keyword-list" aria-label="Startsætninger">${boble.startsaetningKnapper.map((s, i) => `<button type="button" class="keyword-chip" data-startsaetning="${i}">${s}</button>`).join("")}</div>`
         : "";
 
-    const markeringHtml = boble.markering
-        ? `<div class="choice-list hvem-markering">${Object.values(MARKERING).map((m) => kortHtml(m, m.id === markering)).join("")}</div><div id="markering-response"></div>`
+    /*---- "Jeg springer denne over for nu" (3.4) er et lille link i teksten; "Spring over" (3.5) er en knap ved siden af "Videre" ----*/
+    const springOver = boble.springOver;
+    const springLink = springOver && !springOver.somKnap
+        ? `<p><button type="button" class="hvem-spring-over" data-spring-over>${springOver.tekst}</button></p>`
+        : "";
+    const springKnap = springOver?.somKnap
+        ? `<button type="button" class="btn btn--regular btn--outline-green" data-spring-over>${springOver.tekst}</button>`
         : "";
 
     const bodyHtml = `
         ${headerHtml(boble, ctx)}
+        ${eksempelHtml(boble)}
         <div class="hvem-felter">${boble.fields.map(feltHtml).join("")}</div>
         ${startKnapperHtml}
         ${boble.hjaelpelinje ? `<p class="hvem-hjaelpelinje">${boble.hjaelpelinje}</p>` : ""}
-        ${markeringHtml}
+        ${springLink}
+        ${markeringHtml(boble, markering)}
         ${footerHtml(boble)}
     `;
-    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: springKnap + nextButtonHtml(boble) }, onExit);
 
     const next = document.querySelector("#next-button");
     const feltEl = (field) => document.querySelector(`#felt-${field.id}`);
@@ -356,27 +364,320 @@ function showSkrivBoble(boble, ctx, onNext, onExit) {
         });
     });
 
-    if (boble.markering) {
-        const slot = document.querySelector("#markering-response");
-        const knapper = [...document.querySelectorAll(".hvem-markering [data-option-id]")];
-        const visMarkering = (knap) => {
-            markering = knap.dataset.optionId;
-            knapper.forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
-            const tillaeg = ctx.nystartet && boble.markering.nystartetTillaeg ? `<p>${boble.markering.nystartetTillaeg}</p>` : "";
-            slot.innerHTML = `<div class="panel" role="status"><p>${boble.markering.responser[markering]}</p>${tillaeg}</div>`;
-            opdaterKnap();
-        };
-        knapper.forEach((knap) => knap.addEventListener("click", () => visMarkering(knap)));
-        const forvalgt = knapper.find((k) => k.dataset.optionId === markering);
-        if (forvalgt) visMarkering(forvalgt);
-    }
+    bindMarkering(boble, ctx, markering, (valgt) => {
+        markering = valgt;
+        opdaterKnap();
+    });
 
     opdaterKnap();
 
-    next.addEventListener("click", () => {
+    const felterNu = () => {
         const svar = {};
         boble.fields.forEach((field) => { svar[field.id] = vaerdiAf(field); });
-        onNext({ felter: svar, markering });
+        return svar;
+    };
+
+    next.addEventListener("click", () => onNext({ felter: felterNu(), markering }));
+    document.querySelector("[data-spring-over]")?.addEventListener("click", () => onNext({ felter: felterNu(), markering, sprungetOver: true }));
+}
+
+/*---- Et lille eksempel, der kan foldes ud (fx Lise i 3.4 og Ahmed i 4.4). <details> er HTML's indbyggede "fold ud", så det virker med tastatur og skærmlæser uden ekstra kode ----*/
+function eksempelHtml(boble) {
+    if (!boble.eksempel) return "";
+    return `
+        <details class="hvem-eksempel">
+            <summary>${SMAA_TEKSTER.seEksempel}</summary>
+            <p>${boble.eksempel.tekst}</p>
+        </details>`;
+}
+
+/*---- Status-valget "Det føles rigtigt" / "Det er et første bud" (2.5, 3.6, 4.6). Svaret under valget er valgfrit (`responser`), nystartet-linjen tilføjes under ----*/
+function markeringHtml(boble, markering) {
+    if (!boble.markering) return "";
+    return `<div class="choice-list hvem-markering">${Object.values(MARKERING).map((m) => kortHtml(m, m.id === markering)).join("")}</div><div id="markering-response"></div>`;
+}
+
+function bindMarkering(boble, ctx, start, onValg) {
+    if (!boble.markering) return;
+    const slot = document.querySelector("#markering-response");
+    const knapper = [...document.querySelectorAll(".hvem-markering [data-option-id]")];
+
+    const visMarkering = (knap) => {
+        const valgt = knap.dataset.optionId;
+        knapper.forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+        const respons = boble.markering.responser?.[valgt];
+        const tillaeg = ctx.nystartet && boble.markering.nystartetTillaeg ? boble.markering.nystartetTillaeg : "";
+        slot.innerHTML = respons || tillaeg
+            ? `<div class="panel" role="status">${respons ? `<p>${respons}</p>` : ""}${tillaeg ? `<p>${tillaeg}</p>` : ""}</div>`
+            : "";
+        onValg(valgt);
+    };
+
+    knapper.forEach((knap) => knap.addEventListener("click", () => visMarkering(knap)));
+    const forvalgt = knapper.find((k) => k.dataset.optionId === start);
+    if (forvalgt) visMarkering(forvalgt);
+}
+
+/*---- En lille chip (ord eller træk), der kan vælges til og fra. Brugerens egne ord escapes ----*/
+function chipHtml(ord, valgt) {
+    return `<button type="button" class="keyword-chip ord-chip" data-ord="${escapeHtml(ord)}" aria-pressed="${valgt ? "true" : "false"}">${escapeHtml(ord)}</button>`;
+}
+
+/*---- Svaret med to knapper, når hun har valgt færre end anbefalet (3.2, 4.2 og "Fjern det" i 4.5) ----*/
+function faerreHtml(faerre, antal, { kunKigMere = false } = {}) {
+    return `
+        <div class="panel" role="status"><p>${faerre.tekst.replace("{antal}", antal)}</p></div>
+        <div class="section-cta section-cta--column">
+            <button type="button" class="btn btn--regular btn--outline-green" data-faerre="kigMere">${faerre.kigMere}</button>
+            ${kunKigMere ? "" : `<button type="button" class="btn btn--regular btn--solid-omraade" data-faerre="fortsaet">${faerre.fortsaet}</button>`}
+        </div>`;
+}
+
+/*---- type: "ordKort" - ord, der kan vælges til og fra (3.2: én liste `ord`; 4.2: fem kort i `grupper`), plus "Mit eget ord".
+ * Egne ord står som chips under listen og er valgt fra start. Et ord, hun har valgt før, men som ikke står i listen, er et af hendes egne.
+ * Har hun valgt færre end `anbefaletMin`, får hun svaret i `faerre` med to knapper, når hun trykker "Videre" ----*/
+function showOrdKortBoble(boble, ctx, onNext, onExit) {
+    const kendte = boble.grupper ? boble.grupper.flatMap((g) => g.ord) : boble.ord;
+    const valgte = new Set(ctx.prefill?.valgte || []);
+    const egne = [...valgte].filter((ord) => !kendte.includes(ord));
+
+    const listeHtml = boble.grupper
+        ? boble.grupper.map((g) => `
+            <div class="hvem-ordgruppe">
+                <h3 class="section-subheading">${g.titel}</h3>
+                <p>${g.tekst}</p>
+                <div class="keyword-list">${g.ord.map((ord) => chipHtml(ord, valgte.has(ord))).join("")}</div>
+            </div>`).join("")
+        : `<div class="keyword-list">${boble.ord.map((ord) => chipHtml(ord, valgte.has(ord))).join("")}</div>`;
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        ${listeHtml}
+        <div class="keyword-list" id="egne-ord">${egne.map((ord) => chipHtml(ord, true)).join("")}</div>
+        <label class="section-subheading hvem-felt-label" for="eget-ord">${boble.egetOrd}</label>
+        <div class="idebank-raekke">
+            <input type="text" id="eget-ord" class="text-input">
+            <button type="button" id="eget-ord-knap" class="btn btn--slim btn--outline-green">${SMAA_TEKSTER.tilfoejOrd}</button>
+        </div>
+        ${boble.hjaelpelinje ? `<p class="hvem-hjaelpelinje">${boble.hjaelpelinje}</p>` : ""}
+        <p class="hvem-hjaelpelinje" id="ordkort-linje" role="status"></p>
+        <div id="ordkort-respons"></div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const respons = document.querySelector("#ordkort-respons");
+    const valgteNu = () => [...document.querySelectorAll("[data-ord]")]
+        .filter((k) => k.getAttribute("aria-pressed") === "true")
+        .map((k) => k.dataset.ord);
+
+    const opdater = () => {
+        const nu = valgteNu();
+        next.disabled = nu.length === 0;
+        respons.innerHTML = "";
+        /*---- 3.2: den lille linje, når hun har valgt et ord, mange bruger ----*/
+        if (boble.almindeligeOrd) {
+            const harAlmindeligt = nu.some((ord) => boble.almindeligeOrd.includes(ord));
+            document.querySelector("#ordkort-linje").textContent = harAlmindeligt ? boble.almindeligLinje : "";
+        }
+    };
+
+    const bindChip = (chip) => chip.addEventListener("click", () => {
+        chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+        opdater();
+    });
+    document.querySelectorAll("[data-ord]").forEach(bindChip);
+
+    /*---- "Mit eget ord": tilføjes som en valgt chip. Findes ordet allerede, vælges det bare ----*/
+    const egetFelt = document.querySelector("#eget-ord");
+    const tilfoej = () => {
+        const ord = egetFelt.value.trim();
+        if (!ord) return;
+        const findes = [...document.querySelectorAll("[data-ord]")].find((k) => k.dataset.ord.toLowerCase() === ord.toLowerCase());
+        if (findes) {
+            findes.setAttribute("aria-pressed", "true");
+        } else {
+            document.querySelector("#egne-ord").insertAdjacentHTML("beforeend", chipHtml(ord, true));
+            bindChip(document.querySelector("#egne-ord").lastElementChild);
+        }
+        egetFelt.value = "";
+        opdater();
+    };
+    document.querySelector("#eget-ord-knap").addEventListener("click", tilfoej);
+    egetFelt.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            tilfoej();
+        }
+    });
+
+    opdater();
+
+    next.addEventListener("click", () => {
+        const nu = valgteNu();
+        if (nu.length >= boble.anbefaletMin) {
+            onNext({ valgte: nu });
+            return;
+        }
+        respons.innerHTML = faerreHtml(boble.faerre, nu.length);
+        respons.querySelector('[data-faerre="kigMere"]').addEventListener("click", () => {
+            respons.innerHTML = "";
+            document.querySelector("[data-ord]")?.focus();
+        });
+        respons.querySelector('[data-faerre="fortsaet"]').addEventListener("click", () => onNext({ valgte: valgteNu() }));
+        respons.querySelector('[data-faerre="kigMere"]').focus();
+    });
+}
+
+/*---- type: "udvalg" - vælg mellem `min` og `max` af ordene i ctx.kort (3.3, 4.3). Knappen er grå, til der er valgt `min`. Ved `max` kan der ikke vælges flere; prøver hun, vises `maxBesked` (hvis boblen har en) ----*/
+function showUdvalgBoble(boble, ctx, onNext, onExit) {
+    const kort = ctx.kort || [];
+    const foer = new Set((ctx.prefill?.valgte || []).filter((ord) => kort.includes(ord)));
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="keyword-list">${kort.map((ord) => chipHtml(ord, foer.has(ord))).join("")}</div>
+        <p class="hvem-hjaelpelinje" id="udvalg-besked" role="status"></p>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+
+    const chips = [...document.querySelectorAll("[data-ord]")];
+    const next = document.querySelector("#next-button");
+    const besked = document.querySelector("#udvalg-besked");
+    const valgte = () => chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.ord);
+
+    const opdater = () => {
+        const antal = valgte().length;
+        next.disabled = antal < boble.min;
+        chips.forEach((c) => {
+            const laast = antal >= boble.max && c.getAttribute("aria-pressed") !== "true";
+            c.setAttribute("aria-disabled", String(laast));
+        });
+    };
+
+    chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+            if (chip.getAttribute("aria-disabled") === "true") {
+                besked.textContent = boble.maxBesked || "";
+                return;
+            }
+            besked.textContent = "";
+            chip.setAttribute("aria-pressed", String(chip.getAttribute("aria-pressed") !== "true"));
+            opdater();
+        });
+    });
+
+    opdater();
+    next.addEventListener("click", () => onNext({ valgte: valgte() }));
+}
+
+/*---- Hendes værdier eller træk som kort (3.6, 4.5, 4.6). Mangler uddybningen, står `manglerTekst` roligt i stedet. Med `kanRettes` får hvert kort en "Ret"-knap ----*/
+function samlingsKortHtml(boble, kort) {
+    return `<div class="hvem-samling">${kort.map((k, i) => `
+        <article class="hvem-samlingskort">
+            <h3 class="section-subheading">${escapeHtml(k.navn)}</h3>
+            ${k.linjer.length
+                ? k.linjer.map((l) => `<p>${l.label ? `<strong>${l.label}:</strong> ` : ""}${brugerTekstHtml(l.tekst)}</p>`).join("")
+                : (boble.manglerTekst ? `<p class="hvem-hjaelpelinje">${boble.manglerTekst}</p>` : "")}
+            ${boble.kanRettes ? `<button type="button" class="btn btn--slim btn--outline-green" data-ret="${i}" aria-label="${escapeHtml(`${boble.retKnap} ${k.navn}`)}">${boble.retKnap}</button>` : ""}
+        </article>`).join("")}</div>`;
+}
+
+/*---- type: "samling" - 3.6 og 4.6: kortene øverst, så teksten og status-valget. "Ret" sender hende til netop den værdi og tilbage hertil ----*/
+function showSamlingBoble(boble, ctx, onNext, onExit) {
+    let markering = ctx.prefill?.markering || null;
+    const kort = ctx.kort || [];
+
+    const bodyHtml = `
+        ${headerHtml(boble, { ...ctx, foerTekst: samlingsKortHtml(boble, kort) })}
+        ${markeringHtml(boble, markering)}
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble, { disabled: !markering }) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    bindMarkering(boble, ctx, markering, (valgt) => {
+        markering = valgt;
+        next.disabled = false;
+    });
+
+    document.querySelectorAll("[data-ret]").forEach((knap) => {
+        knap.addEventListener("click", () => onNext({ markering, ret: kort[Number(knap.dataset.ret)].retId }));
+    });
+
+    next.addEventListener("click", () => {
+        if (markering) onNext({ markering });
+    });
+}
+
+/*---- type: "rolleTjek" - 4.5. "Ja, det kan jeg" → Videre. "Et af trækkene føles som en rolle" → hun vælger trækket og får "Fjern det" / "Beskriv det igen".
+ * Bliver der færre end tre træk tilbage ved "Fjern det", får hun samme valg som i 4.2 (ctx.faerre). Svaret: { valg, nummer, derefter } ----*/
+function showRolleTjekBoble(boble, ctx, onNext, onExit) {
+    const kort = ctx.kort || [];
+    let valg = null;
+    let nummer = null;
+
+    const bodyHtml = `
+        ${headerHtml(boble, { ...ctx, foerTekst: samlingsKortHtml(boble, kort) })}
+        <div class="choice-list">${boble.options.map((o) => kortHtml(o, false)).join("")}</div>
+        <div id="rolle-panel" hidden>
+            <p>${boble.rolle.spoergsmaal}</p>
+            <div class="keyword-list">${kort.map((k, i) => `<button type="button" class="keyword-chip ord-chip" data-traek="${i}" aria-pressed="false">${escapeHtml(k.navn)}</button>`).join("")}</div>
+            <div id="rolle-handling"></div>
+        </div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble, { disabled: true }) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const panel = document.querySelector("#rolle-panel");
+    const handling = document.querySelector("#rolle-handling");
+    const valgKnapper = [...document.querySelectorAll("[data-option-id]")];
+    const traekKnapper = [...document.querySelectorAll("[data-traek]")];
+
+    valgKnapper.forEach((knap) => {
+        knap.addEventListener("click", () => {
+            valg = knap.dataset.optionId;
+            valgKnapper.forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+            panel.hidden = valg !== "rolle";
+            /*---- Fjern/beskriv-knapperne står i panelet, så "Videre" bruges kun til "Ja" ----*/
+            next.disabled = valg !== "ja";
+            if (valg === "rolle") knap.after(panel);
+        });
+    });
+
+    const fjern = () => {
+        const tilbage = kort.length - 1;
+        if (tilbage >= 3) {
+            onNext({ valg: "fjern", nummer });
+            return;
+        }
+        handling.innerHTML = faerreHtml(ctx.faerre, tilbage, { kunKigMere: tilbage === 0 });
+        handling.querySelectorAll("[data-faerre]").forEach((knap) => {
+            knap.addEventListener("click", () => onNext({ valg: "fjern", nummer, derefter: knap.dataset.faerre }));
+        });
+        handling.querySelector("[data-faerre]").focus();
+    };
+
+    traekKnapper.forEach((knap) => {
+        knap.addEventListener("click", () => {
+            nummer = Number(knap.dataset.traek);
+            traekKnapper.forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+            handling.innerHTML = `
+                <p>${boble.rolle.tekst}</p>
+                <div class="section-cta section-cta--column">
+                    <button type="button" class="btn btn--regular btn--outline-green" data-rolle="fjern">${boble.rolle.fjern}</button>
+                    <button type="button" class="btn btn--regular btn--solid-omraade" data-rolle="beskriv">${boble.rolle.beskriv}</button>
+                </div>`;
+            handling.querySelector('[data-rolle="fjern"]').addEventListener("click", fjern);
+            handling.querySelector('[data-rolle="beskriv"]').addEventListener("click", () => onNext({ valg: "beskriv", nummer }));
+        });
+    });
+
+    next.addEventListener("click", () => {
+        if (valg === "ja") onNext({ valg: "ja" });
     });
 }
 
@@ -409,7 +710,11 @@ export const RENDERERS = {
     choice: showChoiceBoble,
     multiChoice: showMultiChoiceBoble,
     eftersyn: showEftersynBoble,
-    skriv: showSkrivBoble
+    skriv: showSkrivBoble,
+    ordKort: showOrdKortBoble,
+    udvalg: showUdvalgBoble,
+    samling: showSamlingBoble,
+    rolleTjek: showRolleTjekBoble
 };
 
 export { showWelcome, showExitConfirmation, setRumNavigation };
