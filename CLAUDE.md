@@ -21,7 +21,9 @@ The docs above are templates — they define structure and fields, not a specifi
 - [docs/duf-manuskript-billeder.md](docs/duf-manuskript-billeder.md) — Billeder, an uddybende vækstrum under Visuelt udtryk for din praksis.
 - [docs/duf-manuskript-byggesten.md](docs/duf-manuskript-byggesten.md) — Ikoner, fonte & andre grafiske byggesten, an uddybende vækstrum under Visuelt udtryk for din praksis.
 
-That's Det visuelle udtryk for din praksis (opening) plus all four uddybende vækstrum in Visuelt udtryk for din praksis. The vækstområde's closing screen has its own spec too, but it isn't a vækstrum itself — read this before building it, not the manuskripts above:
+- [docs/duf-manuskript-hvem-er-du.md](docs/duf-manuskript-hvem-er-du.md) — Hvem er du som behandler? (page: `hvem-er-du.html`), the first uddybende vækstrum in Branding (ID `BRA-HVEM-001`). Why, values and brand personality, each with an "eftersyn" (quick check) or "hele vejen" (full) path, variants for practitioners without clients yet, and the first part of the Branding brandguide.
+
+That's Det visuelle udtryk for din praksis (opening) plus all four uddybende vækstrum in Visuelt udtryk for din praksis, and the first room in Branding. The vækstområde's closing screen has its own spec too, but it isn't a vækstrum itself — read this before building it, not the manuskripts above:
 - [docs/duf-visuel-style-guide.md](docs/duf-visuel-style-guide.md) — Visuel style guide (page: `visuel-style-guide.html`), the closing screen for Visuelt udtryk for din praksis. Deliberately has no vækstrum ID or type (see the doc for why) — covers what it collects from the four vækstrum above, the shared "save to visual guide" approach (client-side, opt-out browser storage), and a proposed PDF export.
 
 ## Structure
