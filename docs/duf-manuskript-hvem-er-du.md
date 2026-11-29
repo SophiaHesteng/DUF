@@ -1,12 +1,12 @@
 # MANUSKRIPT — Hvem er du som behandler?
 
-*Status: Godkendt af Heidi 2026-11-29. Skrevet fra bunden (intet ChatGPT-udkast) ud fra [[DUF Vækstrum Context - Hvem er du som behandler]] og [[DUF Vækstområde Context - Branding]], i tonen fra [[DUF Proces - Manuskript-revision og tone]], over otte runder med Heidi og to second opinions fra ChatGPT. Ændringslog, besvarede spørgsmål og begrundelser ligger i [[DUF Manuskript-revision - Hvem er du som behandler]]. Vækstrum-ID: BRA-HVEM-001 · uddybende · hjem: Branding. Side: `hvem-er-du.html`. Repo-kopi: `docs/duf-manuskript-hvem-er-du.md`.*
+*Status: Godkendt af Heidi 2026-11-29. Opdateret samme aften efter Heidis test af fase 1 (rettelse 1–6 i [[DUF Opdatering - Hvem er du (samles under test)]]: nystartet-udgaver af 2.2/2.3a/2.3c, ingen forudsat uddannelse, 1.6 uden forvalg, den lille idé-bank, "dit hvorfor" i stedet for "why" og en blødere start i 1.2 og 1.4). Skrevet fra bunden (intet ChatGPT-udkast) ud fra [[DUF Vækstrum Context - Hvem er du som behandler]] og [[DUF Vækstområde Context - Branding]], i tonen fra [[DUF Proces - Manuskript-revision og tone]], over otte runder med Heidi og to second opinions fra ChatGPT. Ændringslog, besvarede spørgsmål og begrundelser ligger i [[DUF Manuskript-revision - Hvem er du som behandler]]. Vækstrum-ID: BRA-HVEM-001 · uddybende · hjem: Branding. Side: `hvem-er-du.html`. Repo-kopi: `docs/duf-manuskript-hvem-er-du.md`.*
 
 **Sådan læses dette dokument:** hvert modul er delt i bobler (én boble = én skærm). Hver boble har feltet "Hvad brugeren møder på denne skærm" og udfylder kun de øvrige felter, når det er relevant. **Se også** er det lille skilt, der viser, at emnet hører til et andet rum (kun informativt, ét pr. boble). En 💬-linje er en Guide-bemærkning med avatar. **Tekster, brugeren ser, henviser aldrig til modul- eller boblenumre.** *Kursiv i parentes* er noter til design og udvikling, ikke brugertekst.
 
 ## Tre dele, to veje gennem hver
 
-Rummet arbejder med tre byggesten: **why** (Modul 2), **værdier** (Modul 3) og **brandpersonlighed** (Modul 4). I Modul 1 fortæller brugeren, hvilke af dem hun allerede har formuleret. For hver byggesten får hun så én af to veje:
+Rummet arbejder med tre byggesten: **hvorfor** (Modul 2), **værdier** (Modul 3) og **brandpersonlighed** (Modul 4). I Modul 1 fortæller brugeren, hvilke af dem hun allerede har formuleret. For hver byggesten får hun så én af to veje:
 
 | Vej | Hvem | Ser |
 |---|---|---|
@@ -17,11 +17,11 @@ Modul 5 (kritik), 6 (prøv det af) og 7 (ind i brandguiden) er for alle. En brug
 
 ## Varianter for nystartede
 
-En bruger, der endnu ikke har klienter (lige startet eller under uddannelse), får de samme spørgsmål – hun henter bare sine svar fra et andet sted: uddannelsen, øvebehandlinger, egne oplevelser som klient og det arbejdsliv, hun kommer fra. Derfor er det **varianter, ikke et eget spor**. Hvor erfaring indgår, spørges der fremad ("hvad skal klienten kunne mærke?") i stedet for bagud ("hvad oplever klienten?"), og det er helt naturligt at gemme svarene som hypotese.
+En bruger, der endnu ikke har klienter (lige startet eller stadig ved at lære faget), får de samme spørgsmål – hun henter bare sine svar fra et andet sted: det, hun har lært (på en uddannelse, et kursus eller på egen hånd), øvebehandlinger, egne oplevelser som klient og det arbejdsliv, hun kommer fra. Derfor er det **varianter, ikke et eget spor**. Hvor erfaring indgår, spørges der fremad ("hvad skal klienten kunne mærke?") i stedet for bagud ("hvad oplever klienten?"), og det er helt naturligt at gemme svarene som hypotese.
 
-Styres af `erfaring` (klienter / nystartet), som sættes i Brandings åbning. Har brugeren ikke været der, spørger rummet selv i 1.6. Bobler med en nystartet-variant: 1.6, 2E.2, 2.1, 2.2, 2.3b, 2.5, 3E.2, 3.4, 3.6, 4.6, 5.2, 5.4, 5.5, 6.2, 7.4, 7.5, 7.6.
+Styres af `erfaring` (klienter / nystartet), som sættes i Brandings åbning. Har brugeren ikke været der, spørger rummet selv i 1.6. Bobler med en nystartet-variant: 1.6, 2E.2, 2.1, 2.2, 2.3a, 2.3b, 2.3c, 2.5, 3E.2, 3.4, 3.6, 4.6, 5.2, 5.4, 5.5, 6.2, 7.4, 7.5, 7.6.
 
-*Afvigelse fra Context: Context beskriver ét samlet "kort eftersyn" i stedet for hele rummet. Her er eftersynet delt op pr. byggesten, så en, der har sit why men ikke sine værdier, kun springer det over, hun allerede har. Se spørgsmål 1.*
+*Afvigelse fra Context: Context beskriver ét samlet "kort eftersyn" i stedet for hele rummet. Her er eftersynet delt op pr. byggesten, så en, der har sit hvorfor men ikke sine værdier, kun springer det over, hun allerede har. Se spørgsmål 1.*
 
 ## Det, rummet husker (til udvikling)
 
@@ -38,7 +38,7 @@ Alt gemmes lokalt på brugerens enhed (samme princip som resten af DUF).
 - Modul 5: `kritikForhold` (rammer / alleTilfredse / afviser / trækkerSigTilbage / ikkeMeget), `lytTil` ({ udvikle, klientOplevelse, ikkeBetydning }), `feedbackOevelse` (valgfri, kun lokalt), `arenaNotat`
 - Modul 6: `beslutning` ({ type, tekst }), `afproevning` ({ why, vaerdier[], traek[] }: passer / passerIkke / vedIkke), `hjalpDet` (ja / lidt / nej)
 - Modul 7: `arenaIBrandguide` (ja / nej), `brandguide.del01` ({ why, drivkraefter, vaerdier, personlighed, markeringer, dato }), `biografi.hvemErDu` ({ begyndte, staarFor, erfaringer, klienterSkalVide, medIBiografi{} }), `rumFaerdigt`
-- **Status (fælles for why, værdier og brandpersonlighed):** *afklaret* = "jeg kan genkende det og bruge det nu"; *hypotese* = "mit bedste foreløbige bud, som jeg vil afprøve". Afklaret betyder ikke færdig for altid – alt kan justeres. Brugeren vælger altid selv status; intet bliver automatisk hypotese, fordi hun er nystartet. Eftersynets "godt nok for nu" er hendes eget valg af hypotese.
+- **Status (fælles for hvorfor, værdier og brandpersonlighed):** *afklaret* = "jeg kan genkende det og bruge det nu"; *hypotese* = "mit bedste foreløbige bud, som jeg vil afprøve". Afklaret betyder ikke færdig for altid – alt kan justeres. Brugeren vælger altid selv status; intet bliver automatisk hypotese, fordi hun er nystartet. Eftersynets "godt nok for nu" er hendes eget valg af hypotese.
 - `faerreEndAnbefalet` (værdier / træk) og `vaerdiPrioriteret` (false, hvis hun beholder flere end fem værdier) – så brandguiden kan nævne det roligt, ikke som en fejl.
 - Uddybninger kan mangle (eftersyn med "Gem bare navnene/trækkene", eller en værdi, hun sprang over). Brandguiden skal vise det som "kan skrives ind senere", ikke som et tomt felt eller en fejl.
 - Modul 3: `vaerdiEftersyn` ({ betydning, klientOplever, hjulpetValg }), `vaerdiKort[]` (valgte ord i 3.2, inkl. egne), `vaerdier[]` ({ navn, betydning, handling, valg, markering }), `vaerdiMarkering` (afklaret / hypotese), `ikkeForbindes[]` (valgfri, til pejlemærkerne)
@@ -55,26 +55,28 @@ Alt gemmes lokalt på brugerens enhed (samme princip som resten af DUF).
 
 ### Boble 1.2 — Hvad har du hørt?
 
-- **Hvad brugeren møder på denne skærm:** Når man taler om "why" og værdier, følger der tit nogle forestillinger med. Nogle af dem kan gøre opgaven større og tungere, end den behøver at være. Genkender du nogen af dem? Vælg dem, der ringer en klokke.
-- **Eventuel interaktion:** Brugeren vælger ingen, én eller flere: "Mit why skal være en stor, gribende historie" / "Der findes ét rigtigt svar, og jeg skal finde det" / "Jeg vil jo bare gerne hjælpe – det burde være nok" / "Værdier er pæne ord, man skriver på hjemmesiden" / "Ingen af dem, jeg vil bare i gang". *("Ingen af dem" kan ikke vælges sammen med en myte, samme mønster som Logo 1.2.)*
+- **Hvad brugeren møder på denne skærm:** Når man skal sætte ord på, hvorfor man gør det, man gør, og hvad man står for, følger der tit nogle forestillinger med. Nogle af dem kan gøre opgaven større og tungere, end den behøver at være. Genkender du nogen af dem? Vælg dem, der ringer en klokke.
+- **Eventuel interaktion:** Brugeren vælger ingen, én eller flere: "Min grund til at være behandler skal være en stor, gribende historie" / "Der findes ét rigtigt svar, og jeg skal finde det" / "Jeg vil jo bare gerne hjælpe – det burde være nok" / "Værdier er pæne ord, man skriver på hjemmesiden" / "Ingen af dem, jeg vil bare i gang". *("Ingen af dem" kan ikke vælges sammen med en myte, samme mønster som Logo 1.2.)*
 - **Hvad der leder videre:** Knappen "Vis mig". Brugeren ser kun de myte-bobler (1.3a-d), hun har valgt, og går derefter videre til 1.4.
 - **Gemmes/får betydning senere:** `myter[]`.
 
 ### Boble 1.3a-d — Myte-bobler *(vises kun for valgte myter)*
 
 
-- **1.3a, den store historie:** Dit why behøver ikke være en dramatisk historie. For mange er det noget stille: en nysgerrighed, kærlighed til håndværket eller ønsket om at arbejde på sin egen måde. Det er lige så ægte – og lettere at leve op til i hverdagen.
-- **1.3b, det ene rigtige svar:** Der er ikke ét rigtigt why, der ligger og venter på at blive fundet. Du kan have flere ting, der driver dig, og de tæller alle sammen. Det, du skriver her, gælder nu. Det må gerne vokse med dig.
+- **1.3a, den store historie:** Dit hvorfor behøver ikke være en dramatisk historie. For mange er det noget stille: en nysgerrighed, kærlighed til håndværket eller ønsket om at arbejde på sin egen måde. Det er lige så ægte – og lettere at leve op til i hverdagen.
+- **1.3b, det ene rigtige svar:** Der er ikke ét rigtigt hvorfor, der ligger og venter på at blive fundet. Du kan have flere ting, der driver dig, og de tæller alle sammen. Det, du skriver her, gælder nu. Det må gerne vokse med dig.
 - **1.3c, "jeg vil bare hjælpe":** At ville hjælpe er et fint udgangspunkt. Det vil bare næsten alle behandlere. Det interessante er, hvad der ligger under – og det graver vi lidt i om lidt.
 - **1.3d, pæne ord:** Gode værdier er mere end pynt. De hjælper dig med at vælge: hvad du siger ja til, og hvad du siger nej til. Det er den slags, vi arbejder med her.
 - **Hvad der leder videre:** "Videre" til næste valgte myte eller 1.4.
 
 ### Boble 1.4 — Hvad, hvordan og hvorfor
 
-- **Hvad brugeren møder på denne skærm:** Der er en enkel måde at tænke på det her, som forfatteren Simon Sinek har gjort kendt. Din praksis kan beskrives i tre lag.
+- **Hvad brugeren møder på denne skærm:** Hvorfor gør du egentlig det, du gør? Det lyder som et enkelt spørgsmål, men det kan være overraskende svært at svare på. Mange siger "fordi jeg gerne vil hjælpe" – og det er et fint sted at begynde. Her er et enkelt billede, der kan hjælpe dig lidt dybere ned. Din praksis kan beskrives i tre lag:
   - **Hvad** du gør: fx zoneterapi, kranio-sakral terapi eller massage. Det er det, de fleste skriver om først.
   - **Hvordan** du gør det: din måde, din metode, det særlige ved at komme hos dig.
   - **Hvorfor** du gør det: det, der driver dig, og som er med til at præge den måde, du driver din praksis på. Det er ofte det sværeste at sætte ord på.
+
+  *(Lille linje under de tre lag:)* Billedet kommer fra forfatteren Simon Sinek, som kalder det "why". Vi kalder det bare dit hvorfor.
 
   Når du bliver mere bevidst om dit hvorfor, kan det blive lettere at sætte ord på resten. Derfor begynder vi der. Bagefter kigger vi på dine værdier, og på hvordan din praksis skal opleves.
 - **Hvad brugeren møder (fortsat, lille boks nederst):** Vi arbejder med din *praksis*, med dig som afsender – ikke med dit private liv. Du behøver ikke dele mere, end du har lyst til.
@@ -89,41 +91,41 @@ Alt gemmes lokalt på brugerens enhed (samme princip som resten af DUF).
   - *Ingen valgt / "Ingen af dem":* Så tager vi det hele fra begyndelsen, i små bidder. Du kan holde pause, når du vil, og komme tilbage.
   - *Én eller to valgt:* Godt. Det, du allerede har, tjekker vi kort, så du ikke laver arbejdet to gange. Resten tager vi i ro og mag.
   - *Alle tre valgt:* Så er du godt på vej. Vi tager et kort eftersyn af det hele og ser, om det holder, når du skal bruge det i praksis.
-- **Hvad der leder videre:** Knappen "Videre" → 1.6, hvis `erfaring` ikke allerede er kendt fra Brandings åbning. Ellers direkte til Modul 2: 2E.1 (eftersyn), hvis why er valgt, ellers 2.1 (hele vejen).
+- **Hvad der leder videre:** Knappen "Videre" → 1.6, hvis `erfaring` ikke allerede er kendt fra Brandings åbning. Ellers direkte til Modul 2: 2E.1 (eftersyn), hvis hvorfor er valgt, ellers 2.1 (hele vejen).
 - **Gemmes/får betydning senere:** Ja, `harAllerede[]` styrer eftersyn eller hele vejen i Modul 2, 3 og 4.
 
 ### Boble 1.6 — Har du allerede klienter? *(kun hvis Brandings åbning ikke har spurgt)*
 
 - **Hvad brugeren møder på denne skærm:** Et sidste spørgsmål, inden vi går i gang. Har du allerede klienter?
-- **Eventuel interaktion:** Brugeren vælger ét: "Ja" / "Jeg er lige startet, eller er stadig under uddannelse".
+- **Eventuel interaktion:** Brugeren vælger ét: "Ja" / "Jeg er lige startet, eller er stadig ved at lære faget". Intet er valgt på forhånd. Er der et gemt svar, vises det som valgt med linjen: *"Du har svaret tidligere. Du kan ændre det her."*
 - **Eventuel respons eller feedback:**
   - *Ja:* Godt. Så kan du hente mange af dine svar fra det, du har oplevet sammen med dine klienter.
-  - *Nystartet:* Så henter du dine svar fra andre steder: din uddannelse, dine øvebehandlinger, de gange du selv har været klient, og det arbejdsliv, du kommer fra. Det er lige så gyldigt. Det, du skriver, bliver et første bud, som tager form, når klienterne kommer – og du kan altid komme tilbage og justere.
+  - *Nystartet:* Så henter du dine svar fra andre steder: det, du har lært – på en uddannelse, et kursus eller på egen hånd –, dine øvebehandlinger, de gange du selv har været klient, og det arbejdsliv, du kommer fra. Det er lige så gyldigt. Det, du skriver, bliver et første bud, som tager form, når klienterne kommer – og du kan altid komme tilbage og justere.
   - **Se også:** Velkommen til Branding (Branding). *Hvor du står med din praksis, og hvad det betyder for resten af dit arbejde med branding.*
 - **Hvad der leder videre:** Knappen "Lad os gå i gang" → 2E.1 eller 2.1 (som ovenfor).
 - **Gemmes/får betydning senere:** `erfaring`. Gemmes, så Brandings andre rum også kan bruge svaret.
 
-## Modul 2 — Find dit why
+## Modul 2 — Find dit hvorfor
 
-### Vej: Eftersyn *(hun har allerede formuleret sit why)*
+### Vej: Eftersyn *(hun har allerede formuleret sit hvorfor)*
 
-#### Boble 2E.1 — Skriv dit why her
+#### Boble 2E.1 — Skriv dit hvorfor her
 
-- **Hvad brugeren møder på denne skærm:** Skriv dit why, som du har det nu. Det må gerne være i stikord, og det behøver ikke være pænt.
+- **Hvad brugeren møder på denne skærm:** Skriv dit hvorfor, som du har det nu. Det må gerne være i stikord, og det behøver ikke være pænt.
 - **Eventuel interaktion:** Fritekst (1–3 sætninger).
 - **Hvad der leder videre:** Knappen "Lad os kigge på det".
 - **Gemmes/får betydning senere:** `why`.
 
 #### Boble 2E.2 — Holder det?
 
-- **Hvad brugeren møder på denne skærm:** *(Brugerens why vises øverst.)* Tre små spørgsmål. Svar ærligt – det er kun dig, der ser det.
+- **Hvad brugeren møder på denne skærm:** *(Brugerens hvorfor vises øverst.)* Tre små spørgsmål. Svar ærligt – det er kun dig, der ser det.
 - **Eventuel interaktion:** Tre ja/nej-valg:
   - "Siger det noget mere konkret end, at jeg gerne vil hjælpe?"
   - "Kan jeg genkende det i den måde, jeg driver min praksis på?" *(Nystartet: "Kan jeg se det for mig i den praksis, jeg er ved at bygge op?")*
   - "Føles det ærligt og naturligt, når jeg læser det?"
 - **Eventuel respons eller feedback (reel forgrening):**
-  - *Tre gange ja:* Så har du et why, der kan bruges. Vi gemmer det, som det er. → 2.6 (`whyMarkering` sættes til afklaret)
-  - *Et eller flere nej:* Det er helt normalt. Et why, der er skrevet for et stykke tid siden, kan godt have brug for et kig. Vil du arbejde lidt med det, eller er det godt nok for nu? To knapper: "Ja, lad os arbejde med det" → 2.2 i eftersyns-udgave (se dér) / "Det er godt nok for nu" → why'et gemmes som **hypotese** → 2.6
+  - *Tre gange ja:* Så har du et hvorfor, der kan bruges. Vi gemmer det, som det er. → 2.6 (`whyMarkering` sættes til afklaret)
+  - *Et eller flere nej:* Det er helt normalt. Et hvorfor, der er skrevet for et stykke tid siden, kan godt have brug for et kig. Vil du arbejde lidt med det, eller er det godt nok for nu? To knapper: "Ja, lad os arbejde med det" → 2.2 i eftersyns-udgave (se dér) / "Det er godt nok for nu" → hvorfor'et gemmes som **hypotese** → 2.6
 - **Gemmes/får betydning senere:** `whyEftersyn`, `whyMarkering`. Svarene på de tre spørgsmål følger med, hvis hun arbejder videre (vises i 2.4).
 
 ### Vej: Hele vejen
@@ -131,16 +133,16 @@ Alt gemmes lokalt på brugerens enhed (samme princip som resten af DUF).
 #### Boble 2.1 — Hvad driver dig?
 
 - **Hvad brugeren møder på denne skærm:**
-  - *Har klienter:* Vi starter ikke med at skrive et why. Vi starter med at kigge på din praksis, på det, du har gjort, og det, du mærker. Svarene kommer ofte frem, når man kigger tilbage på konkrete øjeblikke frem for at tænke stort. Lad os prøve.
-  - *Nystartet:* Vi starter ikke med at skrive et why. Vi starter med at kigge på det, du har oplevet og mærket på vejen hertil – i din uddannelse, i dine øvebehandlinger, som klient selv eller i dit tidligere arbejdsliv. Svarene kommer ofte frem, når man kigger på konkrete øjeblikke frem for at tænke stort. Lad os prøve.
+  - *Har klienter:* Vi starter ikke med at skrive et hvorfor. Vi starter med at kigge på din praksis, på det, du har gjort, og det, du mærker. Svarene kommer ofte frem, når man kigger tilbage på konkrete øjeblikke frem for at tænke stort. Lad os prøve.
+  - *Nystartet:* Vi starter ikke med at skrive et hvorfor. Vi starter med at kigge på det, du har oplevet og mærket på vejen hertil – mens du har lært faget, i dine øvebehandlinger, som klient selv eller i dit tidligere arbejdsliv. Svarene kommer ofte frem, når man kigger på konkrete øjeblikke frem for at tænke stort. Lad os prøve.
 - **Hvad der leder videre:** Knappen "Vis mig spørgsmålene".
 
 #### Boble 2.2 — Vælg dine spørgsmål
 
 - **Hvad brugeren møder på denne skærm:**
   - *Hele vejen:* Her er fire spørgsmål, der kan hjælpe dig med at finde frem til, hvad der driver din praksis. Vælg gerne to eller tre, der vækker noget i dig. Du må også vælge dem alle – eller nøjes med ét, hvis det er dér, du finder noget vigtigt.
-  - *Eftersyns-udgave (kommer fra 2E.2):* *(Hendes why vises øverst.)* Vi tager udgangspunkt i det, du allerede har skrevet. Du behøver ikke begynde forfra. Vælg et eller flere af spørgsmålene her, og brug dem til at undersøge, om der er noget, du vil tilføje, ændre eller sige anderledes.
-- **Eventuel interaktion:** Brugeren vælger mindst ét (to eller tre anbefales, men det er ikke en regel): "Hvad fik dig i gang?" / "Hvornår i en behandling giver det allermest mening for dig?" *(nystartet: "Hvornår har du mærket, at det her er det rigtige for dig?")* / "Hvad i din branche gør dig utålmodig?" / "Hvad vil du gerne være med til at skabe?"
+  - *Eftersyns-udgave (kommer fra 2E.2):* *(Hendes hvorfor vises øverst.)* Vi tager udgangspunkt i det, du allerede har skrevet. Du behøver ikke begynde forfra. Vælg et eller flere af spørgsmålene her, og brug dem til at undersøge, om der er noget, du vil tilføje, ændre eller sige anderledes.
+- **Eventuel interaktion:** Brugeren vælger mindst ét (to eller tre anbefales, men det er ikke en regel): "Hvad fik dig i gang?" *(nystartet: "Hvad fik dig til at vælge det her fag?")* / "Hvornår i en behandling giver det allermest mening for dig?" *(nystartet: "Hvornår har du mærket, at det her er det rigtige for dig?")* / "Hvad i din branche gør dig utålmodig?" / "Hvad vil du gerne være med til at skabe?"
 - **Hvad der leder videre:** Knappen "Lad os begynde". Brugeren ser kun de spørgsmålsbobler (2.3a-d), hun har valgt.
 - **Gemmes/får betydning senere:** `whySpoergsmaal[]`.
 
@@ -150,11 +152,13 @@ Hver boble har et fritekstfelt og en grå startsætning i feltet, som brugeren k
 
 - **2.3a, hvad fik dig i gang?** Tænk tilbage på dengang, du begyndte. Var det en oplevelse, en person, en nysgerrighed – eller noget helt fjerde? Du bestemmer selv, hvor meget af din historie du tager med. Et par ord er nok.
   - *Startsætning:* "Jeg begyndte, fordi …"
+  - *Nystartet:* Tænk tilbage på dengang, du valgte at blive behandler. Var det en oplevelse, en person, en nysgerrighed – eller noget helt fjerde? Du bestemmer selv, hvor meget af din historie du tager med. Et par ord er nok. *Startsætning:* "Jeg valgte det, fordi …"
 - **2.3b, hvornår giver det mest mening?** Tænk på en behandling, hvor du gik derfra og tænkte: *det er derfor, jeg gør det her.* Hvad skete der? Hvad var det, der gjorde det så meningsfuldt?
   - *Startsætning:* "Det giver mest mening, når …"
-  - *Nystartet:* Tænk på en øvebehandling, en dag på din uddannelse eller en gang, du selv var klient, hvor du tænkte: *sådan vil jeg gøre det.* Hvad skete der? Hvad var det, der gjorde det så rigtigt? *Startsætning:* "Jeg mærkede det, da …"
+  - *Nystartet:* Tænk på en øvebehandling, en dag hvor du lærte noget nyt om faget, eller en gang, du selv var klient, hvor du tænkte: *sådan vil jeg gøre det.* Hvad skete der? Hvad var det, der gjorde det så rigtigt? *Startsætning:* "Jeg mærkede det, da …"
 - **2.3c, hvad gør dig utålmodig?** Det, der gør dig utålmodig, kan nogle gange pege på noget, der betyder meget for dig. Er der noget i din branche – en tone, en måde at gøre tingene på, noget der mangler – som får dig til at tænke: *det kan gøres bedre?*
   - *Startsætning:* "Jeg bliver utålmodig, når …"
+  - *Nystartet:* Det, der gør dig utålmodig, kan nogle gange pege på noget, der betyder meget for dig. Er der noget i din branche – noget, du har mødt, mens du lærte faget, som klient selv eller bare set udefra – som får dig til at tænke: *det kan gøres bedre?* *Startsætning:* uændret.
 - **2.3d, hvad vil du skabe?** Forestil dig, at din praksis har fungeret i fem år. Hvad har den været med til at skabe – for dine klienter, for dig, eller for den måde, folk tænker om dit fag?
   - *Startsætning:* "Jeg vil gerne være med til at …"
 - **Hvad der leder videre:** "Videre" til næste valgte spørgsmål eller 2.4.
@@ -162,14 +166,14 @@ Hver boble har et fritekstfelt og en grå startsætning i feltet, som brugeren k
 
 #### Boble 2.4 — Det har du skrevet
 
-- **Hvad brugeren møder på denne skærm:** *(Brugerens svar vises samlet. Kommer hun fra eftersynet, vises hendes oprindelige why øverst.)* Læs det igennem i ro. Er der noget, der går igen? Et ord, en følelse, en retning? Skriv de ting ned, der driver dig – ét til tre. Det kan være ét ord eller en kort sætning. Dine drivkræfter må gerne være forskellige og behøver ikke passe sammen til én fortælling. De tæller alle sammen.
+- **Hvad brugeren møder på denne skærm:** *(Brugerens svar vises samlet. Kommer hun fra eftersynet, vises hendes oprindelige hvorfor øverst.)* Læs det igennem i ro. Er der noget, der går igen? Et ord, en følelse, en retning? Skriv de ting ned, der driver dig – ét til tre. Det kan være ét ord eller en kort sætning. Dine drivkræfter må gerne være forskellige og behøver ikke passe sammen til én fortælling. De tæller alle sammen.
 - **Eventuel interaktion:** 1–3 korte felter ("Drivkraft").
 - **Eventuel respons eller feedback:** En lille, grå hjælpelinje under felterne: *Fx "jeg elsker mit fag", "jeg vil gerne bestemme over min egen arbejdsdag" eller "jeg savner en roligere tilgang i branchen".*
 - **Idé-bank-hint:** "Var der et ord her, du gerne vil huske til et navn eller en overskrift? Læg det i idé-banken."
 - **Hvad der leder videre:** Knappen "Lad os samle det".
 - **Gemmes/får betydning senere:** `drivkraefter[]`, evt. `ideBank[]`.
 
-#### Boble 2.5 — Dit foreløbige why
+#### Boble 2.5 — Dit foreløbige hvorfor
 
 - **Hvad brugeren møder på denne skærm:** *(Brugerens drivkræfter vises øverst.)* Nu samler vi det i et par sætninger. Det er ikke en livsmission, du skal kunne forsvare resten af livet. Det er en formulering af det, der driver din praksis nu, og den må gerne være lidt ru i kanten. Du behøver heller ikke presse det hele ind i én sætning: dine drivkræfter bliver gemt, så nuancerne ikke forsvinder.
 
@@ -179,20 +183,20 @@ Hver boble har et fritekstfelt og en grå startsætning i feltet, som brugeren k
   - *Birthe, kranio-sakral terapeut:* "Jeg arbejder med kranio-sakral terapi, fordi jeg holder af det stille og nærværende arbejde med mennesker. Jeg vil gerne være med til at give plads til en anden måde at møde kroppen på."
   - *Camilla, akupunktør:* "Jeg har min praksis, fordi jeg holder af at fordybe mig i mit fag og gerne vil have friheden til at tilrettelægge mit arbejde på min egen måde."
 
-  Lån gerne en startsætning, men ikke indholdet. Dit why skal lyde som dig.
-- **Eventuel interaktion:** Fritekst (1–3 sætninger; udfyldt på forhånd med hendes why, hvis hun kommer fra eftersynet) med valgfri startsætning: "Min praksis findes, fordi …" / "Jeg arbejder med det, jeg gør, fordi …" / "Jeg vil gerne være med til at …". Derefter et valg: "Det føles rigtigt" (afklaret) / "Det er et første bud" (hypotese).
+  Lån gerne en startsætning, men ikke indholdet. Dit hvorfor skal lyde som dig.
+- **Eventuel interaktion:** Fritekst (1–3 sætninger; udfyldt på forhånd med hendes hvorfor, hvis hun kommer fra eftersynet) med valgfri startsætning: "Min praksis findes, fordi …" / "Jeg arbejder med det, jeg gør, fordi …" / "Jeg vil gerne være med til at …". Derefter et valg: "Det føles rigtigt" (afklaret) / "Det er et første bud" (hypotese).
 - **Eventuel respons eller feedback:**
   - *Afklaret:* Godt. Så har du noget at holde dine valg op imod.
   - *Hypotese:* Det er helt fint. Et første bud, du kan arbejde videre med, er mere værd end en formulering, du aldrig får skrevet. Du kan altid komme tilbage og rette det.
   - *Nystartet (tilføjes under begge svar):* Når dine første klienter kommer, så kig på det igen. Det er der, du finder ud af, om det holder – og det er helt i orden, hvis det ændrer sig.
   - 💬 *Guide (avatar: Heidi):* Det behøver ikke være færdigt. Det skal bare være dit.
-- **Hvad der leder videre:** Knappen "Gem mit why".
+- **Hvad der leder videre:** Knappen "Gem mit hvorfor".
 - **Gemmes/får betydning senere:** `why`, `whyMarkering`. Skrives senere ind i brandguidens del 01 · Identitet (Modul 7).
 
-#### Boble 2.6 — Hvor dit why peger hen *(begge veje)*
+#### Boble 2.6 — Hvor dit hvorfor peger hen *(begge veje)*
 
-- **Hvad brugeren møder på denne skærm:** *(Brugerens why vises.)* Dit why peger ofte i en retning. Måske mod en bestemt måde at arbejde på, eller mod noget, du gerne vil sige til verden. Det er der, din metode og dit budskab begynder – og dem arbejder vi med et andet sted, når du er klar. Lige nu er det nok at vide, at hvorfor'et er på plads.
-  - **Se også:** Din værdi og plads på markedet (Branding). *Hvordan dit why bliver til en metode, et budskab og et svar på "hvorfor dig?".*
+- **Hvad brugeren møder på denne skærm:** *(Brugerens hvorfor vises.)* Dit hvorfor peger ofte i en retning. Måske mod en bestemt måde at arbejde på, eller mod noget, du gerne vil sige til verden. Det er der, din metode og dit budskab begynder – og dem arbejder vi med et andet sted, når du er klar. Lige nu er det nok at vide, at hvorfor'et er på plads.
+  - **Se også:** Din værdi og plads på markedet (Branding). *Hvordan dit hvorfor bliver til en metode, et budskab og et svar på "hvorfor dig?".*
 - **Idé-bank-hint:** "Fik du en tanke om en metode eller et budskab? Læg den i idé-banken, så venter den på dig."
 - **Hvad der leder videre:** Knappen "Videre til dine værdier" → Modul 3: 3E.1 (eftersyn), hvis værdier er valgt i 1.5, ellers 3.1.
 
@@ -421,7 +425,7 @@ Ingen eftersyns-vej her: modulet er for alle. Forgreningen sker i 5.2, hvor brug
 - **Hvad brugeren møder på denne skærm:** Feedback kommer fra mange sider, og ikke det hele vejer lige meget. Prøv at dele det op i tre slags. Skriv, hvem eller hvad der hører til hver – roller er nok, du behøver ikke skrive navne.
 - **Eventuel interaktion:** Tre felter med en grå hjælpelinje i hvert:
   1. **Kritik, der kan hjælpe mig med at udvikle min praksis** – *fx en kollega i samme fag, en mentor, en underviser*
-  2. **Feedback om klienternes oplevelse** – *fx det, klienter siger efter en behandling, en anmeldelse, en besked* *(nystartet: "fx øveklienter eller dem, du har behandlet under uddannelsen")*
+  2. **Feedback om klienternes oplevelse** – *fx det, klienter siger efter en behandling, en anmeldelse, en besked* *(nystartet: "fx øveklienter eller dem, du har behandlet, mens du lærte faget")*
   3. **Meninger, jeg ikke behøver lade styre mine valg** – *fx en, der aldrig har prøvet en behandling, en anonym kommentar, en, der ikke kender din praksis*
 - **Eventuel respons eller feedback:** En lille linje under felt 3: *Det handler om, hvem der skal have indflydelse på dine valg – ikke om, hvorvidt andre må mene noget. Og ubehagelig feedback hører ikke automatisk til her.*
 - **Hvad der leder videre:** Knappen "Videre".
@@ -432,7 +436,7 @@ Ingen eftersyns-vej her: modulet er for alle. Forgreningen sker i 5.2, hvor brug
 - **Hvad brugeren møder på denne skærm:** At lytte, at forstå, at overveje og at beslutte er fire forskellige ting. Selv god feedback betyder ikke automatisk, at du skal ændre noget. Hvis en klient fx savner en type behandling, du ikke tilbyder, kan du sagtens lytte og forstå – og stadig vælge at blive ved det, du gør. Spørgsmålet er: *Hvad kan jeg lære af det her – uden nødvendigvis at skulle ændre noget?*
 
   Prøv det på noget, du selv har hørt. *(Nystartet: "Prøv det på noget, du har hørt – eller noget, du er bange for at høre.")*
-- **Eventuel interaktion (valgfri):** *(Hendes why og værdier vises i en lille boks i siden.)*
+- **Eventuel interaktion (valgfri):** *(Hendes hvorfor og værdier vises i en lille boks i siden.)*
   - "Hvad blev der sagt?" (fritekst)
   - "Hvem kom det fra?" (vælg: kan hjælpe mig med at udvikle / klientens oplevelse / har ikke reel betydning)
   - "Hvad kan jeg lære af det?" (fritekst)
@@ -475,7 +479,7 @@ En afprøvning, ikke en ny opgave: brugeren skal ikke producere noget, kun holde
 
 ### Boble 6.3 — Hold den op
 
-- **Hvad brugeren møder på denne skærm:** *(Beslutningen står øverst. Hendes why, hver værdi og hvert træk vises som små, kompakte kort på én skærm, så det går hurtigt.)* Passer beslutningen med det, der står? Mærk efter – du behøver ikke kunne begrunde det.
+- **Hvad brugeren møder på denne skærm:** *(Beslutningen står øverst. Hendes hvorfor, hver værdi og hvert træk vises som små, kompakte kort på én skærm, så det går hurtigt.)* Passer beslutningen med det, der står? Mærk efter – du behøver ikke kunne begrunde det.
 - **Eventuel interaktion:** Ved hvert kort tre små knapper: "Passer" / "Passer ikke" / "Ved ikke".
 - **Hvad der leder videre:** Knappen "Hvad viser det?", når alle kort har et svar.
 - **Gemmes/får betydning senere:** `afproevning` ({ why, vaerdier[], traek[] }: passer / passerIkke / vedIkke).
@@ -510,11 +514,11 @@ En afprøvning, ikke en ny opgave: brugeren skal ikke producere noget, kun holde
 
 ## Modul 7 — Ind i din brandguide *(alle)*
 
-Samler rummets resultater i brandguidens del 01 · Identitet – uden at presse dem sammen til én glat fortælling. Why, værdier og brandpersonlighed står hver for sig, med hver sin status, og brandguiden viser, hvordan de bruges til at vælge.
+Samler rummets resultater i brandguidens del 01 · Identitet – uden at presse dem sammen til én glat fortælling. Hvorfor, værdier og brandpersonlighed står hver for sig, med hver sin status, og brandguiden viser, hvordan de bruges til at vælge.
 
 ### Boble 7.1 — Det her har du lavet
 
-- **Hvad brugeren møder på denne skærm:** Tag et øjeblik og kig på det, du har lavet. Det er ikke småting. *(Her vises hendes arbejde i tre dele, hver for sig: why med drivkræfterne under, værdierne med deres tre svar, og brandpersonligheden med "sådan / ikke sådan". Hver del har sin status: "Det føles rigtigt" eller "Første bud". En enkelt værdi kan have sin egen status – fx hvis hun sprang den over i udfyldningen – uden at hele værdiafsnittet bliver et første bud.)*
+- **Hvad brugeren møder på denne skærm:** Tag et øjeblik og kig på det, du har lavet. Det er ikke småting. *(Her vises hendes arbejde i tre dele, hver for sig: hvorfor med drivkræfterne under, værdierne med deres tre svar, og brandpersonligheden med "sådan / ikke sådan". Hver del har sin status: "Det føles rigtigt" eller "Første bud". En enkelt værdi kan have sin egen status – fx hvis hun sprang den over i udfyldningen – uden at hele værdiafsnittet bliver et første bud.)*
 
   Det behøver ikke hænge perfekt sammen. Du må gerne have flere drivkræfter, og dine værdier må gerne trække lidt i hver sin retning. Det er sådan, en rigtig praksis ser ud.
 - **Eventuel interaktion:** Hun kan trykke på en del for at rette i den (åbner 2.5, 3.6 eller 4.6 og vender tilbage hertil).
@@ -540,15 +544,15 @@ Samler rummets resultater i brandguidens del 01 · Identitet – uden at presse 
 
 ### Boble 7.4 — Din brandguide · Identitet
 
-- **Hvad brugeren møder på denne skærm:** Her er den første del af din brandguide. *(Forhåndsvisning af del 01 · Identitet: why, værdier og brandpersonlighed, hver med status og dato. Manglende uddybninger står som "kan skrives ind senere". Evt. arena-notatet som tillæg nederst, tydeligt markeret som personligt.)*
+- **Hvad brugeren møder på denne skærm:** Her er den første del af din brandguide. *(Forhåndsvisning af del 01 · Identitet: hvorfor, værdier og brandpersonlighed, hver med status og dato. Manglende uddybninger står som "kan skrives ind senere". Evt. arena-notatet som tillæg nederst, tydeligt markeret som personligt.)*
 
   En brandguide er ikke noget, du læser én gang og lægger væk. Den er til at vælge med. Sådan kan du bruge den:
-  - *Når du overvejer et samarbejde:* læg dit why og dine værdier ved siden af. Hvilke dele af samarbejdet understøtter dem – og hvilke trækker i en anden retning?
+  - *Når du overvejer et samarbejde:* læg dit hvorfor og dine værdier ved siden af. Hvilke dele af samarbejdet understøtter dem – og hvilke trækker i en anden retning?
   - *Når du skriver et opslag:* læs det igennem med dine "sådan / ikke sådan"-træk ved siden af. Lyder det som din praksis?
   - *Når du overvejer en ny ydelse:* passer den til det, din praksis findes for, og til det, du gerne vil stå for?
   - *Når der kommer feedback:* tag dit arena-notat frem. Hvem kommer det fra, og hvad kan du lære af det?
 
-  *(Nystartet: "Når du får tilbudt et lokale eller et samarbejde", "Når du skriver dit første opslag", "Når du skal vælge navn til din praksis: hvilke ord fra dit why og dine værdier kunne det bygge på?", "Når der kommer feedback".)*
+  *(Nystartet: "Når du får tilbudt et lokale eller et samarbejde", "Når du skriver dit første opslag", "Når du skal vælge navn til din praksis: hvilke ord fra dit hvorfor og dine værdier kunne det bygge på?", "Når der kommer feedback".)*
 - **Eventuel interaktion:** Knappen "Gem i min brandguide".
 - **Eventuel respons eller feedback:** *Gemt. De andre dele af din brandguide fylder du ud i de andre rum om branding – i den rækkefølge, du selv vil.*
 - **Hvad der leder videre:** Knappen "Videre".
@@ -559,10 +563,10 @@ Samler rummets resultater i brandguidens del 01 · Identitet – uden at presse 
 - **Hvad brugeren møder på denne skærm:** Noget af det, du har skrevet, kan senere blive til en "Om mig"-side. Du vælger selv, hvad der må komme med. Din personlige historie er et tilvalg, ikke et krav.
 - **Eventuel interaktion:** Fire små felter med en knap "Med i biografien" ved hver:
   - *Hvorfor jeg begyndte* – fra hendes svar på "Hvad fik dig i gang?", hvis hun svarede *(slået fra som udgangspunkt, fordi det kan være privat)*
-  - *Hvad jeg står for* – fra hendes why og værdier *(slået til som udgangspunkt, med linjen: "Vi har foreslået noget af det, du har skrevet om, hvad du står for. Læs det igennem, og vælg selv, om det skal med i din biografi." Hun kan rette teksten, inden den gemmes.)*
-  - *Erfaringer, der har formet min måde at arbejde på* – tomt felt, valgfrit *(nystartet: "fx min uddannelse eller mit tidligere arbejdsliv")*
+  - *Hvad jeg står for* – fra hendes hvorfor og værdier *(slået til som udgangspunkt, med linjen: "Vi har foreslået noget af det, du har skrevet om, hvad du står for. Læs det igennem, og vælg selv, om det skal med i din biografi." Hun kan rette teksten, inden den gemmes.)*
+  - *Erfaringer, der har formet min måde at arbejde på* – tomt felt, valgfrit *(nystartet: "fx det, jeg har lært, eller mit tidligere arbejdsliv")*
   - *Det, jeg gerne vil have, at klienterne ved om mig* – tomt felt, valgfrit
-- **Eventuel respons eller feedback:** Under felterne: *Du har [antal] ting i din idé-bank.* (link: "Se din idé-bank"). Har hun skrevet noget i "Det, din praksis ikke skal forbindes med": *Det, du skrev om, hvad din praksis ikke skal forbindes med, gemmer vi til dine pejlemærker senere.*
+- **Eventuel respons eller feedback:** Under felterne: *Du har [antal] ting i din idé-bank.* (link: "Se din idé-bank", som åbner idé-bank-panelet). Har hun skrevet noget i "Det, din praksis ikke skal forbindes med": *Det, du skrev om, hvad din praksis ikke skal forbindes med, gemmer vi til dine pejlemærker senere.*
 - **Hvad der leder videre:** Knappen "Videre".
 - **Gemmes/får betydning senere:** `biografi.hvemErDu` ({ begyndte, staarFor, erfaringer, klienterSkalVide, medIBiografi{} }). Samles til et biografi-udkast i Brandings fælles samling.
 
@@ -570,7 +574,7 @@ Samler rummets resultater i brandguidens del 01 · Identitet – uden at presse 
 
 - **Hvad brugeren møder på denne skærm:** Det, du har lavet her, hænger sammen med de andre rum om branding:
   - **Tone of voice** – din brandpersonlighed er det naturlige udgangspunkt for, hvordan din praksis skal lyde.
-  - **Din værdi og plads på markedet** – dit why kan hjælpe dig med at formulere den metode og det budskab, der gør det tydeligere, hvad din praksis står for.
+  - **Din værdi og plads på markedet** – dit hvorfor kan hjælpe dig med at formulere den metode og det budskab, der gør det tydeligere, hvad din praksis står for.
   - **Hvem kan du bedst hjælpe?** – dine værdier kan vise, hvem du helst vil arbejde med.
 
   Du vælger selv, hvor du vil hen – eller om du vil holde en pause først.
@@ -589,7 +593,7 @@ Samler rummets resultater i brandguidens del 01 · Identitet – uden at presse 
 - **Nye svarmåder:** værdi-kort, der kan vælges til og fra (3.2), 3–5-valg med lås (3.3), "Passer / Passer ikke / Ved ikke" pr. kort (6.3) og "Med i biografien"-knapper (7.5). Sophia har sagt god for, at mekanikken findes undervejs.
 - **Post-it (5.6, 7.3):** "Vis som post-it" skal kunne printes og gemmes som billede på mobilen. Simpel udgave for nu; Marcus kan designe en rigtig post-it senere.
 - **Brandguiden findes ikke endnu:** del 01 · Identitet, arena-tillægget og biografiens byggesten gemmes lokalt (samme princip som Visuel style guide) og samles i Brandings fælles samling, når den bygges. Manglende uddybninger og færre værdier/træk end anbefalet skal vises roligt ("kan skrives ind senere"), aldrig som fejl eller tomme felter.
-- **Idé-banken** er tværgående i DUF, men findes ikke teknisk endnu. Hints i 2.4, 2.6, 3.4 og 4.6 kan vente eller gemmes i en simpel liste, indtil den bygges.
+- **Idé-banken** (Heidi 2026-11-29, efter test): en lille, delt idé-bank (`js/components/ideBank.js`, lokal lagring). Når hun gemmer fra et hint (2.4, 2.6, 3.4, 4.6), får hun en kort bekræftelse: *"Lagt i din idé-bank."* Rummets ramme har et lille link, *"Din idé-bank ([antal])"*, der åbner et panel, hvor hun kan se og slette det, hun har gemt. Komponenten skal kunne bruges i alle rum og blive grundlaget for idé-bankens egen side senere.
 - **Afslutning (7.6):** `saveAndFinish()` sender til Brandings "vælg rum"-side (jf. `duf-vaekstrum-motor.md`). Heidi 2026-11-29: hubben skal give et overblik over, hvilke rum hun har været igennem, og hvilke hun mangler – som ✓-markeringen på Visuelt udtryks hub. Brandings hub og exit-konstant findes ikke endnu.
 - **Se også-skilte** peger på rum, der ikke er bygget endnu (Din værdi og plads på markedet, Hvem kan du bedst hjælpe?, Tone of voice, Velkommen til Branding, Produktudvikling). De er kun informative, så det er ikke et problem.
 - **Juridisk:** eksemplerne (fiktive behandlere i 2.5, 3.4 og 4.4) er skrevet uden helbredsløfter, men skal gennemgås, når DUF's interne juridiske guideline findes.
