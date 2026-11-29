@@ -1,7 +1,7 @@
 import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation } from "./hvemErDuUi.js";
 import { velkomst, udgang, moduler, BOBLER, RECAP, RUM_NAVN } from "../data/hvemErDu.js";
 import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut } from "../storage/storage.js";
-import { hentErfaring, gemErfaring, ERFARING } from "../storage/brandingUdgangspunkt.js";
+import { hentBrandingUdgangspunkt, gemErfaring, ERFARING, VELKOMMEN_BRANDING_ID } from "../storage/brandingUdgangspunkt.js";
 import { tilfoejIde } from "../storage/ideBank.js";
 import { BRANDING_HUB } from "./brandingExit.js";
 import { RumHistorik } from "./rumHistorik.js";
@@ -47,7 +47,7 @@ export class HvemErDuEngine {
     sequenceQueue = null;
     historik = new RumHistorik();
     fraBranding = false;
-    /*---- true, når `erfaring` var kendt, før hun kom ind i rummet (fra Brandings åbning eller et tidligere besøg). Så springes 1.6 over, så hun kun svarer én gang ----*/
+    /*---- true, når `erfaring` er besvaret i Brandings åbningsrum. Kun så springes 1.6 over. Er svaret givet her i rummet før, vises 1.6 igen med svaret forvalgt, så hun kan ændre det (Heidi 2026-11-29: rummet spørger selv, indtil åbningsrummet findes) ----*/
     erfaringKendtFoer = false;
 
     async start() {
@@ -79,10 +79,11 @@ export class HvemErDuEngine {
     }
 
     async visVelkomst() {
-        const erfaring = await hentErfaring();
+        const udgangspunkt = await hentBrandingUdgangspunkt();
+        const erfaring = udgangspunkt?.erfaring;
         this.svar = erfaring ? { erfaring } : {};
-        this.husk = {};
-        this.erfaringKendtFoer = Boolean(erfaring);
+        this.husk = erfaring ? { erfaring } : {};
+        this.erfaringKendtFoer = udgangspunkt?.kilde === VELKOMMEN_BRANDING_ID;
 
         /*---- Velkomstskærmen ER manuskriptets Boble 1.1 (som i Logo), så flowet fortsætter direkte til 1.2 ----*/
         showWelcome({
@@ -104,11 +105,12 @@ export class HvemErDuEngine {
     }
 
     /*---- Bygger rummet op igen fra den gemte plads. Ruten gemmes MED den boble, hun stod på, så den sidste post fjernes - ellers kom boblen to gange ----*/
-    genoptag(position) {
+    async genoptag(position) {
         this.svar = position.svar || {};
         this.husk = position.husk || {};
         this.sequenceQueue = position.sequenceQueue ?? null;
-        this.erfaringKendtFoer = Boolean(position.erfaringKendtFoer);
+        /*---- Læses frisk, ikke fra den gemte plads, så et svar fra Brandings åbningsrum (eller en ændret regel) altid gælder ----*/
+        this.erfaringKendtFoer = (await hentBrandingUdgangspunkt())?.kilde === VELKOMMEN_BRANDING_ID;
 
         const rute = (position.rute || []).slice();
         if (rute.at(-1)?.boble === position.bobleId) rute.pop();
@@ -170,7 +172,7 @@ export class HvemErDuEngine {
                 svar: this.svar,
                 husk: this.husk,
                 sequenceQueue: this.sequenceQueue,
-                erfaringKendtFoer: this.erfaringKendtFoer,
+                
                 rute: this.historik.gem()
             });
         } catch {
@@ -356,7 +358,7 @@ export class HvemErDuEngine {
         switch (boble.id) {
             /*---- Svaret gemmes også fælles for Branding, så de andre rum ikke spørger igen ----*/
             case "1.6":
-                gemErfaring(rawAnswer.optionId);
+                gemErfaring(rawAnswer.optionId, HVEM_ER_DU_ID);
                 break;
 
             case "2E.2":
