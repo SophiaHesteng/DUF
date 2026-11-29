@@ -2,7 +2,6 @@ import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation } from "
 import { velkomst, udgang, moduler, BOBLER, RECAP, RUM_NAVN } from "../data/hvemErDu.js";
 import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut } from "../storage/storage.js";
 import { hentBrandingUdgangspunkt, gemErfaring, ERFARING, VELKOMMEN_BRANDING_ID } from "../storage/brandingUdgangspunkt.js";
-import { tilfoejIde } from "../storage/ideBank.js";
 import { BRANDING_HUB } from "./brandingExit.js";
 import { RumHistorik } from "./rumHistorik.js";
 
@@ -224,9 +223,8 @@ export class HvemErDuEngine {
             nystartet: this.erNystartet()
         };
 
-        if (boble.ideBank) {
-            ctx.ideBank = (tekst) => tilfoejIde(tekst, `${HVEM_ER_DU_ID} ${boble.id}`);
-        }
+        /*---- Hvor en idé kommer fra, gemmes med idéen (js/components/ideBank.js). Sættes på alle skærme, fordi idé-bankens link står i rammen ----*/
+        ctx.ideBankKilde = `${HVEM_ER_DU_ID} ${boble.id}`;
 
         if (boble.id === "1.5") {
             ctx.multiRespons = (valgteIds) => {

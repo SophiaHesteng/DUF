@@ -2982,6 +2982,82 @@ h3.contrast-level--stor {
   opacity: 0.75;
 }
 
+/*---- Rammens `ekstra` (js/components/rumRamme.js): lægges i højre side af topbjælken. På smal skærm, hvor der ikke er plads, rykker den ned på sin egen linje (topbjælken har flex-wrap) ----*/
+.rum-topbjaelke-ekstra {
+  margin-left: auto;
+}
+
+/*---- Idé-bankens link i topbjælken (js/components/ideBank.js): ligner et link, men er en knap, fordi den åbner panelet ----*/
+.idebank-link {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-weight: 600;
+  color: #0F201B;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.idebank-link:focus-visible {
+  outline: 3px solid #0C3A2D;
+  outline-offset: 2px;
+}
+
+/*---- Idé-bankens panel: et lag over siden. På mobil fylder det næsten hele skærmen og kan rulles; siden bag ruller ikke med ----*/
+.idebank-panel-aaben {
+  overflow: hidden;
+}
+
+.idebank-panel-baggrund {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(15, 32, 27, 0.45);
+}
+
+.idebank-panel {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 16px;
+  background-color: #FEF3E8;
+  box-shadow: 0 4px 12px rgba(15, 32, 27, 0.4);
+}
+
+.idebank-liste {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+
+.idebank-ide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rum-kant);
+}
+.idebank-ide span {
+  overflow-wrap: anywhere;
+}
+.idebank-ide .btn {
+  flex: none;
+}
+
+/*---- Lille linje under en liste (fx Sinek-linjen i 1.4) ----*/
+.hvem-liste-note {
+  font-size: 14px;
+  color: var(--rum-daempet-tekst);
+}
+
 #site-header {
   position: relative;
   z-index: 100;

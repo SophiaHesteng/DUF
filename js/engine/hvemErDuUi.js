@@ -4,7 +4,8 @@ import { renderSeOgsaa } from "../components/seOgsaa.js";
 import { SE_OGSAA_MAAL } from "../data/seOgsaaMaal.js";
 import { rumRammeHtml, bindRumRamme } from "../components/rumRamme.js";
 import { guideHtml } from "../components/guide.js";
-import { RUM_NAVN, MARKERING, IDE_BANK_TEKSTER } from "../data/hvemErDu.js";
+import { ideBankLinkHtml, ideBankHintHtml, bindIdeBank } from "../components/ideBank.js";
+import { RUM_NAVN, MARKERING } from "../data/hvemErDu.js";
 
 /*----------------------------------------------------------------------------
  * Skærmene i "Hvem er du som behandler?" (Branding).
@@ -53,7 +54,7 @@ function startsaetningTilFelt(startsaetning) {
     return startsaetning.replace(/\s*…\s*$/, " ");
 }
 
-/*---- Opsamling af tidligere svar (fx hendes why øverst). `value` er én tekst, `values` en liste ----*/
+/*---- Opsamling af tidligere svar (fx hendes hvorfor øverst). `value` er én tekst, `values` en liste ----*/
 function recapHtml(recap) {
     if (!recap?.length) return "";
     return `<dl class="compass-summary">${recap.map((item) => `
@@ -75,6 +76,7 @@ function headerHtml(boble, ctx = {}) {
         <div class="section-body">
             ${(boble.paragraphs || []).map((p) => `<p>${p}</p>`).join("")}
             ${boble.list ? `<ul>${boble.list.map((item) => `<li>${item}</li>`).join("")}</ul>` : ""}
+            ${boble.listeNote ? `<p class="hvem-liste-note">${boble.listeNote}</p>` : ""}
             ${boble.afterList ? `<p>${boble.afterList}</p>` : ""}
             ${eksempler}
             ${boble.afterEksempler ? `<p>${boble.afterEksempler}</p>` : ""}
@@ -83,52 +85,26 @@ function headerHtml(boble, ctx = {}) {
     `;
 }
 
-/*---- Fælles bund: guide-boble, idé-bank-hint og pladsen til Se også-skiltet (lige over knapperne) ----*/
+/*---- Fælles bund: guide-boble, idé-bank-hint (js/components/ideBank.js) og pladsen til Se også-skiltet (lige over knapperne) ----*/
 function footerHtml(boble) {
     return `
         ${boble.guideLine ? guideHtml({ navn: boble.guideAvatar, citat: boble.guideLine }) : ""}
-        ${boble.ideBank ? ideBankHtml(boble.ideBank) : ""}
+        ${boble.ideBank ? ideBankHintHtml(boble.ideBank.tekst) : ""}
         <div id="se-ogsaa-slot"></div>
     `;
-}
-
-/*---- Idé-bank-hint: en linje, et lille felt og en knap. Idéen gemmes med det samme (js/storage/ideBank.js via motoren), uafhængigt af boblens egne svar ----*/
-function ideBankHtml(ideBank) {
-    return `
-        <div class="idebank-hint">
-            <p>${ideBank.tekst}</p>
-            <div class="idebank-raekke">
-                <input type="text" id="idebank-felt" class="text-input" aria-label="${IDE_BANK_TEKSTER.feltLabel}">
-                <button type="button" id="idebank-knap" class="btn btn--slim btn--outline-green">${IDE_BANK_TEKSTER.knap}</button>
-            </div>
-            <p class="idebank-status" id="idebank-status" role="status"></p>
-        </div>
-    `;
-}
-
-function bindIdeBank(ctx) {
-    const knap = document.querySelector("#idebank-knap");
-    if (!knap || !ctx.ideBank) return;
-
-    knap.addEventListener("click", async () => {
-        const felt = document.querySelector("#idebank-felt");
-        if (!felt.value.trim()) return;
-        const ok = await ctx.ideBank(felt.value);
-        document.querySelector("#idebank-status").textContent = ok ? IDE_BANK_TEKSTER.gemt : IDE_BANK_TEKSTER.ikkeGemt;
-        if (ok) felt.value = "";
-    });
 }
 
 /*---- Fælles skærm-opsætning: rammen (js/components/rumRamme.js), exit-døren og de påhæng, typerne deler ----*/
 function renderScreen(boble, ctx, { bodyHtml, ctaHtml }, onExit) {
     const navigation = rumNavigation();
 
-    app.innerHTML = rumRammeHtml({ omraade: OMRAADE, rum: RUM_NAVN, indhold: bodyHtml, knapper: ctaHtml, navigation }) + renderExitDoor();
+    /*---- Idé-bankens link står i rammens topbjælke på alle rummets skærme (`ekstra`, Heidi 2026-11-29) ----*/
+    app.innerHTML = rumRammeHtml({ omraade: OMRAADE, rum: RUM_NAVN, indhold: bodyHtml, knapper: ctaHtml, navigation, ekstra: ideBankLinkHtml() }) + renderExitDoor();
 
     bindRumRamme(app, navigation);
     activateFocusTrap(app);
     bindExit(onExit);
-    bindIdeBank(ctx);
+    bindIdeBank({ kilde: ctx.ideBankKilde });
 
     if (boble.seOgsaa) {
         const maal = SE_OGSAA_MAAL[boble.seOgsaa.maal];
@@ -178,8 +154,12 @@ function kortHtml(option, valgt) {
 function showChoiceBoble(boble, ctx, onNext, onExit) {
     let valgt = boble.options.find((o) => o.id === ctx.prefill?.valgt) || null;
 
+    /*---- Er et svar valgt på forhånd (et gemt svar), siger en linje hvorfor (`tidligereSvar`, fx 1.6) ----*/
+    const tidligere = valgt && boble.tidligereSvar ? `<p class="hvem-hjaelpelinje">${boble.tidligereSvar}</p>` : "";
+
     const bodyHtml = `
         ${headerHtml(boble, ctx)}
+        ${tidligere}
         <div class="choice-list">${boble.options.map((o) => kortHtml(o, o === valgt)).join("")}</div>
         <div id="choice-response"></div>
         ${footerHtml(boble)}

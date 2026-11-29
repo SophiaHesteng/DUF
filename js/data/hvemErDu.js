@@ -64,7 +64,7 @@ export const udgang = {
 /*---- Modulernes titler til navigationslinjerne (js/components/rumRamme.js). Ingen af modulerne har et fast antal bobler, fordi de forgrener sig ----*/
 export const moduler = [
     { titel: "Hvorfor din praksis findes" },
-    { titel: "Find dit why" },
+    { titel: "Find dit hvorfor" },
     { titel: "Dine værdier" },
     { titel: "Praksissens brandpersonlighed" },
     { titel: "Selektiv med kritik" },
@@ -86,10 +86,10 @@ export const BOBLER = {
         id: "1.2", modul: 1, type: "multiChoice",
         heading: "Hvad har du hørt?",
         paragraphs: [
-            "Når man taler om \"why\" og værdier, følger der tit nogle forestillinger med. Nogle af dem kan gøre opgaven større og tungere, end den behøver at være. Genkender du nogen af dem? Vælg dem, der ringer en klokke."
+            "Når man skal sætte ord på, hvorfor man gør det, man gør, og hvad man står for, følger der tit nogle forestillinger med. Nogle af dem kan gøre opgaven større og tungere, end den behøver at være. Genkender du nogen af dem? Vælg dem, der ringer en klokke."
         ],
         options: [
-            { id: "storHistorie", text: "Mit why skal være en stor, gribende historie" },
+            { id: "storHistorie", text: "Min grund til at være behandler skal være en stor, gribende historie" },
             { id: "etRigtigt", text: "Der findes ét rigtigt svar, og jeg skal finde det" },
             { id: "bareHjaelpe", text: "Jeg vil jo bare gerne hjælpe – det burde være nok" },
             { id: "paeneOrd", text: "Værdier er pæne ord, man skriver på hjemmesiden" },
@@ -101,9 +101,9 @@ export const BOBLER = {
     },
     "1.3-storHistorie": {
         id: "1.3-storHistorie", modul: 1, type: "text",
-        heading: "\"Mit why skal være en stor, gribende historie\"",
+        heading: "\"Min grund til at være behandler skal være en stor, gribende historie\"",
         paragraphs: [
-            "Dit why behøver ikke være en dramatisk historie. For mange er det noget stille: en nysgerrighed, kærlighed til håndværket eller ønsket om at arbejde på sin egen måde. Det er lige så ægte – og lettere at leve op til i hverdagen."
+            "Dit hvorfor behøver ikke være en dramatisk historie. For mange er det noget stille: en nysgerrighed, kærlighed til håndværket eller ønsket om at arbejde på sin egen måde. Det er lige så ægte – og lettere at leve op til i hverdagen."
         ],
         nextButtonText: "Videre",
         next: null /* styret af myte-køen */
@@ -112,7 +112,7 @@ export const BOBLER = {
         id: "1.3-etRigtigt", modul: 1, type: "text",
         heading: "\"Der findes ét rigtigt svar\"",
         paragraphs: [
-            "Der er ikke ét rigtigt why, der ligger og venter på at blive fundet. Du kan have flere ting, der driver dig, og de tæller alle sammen. Det, du skriver her, gælder nu. Det må gerne vokse med dig."
+            "Der er ikke ét rigtigt hvorfor, der ligger og venter på at blive fundet. Du kan have flere ting, der driver dig, og de tæller alle sammen. Det, du skriver her, gælder nu. Det må gerne vokse med dig."
         ],
         nextButtonText: "Videre",
         next: null
@@ -139,13 +139,15 @@ export const BOBLER = {
         id: "1.4", modul: 1, type: "text",
         heading: "Hvad, hvordan og hvorfor",
         paragraphs: [
-            "Der er en enkel måde at tænke på det her, som forfatteren Simon Sinek har gjort kendt. Din praksis kan beskrives i tre lag."
+            "Hvorfor gør du egentlig det, du gør? Det lyder som et enkelt spørgsmål, men det kan være overraskende svært at svare på. Mange siger \"fordi jeg gerne vil hjælpe\" – og det er et fint sted at begynde. Her er et enkelt billede, der kan hjælpe dig lidt dybere ned. Din praksis kan beskrives i tre lag:"
         ],
         list: [
             "<strong>Hvad</strong> du gør: fx zoneterapi, kranio-sakral terapi eller massage. Det er det, de fleste skriver om først.",
             "<strong>Hvordan</strong> du gør det: din måde, din metode, det særlige ved at komme hos dig.",
             "<strong>Hvorfor</strong> du gør det: det, der driver dig, og som er med til at præge den måde, du driver din praksis på. Det er ofte det sværeste at sætte ord på."
         ],
+        /*---- Lille linje lige under de tre lag. Den eneste brugertekst, hvor ordet "why" må stå (Heidi 2026-11-29) ----*/
+        listeNote: "Billedet kommer fra forfatteren Simon Sinek, som kalder det \"why\". Vi kalder det bare dit hvorfor.",
         afterList: "Når du bliver mere bevidst om dit hvorfor, kan det blive lettere at sætte ord på resten. Derfor begynder vi der. Bagefter kigger vi på dine værdier, og på hvordan din praksis skal opleves.",
         boks: {
             paragraphs: ["Vi arbejder med din <em>praksis</em>, med dig som afsender – ikke med dit private liv. Du behøver ikke dele mere, end du har lyst til."]
@@ -189,22 +191,24 @@ export const BOBLER = {
                 response: "Godt. Så kan du hente mange af dine svar fra det, du har oplevet sammen med dine klienter."
             },
             {
-                id: "nystartet", text: "Jeg er lige startet, eller er stadig under uddannelse",
-                response: "Så henter du dine svar fra andre steder: din uddannelse, dine øvebehandlinger, de gange du selv har været klient, og det arbejdsliv, du kommer fra. Det er lige så gyldigt. Det, du skriver, bliver et første bud, som tager form, når klienterne kommer – og du kan altid komme tilbage og justere."
+                id: "nystartet", text: "Jeg er lige startet, eller er stadig ved at lære faget",
+                response: "Så henter du dine svar fra andre steder: det, du har lært – på en uddannelse, et kursus eller på egen hånd –, dine øvebehandlinger, de gange du selv har været klient, og det arbejdsliv, du kommer fra. Det er lige så gyldigt. Det, du skriver, bliver et første bud, som tager form, når klienterne kommer – og du kan altid komme tilbage og justere."
             }
         ],
         seOgsaa: { maal: "velkommen-branding", tekst: "Hvor du står med din praksis, og hvad det betyder for resten af dit arbejde med branding." },
+        /*---- Intet er valgt på forhånd. Har hun et gemt svar (js/storage/brandingUdgangspunkt.js), står det valgt med denne linje ----*/
+        tidligereSvar: "Du har svaret tidligere. Du kan ændre det her.",
         answerKey: "erfaring",
         nextButtonText: "Lad os gå i gang",
         next: null /* motoren: 2E.1 (why valgt i 1.5) eller 2.1 */
     },
 
-    /*---- Modul 2 — Find dit why. Vej: Eftersyn (why valgt i 1.5) ----*/
+    /*---- Modul 2 — Find dit hvorfor. Vej: Eftersyn (why valgt i 1.5) ----*/
 
     "2E.1": {
         id: "2E.1", modul: 2, type: "skriv",
-        heading: "Skriv dit why her",
-        paragraphs: ["Skriv dit why, som du har det nu. Det må gerne være i stikord, og det behøver ikke være pænt."],
+        heading: "Skriv dit hvorfor her",
+        paragraphs: ["Skriv dit hvorfor, som du har det nu. Det må gerne være i stikord, og det behøver ikke være pænt."],
         fields: [{ id: "why", rows: 4 }],
         kraeverTekst: true,
         answerKey: "why",
@@ -224,11 +228,11 @@ export const BOBLER = {
         /*---- Svaret, når alle spørgsmål er besvaret. Knappernes id'er bruges i customNext() og applySideEffects() i motoren ----*/
         responser: {
             alleJa: {
-                tekst: "Så har du et why, der kan bruges. Vi gemmer det, som det er.",
+                tekst: "Så har du et hvorfor, der kan bruges. Vi gemmer det, som det er.",
                 knapper: [{ id: "videre", text: "Videre" }]
             },
             nogleNej: {
-                tekst: "Det er helt normalt. Et why, der er skrevet for et stykke tid siden, kan godt have brug for et kig. Vil du arbejde lidt med det, eller er det godt nok for nu?",
+                tekst: "Det er helt normalt. Et hvorfor, der er skrevet for et stykke tid siden, kan godt have brug for et kig. Vil du arbejde lidt med det, eller er det godt nok for nu?",
                 knapper: [
                     { id: "arbejd", text: "Ja, lad os arbejde med det" },
                     { id: "godtNok", text: "Det er godt nok for nu" }
@@ -245,11 +249,11 @@ export const BOBLER = {
         id: "2.1", modul: 2, type: "text",
         heading: "Hvad driver dig?",
         paragraphs: [
-            "Vi starter ikke med at skrive et why. Vi starter med at kigge på din praksis, på det, du har gjort, og det, du mærker. Svarene kommer ofte frem, når man kigger tilbage på konkrete øjeblikke frem for at tænke stort. Lad os prøve."
+            "Vi starter ikke med at skrive et hvorfor. Vi starter med at kigge på din praksis, på det, du har gjort, og det, du mærker. Svarene kommer ofte frem, når man kigger tilbage på konkrete øjeblikke frem for at tænke stort. Lad os prøve."
         ],
         nystartet: {
             paragraphs: [
-                "Vi starter ikke med at skrive et why. Vi starter med at kigge på det, du har oplevet og mærket på vejen hertil – i din uddannelse, i dine øvebehandlinger, som klient selv eller i dit tidligere arbejdsliv. Svarene kommer ofte frem, når man kigger på konkrete øjeblikke frem for at tænke stort. Lad os prøve."
+                "Vi starter ikke med at skrive et hvorfor. Vi starter med at kigge på det, du har oplevet og mærket på vejen hertil – mens du har lært faget, i dine øvebehandlinger, som klient selv eller i dit tidligere arbejdsliv. Svarene kommer ofte frem, når man kigger på konkrete øjeblikke frem for at tænke stort. Lad os prøve."
             ]
         },
         nextButtonText: "Vis mig spørgsmålene",
@@ -267,7 +271,7 @@ export const BOBLER = {
         ],
         /*---- Id'erne er felterne i `whySvar` og navnene på spørgsmålsboblerne (2.3-<id>) ----*/
         options: [
-            { id: "startede", text: "Hvad fik dig i gang?" },
+            { id: "startede", text: "Hvad fik dig i gang?", nystartet: "Hvad fik dig til at vælge det her fag?" },
             { id: "oejeblikke", text: "Hvornår i en behandling giver det allermest mening for dig?", nystartet: "Hvornår har du mærket, at det her er det rigtige for dig?" },
             { id: "utaalmodig", text: "Hvad i din branche gør dig utålmodig?" },
             { id: "skabe", text: "Hvad vil du gerne være med til at skabe?" }
@@ -283,7 +287,13 @@ export const BOBLER = {
         paragraphs: [
             "Tænk tilbage på dengang, du begyndte. Var det en oplevelse, en person, en nysgerrighed – eller noget helt fjerde? Du bestemmer selv, hvor meget af din historie du tager med. Et par ord er nok."
         ],
-        fields: [{ id: "startede", rows: 4, startsaetning: "Jeg begyndte, fordi …" }],
+        fields: [{ id: "startede", rows: 4, startsaetning: "Jeg begyndte, fordi …", nystartet: { startsaetning: "Jeg valgte det, fordi …" } }],
+        nystartet: {
+            heading: "Hvad fik dig til at vælge det her fag?",
+            paragraphs: [
+                "Tænk tilbage på dengang, du valgte at blive behandler. Var det en oplevelse, en person, en nysgerrighed – eller noget helt fjerde? Du bestemmer selv, hvor meget af din historie du tager med. Et par ord er nok."
+            ]
+        },
         answerKey: "whySvar", flet: true,
         nextButtonText: "Videre",
         next: null /* styret af spørgsmåls-køen */
@@ -298,7 +308,7 @@ export const BOBLER = {
         nystartet: {
             heading: "Hvornår har du mærket, at det her er det rigtige for dig?",
             paragraphs: [
-                "Tænk på en øvebehandling, en dag på din uddannelse eller en gang, du selv var klient, hvor du tænkte: <em>sådan vil jeg gøre det.</em> Hvad skete der? Hvad var det, der gjorde det så rigtigt?"
+                "Tænk på en øvebehandling, en dag hvor du lærte noget nyt om faget, eller en gang, du selv var klient, hvor du tænkte: <em>sådan vil jeg gøre det.</em> Hvad skete der? Hvad var det, der gjorde det så rigtigt?"
             ]
         },
         answerKey: "whySvar", flet: true,
@@ -312,6 +322,11 @@ export const BOBLER = {
             "Det, der gør dig utålmodig, kan nogle gange pege på noget, der betyder meget for dig. Er der noget i din branche – en tone, en måde at gøre tingene på, noget der mangler – som får dig til at tænke: <em>det kan gøres bedre?</em>"
         ],
         fields: [{ id: "utaalmodig", rows: 4, startsaetning: "Jeg bliver utålmodig, når …" }],
+        nystartet: {
+            paragraphs: [
+                "Det, der gør dig utålmodig, kan nogle gange pege på noget, der betyder meget for dig. Er der noget i din branche – noget, du har mødt, mens du lærte faget, som klient selv eller bare set udefra – som får dig til at tænke: <em>det kan gøres bedre?</em>"
+            ]
+        },
         answerKey: "whySvar", flet: true,
         nextButtonText: "Videre",
         next: null
@@ -349,7 +364,7 @@ export const BOBLER = {
     },
     "2.5": {
         id: "2.5", modul: 2, type: "skriv",
-        heading: "Dit foreløbige why",
+        heading: "Dit foreløbige hvorfor",
         paragraphs: [
             "Nu samler vi det i et par sætninger. Det er ikke en livsmission, du skal kunne forsvare resten af livet. Det er en formulering af det, der driver din praksis nu, og den må gerne være lidt ru i kanten. Du behøver heller ikke presse det hele ind i én sætning: dine drivkræfter bliver gemt, så nuancerne ikke forsvinder.",
             "Her er nogle eksempler fra behandlere, vi har fundet på, så du kan se, hvor forskellige de kan være:"
@@ -360,7 +375,7 @@ export const BOBLER = {
             { navn: "Birthe, kranio-sakral terapeut", tekst: "\"Jeg arbejder med kranio-sakral terapi, fordi jeg holder af det stille og nærværende arbejde med mennesker. Jeg vil gerne være med til at give plads til en anden måde at møde kroppen på.\"" },
             { navn: "Camilla, akupunktør", tekst: "\"Jeg har min praksis, fordi jeg holder af at fordybe mig i mit fag og gerne vil have friheden til at tilrettelægge mit arbejde på min egen måde.\"" }
         ],
-        afterEksempler: "Lån gerne en startsætning, men ikke indholdet. Dit why skal lyde som dig.",
+        afterEksempler: "Lån gerne en startsætning, men ikke indholdet. Dit hvorfor skal lyde som dig.",
         fields: [{ id: "why", rows: 4 }],
         /*---- Knapper, der sætter en startsætning ind i feltet. Frivillige ----*/
         startsaetningKnapper: ["Min praksis findes, fordi …", "Jeg arbejder med det, jeg gør, fordi …", "Jeg vil gerne være med til at …"],
@@ -377,33 +392,26 @@ export const BOBLER = {
         guideLine: "Det behøver ikke være færdigt. Det skal bare være dit.",
         guideAvatar: "Heidi",
         answerKey: "why",
-        nextButtonText: "Gem mit why",
+        nextButtonText: "Gem mit hvorfor",
         next: "2.6"
     },
     "2.6": {
         id: "2.6", modul: 2, type: "text",
-        heading: "Hvor dit why peger hen",
+        heading: "Hvor dit hvorfor peger hen",
         paragraphs: [
-            "Dit why peger ofte i en retning. Måske mod en bestemt måde at arbejde på, eller mod noget, du gerne vil sige til verden. Det er der, din metode og dit budskab begynder – og dem arbejder vi med et andet sted, når du er klar. Lige nu er det nok at vide, at hvorfor'et er på plads."
+            "Dit hvorfor peger ofte i en retning. Måske mod en bestemt måde at arbejde på, eller mod noget, du gerne vil sige til verden. Det er der, din metode og dit budskab begynder – og dem arbejder vi med et andet sted, når du er klar. Lige nu er det nok at vide, at hvorfor'et er på plads."
         ],
-        seOgsaa: { maal: "vaerdi-og-plads", tekst: "Hvordan dit why bliver til en metode, et budskab og et svar på \"hvorfor dig?\"." },
+        seOgsaa: { maal: "vaerdi-og-plads", tekst: "Hvordan dit hvorfor bliver til en metode, et budskab og et svar på \"hvorfor dig?\"." },
         ideBank: { tekst: "Fik du en tanke om en metode eller et budskab? Læg den i idé-banken, så venter den på dig." },
         nextButtonText: "Videre til dine værdier",
         next: null /* motoren: 3E.1 (værdier valgt i 1.5) eller 3.1 */
     }
 };
 
-/*---- Idé-bank-hintet (feltet og knappen under hint-teksten). Ikke fra manuskriptet - små knaptekster ----*/
-export const IDE_BANK_TEKSTER = {
-    feltLabel: "Din idé",
-    knap: "Læg i idé-banken",
-    gemt: "Lagt i idé-banken.",
-    ikkeGemt: "Det kunne ikke gemmes i din browser. Skriv det gerne ned et andet sted."
-};
 
 /*---- Etiketter til opsamlinger (recap), som motoren bygger ----*/
 export const RECAP = {
-    why: "Dit why",
+    why: "Dit hvorfor",
     drivkraefter: "Dine drivkræfter",
     ja: "Ja",
     nej: "Nej"

@@ -21,7 +21,8 @@
 
 import { renderNavLinje } from "./navLinje.js";
 
-export function rumRammeHtml({ omraade, rum, indhold, knapper = "", navigation = null, kortAttributter = "" }) {
+/*---- `ekstra` (valgfri, 2026-11-29): lidt HTML i højre side af topbjælken, fx idé-bankens link (js/components/ideBank.js). Rum, der ikke sender det med (fx Visuelt udtryks rum), tegnes præcis som før ----*/
+export function rumRammeHtml({ omraade, rum, indhold, knapper = "", navigation = null, kortAttributter = "", ekstra = "" }) {
     const tilbage = navigation?.onTilbage
         ? `<button type="button" class="rum-tilbage" id="rum-tilbage"><span aria-hidden="true">←</span> Tilbage</button>`
         : "";
@@ -41,6 +42,7 @@ export function rumRammeHtml({ omraade, rum, indhold, knapper = "", navigation =
                 <span class="rum-topbjaelke-omraade">${omraade.navn}</span>
                 <span class="rum-topbjaelke-skille" aria-hidden="true">·</span>
                 <span>${rum}</span>
+                ${ekstra ? `<span class="rum-topbjaelke-ekstra">${ekstra}</span>` : ""}
             </p>
 
             ${navigation ? `

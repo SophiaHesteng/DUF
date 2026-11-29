@@ -34,7 +34,7 @@ Alle sider indlæser `js/app.js`. Den viser header og footer og ser derefter på
 - `js/vaelgRumBranding.js` + `js/data/vaelgRumBranding.js`: Brandings vælg rum-side. Kortene, deres tekster og rækkefølge står i datafilen. Et rum med `href: null` vises som "Kommer snart". Får et rum sin side, så udfyld `href` dér.
 - `js/data/`: teksterne til hvert rum (`farver.js`, `visuelt.js` ...), dørene (`doerkarrusel.js`) og teksten til style guiden (`visuel-style-guide.js`).
 - `js/components/`: genbrugelige dele (header, footer, rammen om et rum, dørkarrussel, exit-døren ...).
-- `js/storage/storage.js`: gemmer brugerens svar og billeder i browseren (IndexedDB, databasen `duf-storage`). Funktionerne hedder `saveSideOutput`, `getSideOutput`, `getAllSideOutputs`, `getImagesForSide` osv.; listen står øverst i filen. `udgangspunkt.js` læser svarene fra det første rum, så de andre rum kan tilpasse sig. I Branding gør `brandingUdgangspunkt.js` det samme for svaret `erfaring` (har klienter / nystartet), som deles af alle Brandings rum. Indtil Brandings åbningsrum findes, spørger Hvem er du altid i 1.6 med det gemte svar forvalgt. Når åbningsrummet gemmer svaret (kilde `velkommen-branding`), springes 1.6 over. `ideBank.js` er en midlertidig idé-bank: en simpel liste i lageret, indtil idé-banken får sin egen side.
+- `js/storage/storage.js`: gemmer brugerens svar og billeder i browseren (IndexedDB, databasen `duf-storage`). Funktionerne hedder `saveSideOutput`, `getSideOutput`, `getAllSideOutputs`, `getImagesForSide` osv.; listen står øverst i filen. `udgangspunkt.js` læser svarene fra det første rum, så de andre rum kan tilpasse sig. I Branding gør `brandingUdgangspunkt.js` det samme for svaret `erfaring` (har klienter / nystartet), som deles af alle Brandings rum. Indtil Brandings åbningsrum findes, spørger Hvem er du altid i 1.6. Intet er valgt første gang; har hun et gemt svar, står det valgt med linjen "Du har svaret tidligere. Du kan ændre det her." (`tidligereSvar` ved 1.6 i datafilen). Når åbningsrummet gemmer svaret (kilde `velkommen-branding`), springes 1.6 over. `ideBank.js` er idé-bankens lager (se "Idé-banken" nedenfor).
 - `js/visuelStyleGuide.js`: bygger siden `visuel-style-guide.html` ud fra det, brugeren har gemt. Hvert rum vises med sin gemte tekst (`documentation`) og sine billeder. Farver er en undtagelse: paletten tegnes som farveprøver ud fra `data.palette` (`paletteHtml()` på siden, `addPalette()` i PDF'en), og "Palette: ..."-sætningen fjernes fra teksten (`documentationText()`). Billeder, et rum gemmer i en anden "bucket" (fx Byggestens detaljebillede), skrives i `EXTRA_IMAGE_BUCKETS` i `js/data/visuel-style-guide.js`. PDF'ens skrift kan ikke tegne alle tegn, så `pdfSafeText()` fjerner fx "✓".
 - `css/`: SCSS-filer, der samles i `css/style.scss` og kompileres til `css/style.css`. Kompilér med teamets sædvanlige Sass-opsætning (den tilføjer browser-præfikser). `_flow.scss` er exit-døren og flow-tilstanden, `_rum.scss` er rammen om et rum, `_colors.scss` er farverne.
 
@@ -99,7 +99,21 @@ Teksterne står i `js/data/hvemErDu.js` (`BOBLER`, keyet på boble-id som i Logo
 - **To slags svar**: `this.svar` er det, der gemmes, og det rulles tilbage ved et hop tilbage (som i Logo), så en forladt gren ikke kommer med. `this.husk` er det, hun har skrevet og valgt, og det bruges kun til at udfylde felterne igen (`prefillFor()`). Derfor står teksten der stadig, når hun går tilbage og frem igen.
 - **Hop med retur** (fx rette én værdi fra oversigten og vende tilbage): `svar.returTil` og `erReturPunkt()` i `advance()`. Tages i brug fra Modul 3.
 - **Startsætninger**: `startsaetning` på et felt står gråt i feltet og sættes ind, når hun klikker i det tomme felt. Skriver hun ikke videre, tæller feltet som tomt.
-- **Idé-bank-hint**: `ideBank: { tekst }` på en boble giver et lille felt og en knap. Idéen gemmes med det samme via `js/storage/ideBank.js`.
+- **Idé-bank-hint**: `ideBank: { tekst }` på en boble giver et lille felt og en knap (se "Idé-banken" nedenfor).
+- **"Hvorfor", ikke "why"**: brugerteksten siger altid "hvorfor" (Heidi 2026-11-29). Kun Sinek-linjen i 1.4 (`listeNote`) nævner ordet "why". I koden hedder svarene stadig `why`, `whyMarkering` osv.
+
+## Idé-banken (fælles for alle rum)
+
+En lille idé-bank, hvor brugeren kan lægge ord og tanker, hun vil huske. Den hører ikke til ét rum. Første brug: Hvem er du som behandler?
+
+- **Lageret**: `js/storage/ideBank.js` (`hentIdeer()`, `tilfoejIde(tekst, kilde)`, `sletIde(id)`). Alle idéer ligger i én post i lageret, `ide-bank`, som `{ id, tekst, kilde, dato }`. `kilde` er side-id + boble (fx "hvem-er-du 2.4").
+- **Det, brugeren ser**: `js/components/ideBank.js`.
+  - `ideBankLinkHtml()`: linket "Din idé-bank (2)". Det står i rummets ramme, fordi rummet sender det med som `ekstra` til `rumRammeHtml()` (`js/components/rumRamme.js`). Rum, der ikke sender `ekstra`, ser ud som før.
+  - `ideBankHintHtml(tekst)`: hint-linjen med et felt og knappen "Læg i idé-banken". Bekræftelsen er "Lagt i din idé-bank."
+  - `bindIdeBank({ kilde })`: kaldes, når skærmen er tegnet. Binder linket og et evt. hint og henter det rigtige antal.
+  - `aabnIdeBankPanel()`: panelet, hvor hun kan se og slette sine idéer. Kan også åbnes fra en knap andre steder (fx "Se din idé-bank" i 7.5).
+- **Sådan får et andet rum idé-banken**: send `ekstra: ideBankLinkHtml()` med til `rumRammeHtml()`, sæt `ideBankHintHtml(...)` ind, hvor hintet skal stå, og kald `bindIdeBank({ kilde: "<side-id> <boble>" })` efter `app.innerHTML`. Se `renderScreen()` og `footerHtml()` i `js/engine/hvemErDuUi.js`.
+- **Panelets tekster** (overskrift, "Slet", "Luk", teksten når den er tom) står i `TEKSTER` øverst i `js/components/ideBank.js`. Udseendet står under "Idé-bankens panel" i `css/_rum.scss`.
 
 ## Live
 
