@@ -2683,6 +2683,11 @@ h3.contrast-level--stor {
   --omraade-farve: var(--omraade-visuelt-udtryk);
 }
 
+/*---- Branding (kort 109). OBS: mørk tekst på #E34948 er ca. 4,3:1 - lidt under AA's 4,5:1 for almindelig tekst på primærknappen. Skal afklares med Heidi/Marcus (fx en lysere udgave af farven til knappen) ----*/
+.rum--branding {
+  --omraade-farve: var(--omraade-branding);
+}
+
 /*---- Topbjælke: områdemærke ----*/
 .rum-topbjaelke {
   display: flex;
@@ -2892,6 +2897,89 @@ h3.contrast-level--stor {
 .btn--solid-omraade:focus-visible {
   outline: 3px solid #0C3A2D;
   outline-offset: 2px;
+}
+
+/*---- Hvem er du som behandler? (Branding, kort 109) ----*/
+/*---- Små tilføjelser til rummets skærme (js/engine/hvemErDuUi.js). Resten genbruger rammens og komponenternes klasser (.choice-card--poll, .keyword-chip, .ord-chip, .text-input, .panel, .compass-summary) ----*/
+/*---- Eksemplerne fra fiktive behandlere (2.5) ----*/
+.hvem-eksempler {
+  padding-left: 20px;
+}
+.hvem-eksempler li {
+  margin-bottom: 10px;
+}
+
+/*---- Tekstfelter: luft mellem felterne, så flere felter på en smal skærm ikke flyder sammen ----*/
+.hvem-felter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.hvem-felt-label {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.hvem-hjaelpelinje {
+  font-size: 14px;
+  color: var(--rum-daempet-tekst);
+  margin: 0 0 16px;
+}
+
+.hvem-markering {
+  margin-top: 20px;
+}
+
+/*---- Eftersyn: tre ja/nej-spørgsmål (2E.2, 3E.2, 4E.2) ----*/
+.eftersyn-spoergsmaal {
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+}
+.eftersyn-spoergsmaal legend {
+  font-family: "Manrope", sans-serif;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.eftersyn-knapper {
+  display: flex;
+  gap: 8px;
+}
+
+/*---- Idé-bank-hint: linje, felt og knap. Feltet og knappen står under hinanden på smal skærm ----*/
+.idebank-hint {
+  margin: 20px 0;
+  padding: 12px 16px;
+  border: 1px dashed var(--rum-kant);
+  border-radius: 10px;
+}
+.idebank-hint p {
+  margin: 0 0 8px;
+}
+
+.idebank-raekke {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.idebank-raekke .text-input {
+  flex: 1 1 200px;
+  margin: 0;
+}
+
+.idebank-status {
+  font-size: 14px;
+  min-height: 1.2em;
+}
+
+/*---- Vælg rum-siden: rum, der ikke er bygget endnu, er dæmpede ----*/
+.value-card--kommer-snart {
+  opacity: 0.75;
 }
 
 #site-header {
@@ -3218,4 +3306,6 @@ main {
   flex-direction: column;
   gap: 16px;
   margin-top: 24px;
-}/*# sourceMappingURL=style.css.map */
+}
+
+/*# sourceMappingURL=style.css.map */

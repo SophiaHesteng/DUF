@@ -18,6 +18,7 @@ Indholdsregler, tone og strukturen bag rummene står i `docs/` (start med `docs/
 | Emnesider (en dør hver) | `visuelt-udtryk.html`, `branding.html`, `markedsfoering.html`, `den-gode-praksis.html`, `produktudvikling.html`, `hjemmeside.html`, `det-gode-indhold.html`, `sociale-medier.html`, `ai.html` |
 | Dørvalget | `vaelg-din-dor.html`: viser alle emnesider som døre |
 | Inde i Visuelt udtryk | `vaelg-rum-visuelt-udtryk.html` (vælg rum), `velkommen-visuelt-udtryk.html` (første rum), `farver.html`, `logo.html`, `billeder.html`, `byggesten.html`, `visuel-style-guide.html` (samler det hele til sidst) |
+| Inde i Branding | `vaelg-rum-branding.html` (vælg rum, med overblik over gennemførte og påbegyndte rum), `hvem-er-du.html` (Hvem er du som behandler?). Åbningsrummet, de tre andre rum og brandguiden er ikke bygget endnu og står som "Kommer snart" |
 
 **Ny emneside?** Kopiér fx `ai.html`, og udfyld `href` i `js/data/doerkarrusel.js`, så døren kan klikkes.
 
@@ -29,10 +30,11 @@ Alle sider indlæser `js/app.js`. Den viser header og footer og ser derefter på
 
 ## Mapperne
 
-- `js/engine/`: motorerne, ét sæt pr. rum (`farverEngine.js` + `farverUi.js` osv.; det første rum hedder `visueltEngine.js` + `visueltUi.js`). `exit.js` siger, hvor brugeren sendes hen, når et rum slutter (siden "vælg rum").
+- `js/engine/`: motorerne, ét sæt pr. rum (`farverEngine.js` + `farverUi.js` osv.; det første rum hedder `visueltEngine.js` + `visueltUi.js`). `exit.js` siger, hvor brugeren sendes hen, når et rum slutter (siden "vælg rum"). Branding har sin egen: `brandingExit.js` (`BRANDING_HUB`).
+- `js/vaelgRumBranding.js` + `js/data/vaelgRumBranding.js`: Brandings vælg rum-side. Kortene, deres tekster og rækkefølge står i datafilen. Et rum med `href: null` vises som "Kommer snart". Får et rum sin side, så udfyld `href` dér.
 - `js/data/`: teksterne til hvert rum (`farver.js`, `visuelt.js` ...), dørene (`doerkarrusel.js`) og teksten til style guiden (`visuel-style-guide.js`).
 - `js/components/`: genbrugelige dele (header, footer, rammen om et rum, dørkarrussel, exit-døren ...).
-- `js/storage/storage.js`: gemmer brugerens svar og billeder i browseren (IndexedDB, databasen `duf-storage`). Funktionerne hedder `saveSideOutput`, `getSideOutput`, `getAllSideOutputs`, `getImagesForSide` osv.; listen står øverst i filen. `udgangspunkt.js` læser svarene fra det første rum, så de andre rum kan tilpasse sig.
+- `js/storage/storage.js`: gemmer brugerens svar og billeder i browseren (IndexedDB, databasen `duf-storage`). Funktionerne hedder `saveSideOutput`, `getSideOutput`, `getAllSideOutputs`, `getImagesForSide` osv.; listen står øverst i filen. `udgangspunkt.js` læser svarene fra det første rum, så de andre rum kan tilpasse sig. I Branding gør `brandingUdgangspunkt.js` det samme for svaret `erfaring` (har klienter / nystartet), som kun skal besvares én gang i hele Branding. `ideBank.js` er en midlertidig idé-bank: en simpel liste i lageret, indtil idé-banken får sin egen side.
 - `js/visuelStyleGuide.js`: bygger siden `visuel-style-guide.html` ud fra det, brugeren har gemt. Hvert rum vises med sin gemte tekst (`documentation`) og sine billeder. Farver er en undtagelse: paletten tegnes som farveprøver ud fra `data.palette` (`paletteHtml()` på siden, `addPalette()` i PDF'en), og "Palette: ..."-sætningen fjernes fra teksten (`documentationText()`). Billeder, et rum gemmer i en anden "bucket" (fx Byggestens detaljebillede), skrives i `EXTRA_IMAGE_BUCKETS` i `js/data/visuel-style-guide.js`. PDF'ens skrift kan ikke tegne alle tegn, så `pdfSafeText()` fjerner fx "✓".
 - `css/`: SCSS-filer, der samles i `css/style.scss` og kompileres til `css/style.css`. Kompilér med teamets sædvanlige Sass-opsætning (den tilføjer browser-præfikser). `_flow.scss` er exit-døren og flow-tilstanden, `_rum.scss` er rammen om et rum, `_colors.scss` er farverne.
 
@@ -85,6 +87,19 @@ Logos tekster står i `js/data/logo.js` (`BOBLER`, keyet på boble-id). Logikken
 - **Én respons for flere valg** (6.b1): `responsVedValg: { optionIds, tekst }` på en multiChoice-boble. Responsen står fremme, så længe mindst ét af valgene er valgt (`showMultiChoiceBoble()` i `logoUi.js`). Et tekstfelt i en textNote-boble kan få et eksempel med `placeholder` (6.b2).
 - **DUF laver logoet** (6.duf, før 2d.duf): teksterne og mailadressen står i `bestilling` ved 6.duf i `js/data/logo.js`. Formularen bygges af `bestillingHtml()` og `bindBestilling()` i `logoUi.js` (samme mønster som billedtjekket i Billeder 8.6), og oplægget i den er logo-briefen. Pris og mailadresse er pladsholdere, markeret med PLADSHOLDER i kommentarerne. Når hun bestiller, sættes `spor = "D"` og `bestiltHosDuf = true`, og det ændrer teksten i 6.vent, 7.1 og 7.5.
 - **Brugerens egen tekst i HTML** (8.2's opsamling, noterne fra 3.2, briefen og bestillingens oplæg): send den gennem `escapeHtml()` (øverst i `logoEngine.js`, og en kopi i `logoUi.js` til tekstfelterne), så et "<" i teksten ikke bliver læst som kode.
+
+## Hvem er du som behandler? (Branding): veje, varianter og hop tilbage
+
+Teksterne står i `js/data/hvemErDu.js` (`BOBLER`, keyet på boble-id som i Logo). Logikken ligger i `js/engine/hvemErDuEngine.js`, skærmene i `js/engine/hvemErDuUi.js` (én funktion pr. boble-type: `text`, `choice`, `multiChoice`, `eftersyn`, `skriv`).
+
+- **Eftersyn eller hele vejen**: valget i 1.5 gemmes som `svar.harAllerede` (`why`, `vaerdier`, `personlighed`). `vejFor("why")` giver "eftersyn" eller "heleVejen", og `customNext()` sender hende til den rigtige indgang (fx 2E.1 eller 2.1).
+- **Nystartede**: svaret `erfaring` hentes fra `js/storage/brandingUdgangspunkt.js`. Er det ukendt, spørger rummet selv i 1.6 og gemmer svaret dér, så Brandings andre rum ikke spørger igen. Nystartet-teksterne står i feltet `nystartet` på den boble, spørgsmålet, valget eller feltet, de hører til, og lægges oven på i `resolveContent()`. Ret dem i datafilen.
+- **Hvor flowet går hen**: et fast `next` på boblen, ellers `customNext()`. Bobler, hun selv vælger (myterne i 1.3, spørgsmålene i 2.3), kører som en kø (`runSequence()`), som i Logo.
+- **Svarene gemmes undervejs**: efter hver boble gemmer `gemPosition()` svarene og ruten (`saveSidePosition()`). Kommer hun tilbage, får hun "Fortsæt, hvor jeg slap" eller "Start forfra". Rummets færdige resultat gemmes først til sidst.
+- **To slags svar**: `this.svar` er det, der gemmes, og det rulles tilbage ved et hop tilbage (som i Logo), så en forladt gren ikke kommer med. `this.husk` er det, hun har skrevet og valgt, og det bruges kun til at udfylde felterne igen (`prefillFor()`). Derfor står teksten der stadig, når hun går tilbage og frem igen.
+- **Hop med retur** (fx rette én værdi fra oversigten og vende tilbage): `svar.returTil` og `erReturPunkt()` i `advance()`. Tages i brug fra Modul 3.
+- **Startsætninger**: `startsaetning` på et felt står gråt i feltet og sættes ind, når hun klikker i det tomme felt. Skriver hun ikke videre, tæller feltet som tomt.
+- **Idé-bank-hint**: `ideBank: { tekst }` på en boble giver et lille felt og en knap. Idéen gemmes med det samme via `js/storage/ideBank.js`.
 
 ## Live
 

@@ -9,6 +9,8 @@ import { BilledeEngine } from "./engine/billederEngine.js";
 import { ByggestenEngine } from "./engine/byggestenEngine.js";
 import { initVisuelStyleGuide } from "./visuelStyleGuide.js";
 import { initVaelgRumVisueltUdtryk } from "./vaelgRumVisueltUdtryk.js";
+import { HvemErDuEngine } from "./engine/hvemErDuEngine.js";
+import { initVaelgRumBranding } from "./vaelgRumBranding.js";
 import { initDoerkarrusel } from "./components/doerkarrusel.js";
 
 import { renderHeader } from "./components/header.js";
@@ -41,6 +43,8 @@ const sideStart = {
     byggesten: () => new ByggestenEngine().start(),
     "visuel-style-guide": initVisuelStyleGuide,
     "vaelg-rum-visuelt-udtryk": initVaelgRumVisueltUdtryk,
+    "hvem-er-du": () => new HvemErDuEngine().start(),
+    "vaelg-rum-branding": initVaelgRumBranding,
     "vaelg-din-dor": initDoerkarrusel
 };
 

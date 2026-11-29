@@ -72,6 +72,19 @@ Over de enkelte vækstområder ligger DUF's fælles dørvalg, `vaelg-din-dor.htm
 
 Pins-og-sti-navigationen under karrusellen er en delt komponent (`js/components/pinSti.js`), som navigationslinjerne i vækstrummene også bruger (se "Rum-design" ovenfor).
 
+## Branding — andet vækstområde med "vælg rum"-side og exit-modul
+
+*Bygget 2026-11-29 på branchen `kort-109-branding-rum-hvem-er-du` (fra samlebranchen `branding-setup`).*
+
+Branding følger mønstret ovenfor:
+
+- **Offentlig forside:** `branding.html` linker kun videre til `vaelg-rum-branding.html` ("Gå ind i Branding"), aldrig direkte til rummene. Dørens `href` i `js/data/doerkarrusel.js` peger på `branding.html`.
+- **"Vælg rum"-side:** `vaelg-rum-branding.html`. Forskellen fra Visuelt udtryk: kortene står ikke i HTML'en, men bygges af `js/vaelgRumBranding.js` ud fra én datafil, `js/data/vaelgRumBranding.js` (titel, beskrivelse, `href` pr. rum, i grupper). Et rum med `href: null` vises som "Kommer snart" og kan ikke klikkes. Siden viser et overblik øverst ("Du har været igennem 1 af 4 rum om branding") og pr. kort "✓ Gennemført" (fra `getSavedSideIds()`) eller "Påbegyndt" (rummet har en gemt plads, `getSidePosition()`). Heidi 2026-11-29: hubben skal give overblik over, hvad brugeren har været igennem, og hvad hun mangler, og mønstret skal kunne gentages i alle områder.
+- **Exit-modul:** `js/engine/brandingExit.js` eksporterer `BRANDING_HUB = "vaelg-rum-branding.html"`. Rummenes afslutning og `exitRoom()` bruger konstanten.
+- **Rum-rammen:** områdets farve sættes med `.rum--branding` i `css/_rum.scss` (`--omraade-branding`). Mørk tekst på den farve er ca. 4,3:1 på primærknappen, lidt under AA's 4,5:1 — åbent spørgsmål til design.
+- **Fælles svar på tværs af områdets rum:** `js/storage/brandingUdgangspunkt.js` gemmer `erfaring` (har klienter / nystartet), så det kun besvares én gang i hele Branding (i åbningsrummet, når det bygges, ellers i det første rum).
+- **Første rum:** "Hvem er du som behandler?" (`hvem-er-du.html`, `js/engine/hvemErDuEngine.js`, manuskript `docs/duf-manuskript-hvem-er-du.md`). Bygget på Logos mønster (bobler keyet på id, `customNext()`, kø til valgte bobler, historik med svar pr. trin). Nyt i forhold til Logo: rummet gemmer svar og rute efter hver boble (`saveSidePosition()`), så en genindlæsning eller pause midt i rummet ikke mister noget, og skelner mellem de svar, der gemmes (`svar`, rulles tilbage ved hop), og det, felterne udfyldes med (`husk`, rulles ikke tilbage).
+
 ## Når I bygger det næste vækstområde
 
-Kopiér mønstret: en `vaelg-rum-<omraade>.html`, et lille `js/engine/<omraade>Exit.js` med områdets HUB-konstant (for Visuelt udtryk for din praksis hedder den bare `js/engine/exit.js`), og motorer der importerer den i stedet for at hardkode filnavnet. Den offentlige forside for det nye område skal kun linke videre til dets "vælg rum"-side, aldrig indeholde rum-kortene selv. Får et nyt område sin forside, så udfyld dets `href` i `js/data/doerkarrusel.js`, så døren i karrusellen bliver klikbar.
+Kopiér mønstret: en `vaelg-rum-<omraade>.html` (Brandings udgave med datafil og overblik er den nyeste at kopiere fra), et lille `js/engine/<omraade>Exit.js` med områdets HUB-konstant (for Visuelt udtryk for din praksis hedder den bare `js/engine/exit.js`, for Branding `js/engine/brandingExit.js`), og motorer der importerer den i stedet for at hardkode filnavnet. Den offentlige forside for det nye område skal kun linke videre til dets "vælg rum"-side, aldrig indeholde rum-kortene selv. Får et nyt område sin forside, så udfyld dets `href` i `js/data/doerkarrusel.js`, så døren i karrusellen bliver klikbar.
