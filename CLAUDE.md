@@ -99,6 +99,7 @@ En forklaring, der kun står i en chat, tæller ikke. Den skal ligge i repoet.
 
 - Alle opgaver, også kodeopgaver, ligger som kort i teamets Trello-board. Repoet har ingen egen to-do-liste.
 - Arbejd aldrig direkte på `main`. Opret en ny branch fra `main` for hvert Trello-kort, navngivet `kort-<nr>-<kort-navn>` (fx `kort-23-navigation`), så kode og kort kan spores til hinanden.
+- **Undtagelse: praktikplanen** (besluttet af Heidi 2026-11-30). Rettelser, der *kun* ændrer `plan/opgaver.js` (opgaver, datoer, status, noter), må committes direkte på `main`, så planen på `din-uf.dk/plan/` opdateres med det samme. Ændringer i `plan/index.html`, `plan/plan.js` eller `plan/plan.css` følger de almindelige regler med branch og Review.
 - Kortet må først flyttes til Review, når ændringen er testet på mobil og desktop, og forklaringen er skrevet i alle tre lag. Heidi godkender i Review, og først derefter merges der til `main`. På sigt overtager Sophia godkendelsen af kode.
 
 ## Known open questions (as of 2026-09-03)
