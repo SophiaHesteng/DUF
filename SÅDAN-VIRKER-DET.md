@@ -123,14 +123,17 @@ En lille idé-bank, hvor brugeren kan lægge ord og tanker, hun vil huske. Den h
 
 ## Praktikplanen (plan/)
 
-En intern side til teamet under praktikken (4. januar – 28. marts 2027): en ugeplan og en to-do-liste. Den hører ikke til læringshuset og bruger ikke `js/app.js` eller `css/style.css`. Den ligger på `din-uf.dk/plan/`, er ikke linket fra sitet og har `noindex`, så Google ikke viser den.
+En intern side til teamet under praktikken (4. januar – 28. marts 2027). Hele siden kræver ét fælles kodeord, og både side og API kræver HTTPS. Der er ingen personlogning. Simply-kontoen er oplyst til at køre PHP 8.5 og have MySQL, men planen bruger JSON for at undgå databaseopsætning.
 
-- **`plan/opgaver.js`**: den eneste fil, der skal rettes, når planen ændres. Her står personerne med deres farver og alle opgaverne (`titel`, `ejere`, `dato`, `tid`, `status`, `note`, `links`). Felterne er forklaret øverst i filen. `dato: null` sender en opgave til to-do-listen.
-- **`plan/plan.js`**: tegner siden ud fra `opgaver.js` og ændrer aldrig selve opgaverne. Ugevisningen er `tegnUge()`, to-do-listen er `tegnListe()`, en opgave er `opgaveKnap()`, popup'en er `aabnDetaljer()` og personfiltret er `tegnPersoner()`.
-- **`plan/plan.css`**: almindelig CSS (ikke SCSS), så siden ikke skal bygges. Farver og skrifttyper er kopieret fra `css/_colors.scss`.
-- **Ugen i adressen**: `#uge-3` åbner uge 3, så man kan sende et link til en bestemt uge.
-- **Hvorfor .js og ikke .json**: så siden også virker, når `plan/index.html` åbnes direkte fra computeren uden en server.
-- **Status vises for alle**: "færdig" sættes i `opgaver.js`, ikke ved at klikke på siden. Siden har ingen server, der kan gemme et flueben, så alle kan se det.
+- **`plan/index.php`**: login og selve planen. PHP-sessionen beskytter hele visningen. Når opgavelageret mangler første gang, leveres de gamle startopgaver fra `opgaver.js` kun i den indloggede HTML og importeres én gang.
+- **`plan/api.php`**: læs, importér, opret, ret og slet via PHP. Hver ændring kræver en aktiv session og CSRF-token. Tekst vises via DOM `textContent`; links accepteres kun med `http://` eller `https://`. "Download alle" laves i browseren fra den indlæste plan.
+- **`plan/auth.js` og `plan/plan.js`**: logger ind/ud, henter JSON-planen og håndterer formularen. `plan/plan.css` er almindelig CSS med én kolonne og store knapper på mobil.
+- **`plan/opgaver.js`**: startkopi, der kun bruges ved første login, hvis serverens opgavefil ikke findes. Direkte adgang afvises i `plan/.htaccess`. Når data er importeret, henter planen altid fra serveren.
+- **`plan/#uge-3`** åbner uge 3. Opgaver har også `deadline` og `relateret`.
+- **Serverfiler uden for `public_html`**: Simplys webhotelrod er `/var/www/din-uf.dk`. Upload `plan-config.php` dér, altså til `/var/www/din-uf.dk/plan-config.php`. JSON-filen ligger på `/var/www/din-uf.dk/private/plan-opgaver.json`. PHP opretter datafil, låsefil og `/var/www/din-uf.dk/private/plan-backups/` ved behov. Før hver ændring laves en tidsstemplet backup.
+- **Opsætning**: opret `plan-config.php` uden for `public_html` med `<?php return ['password_hash' => '...hash...', 'data_file' => '/absolut/sti/uden-for/public_html/plan-opgaver.json'];`. Lav hash i Simplys SSH-terminal med `php -r 'fwrite(STDERR, "Nyt teamkodeord: "); $p = trim(fgets(STDIN)); echo password_hash($p, PASSWORD_DEFAULT), PHP_EOL;'`; tildel den returnerede hash til `password_hash`. Læg aldrig selve kodeordet i repoet eller i filen. Sørg for, at datamappen kan skrives af PHP, men ikke er offentlig. Deploy-flowet udelader Markdown-filer; deploy-målet er `public_html`, så de private serverfiler ligger udenfor og overskrives ikke.
+- **Skift kodeord**: lav en ny hash med samme kommando, erstat `password_hash` i serverens `plan-config.php`, og gem filen. Eksisterende sessioner udløber automatisk, fordi sessionsnøglen er bundet til hashen. Der skal ikke pushes kode.
+- **Backup**: knappen "Download alle" henter en JSON-kopi. Serveren laver desuden automatisk backup før hver ændring.
 
 ## Live
 

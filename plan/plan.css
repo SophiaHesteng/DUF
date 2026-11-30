@@ -76,6 +76,38 @@ a:focus-visible {
     margin-bottom: 16px;
 }
 
+.plan-top-linje { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.admin-panel { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.prim-knap, .sekundaer-knap, .slet-knap { min-height: 46px; padding: 10px 18px; border: 2px solid var(--mork-groen); border-radius: 999px; font-family: var(--knaptekst); font-size: 16px; }
+.prim-knap { background: var(--mork-groen); color: white; }
+.sekundaer-knap { background: white; color: var(--mork-groen); }
+.slet-knap { background: #fff0eb; border-color: #a42f17; color: #7e1c0b; }
+.besked { color: var(--daempet); font-size: 14px; }
+.login-side { min-height: 80vh; display: grid; place-items: center; }
+.login-kort { width: min(440px, 100%); background: white; padding: 24px; border-radius: 16px; box-shadow: var(--skygge); display: grid; gap: 14px; }
+.login-kort label, .opgave-form label { display: grid; gap: 6px; font-weight: 600; }
+.login-kort input, .opgave-form input, .opgave-form select, .opgave-form textarea { width: 100%; min-height: 46px; border: 1px solid var(--kant); border-radius: 8px; padding: 10px; background: white; color: var(--tekst); font: inherit; }
+.opgave-form-dialog { margin: auto; border: 0; border-radius: 16px; width: min(640px, calc(100% - 24px)); max-height: min(90vh, 900px); padding: 0; box-shadow: var(--skygge); }
+.opgave-form-dialog::backdrop { background: rgba(15, 32, 27, .5); }
+.opgave-form { padding: 22px; display: grid; gap: 14px; }
+.opgave-form h2 { font-family: var(--overskrift); font-weight: 400; }
+.opgave-form select[multiple] { min-height: 116px; }
+.opgave-form small { color: var(--daempet); font-weight: 400; }
+.opgave-form fieldset { border: 1px solid var(--kant); border-radius: 8px; padding: 10px; }
+.opgave-form legend { padding: 0 6px; }
+.form-handlinger, .detaljer-handlinger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.opgave-deadline { color: #8c3614; font-size: 12px; font-weight: 700; }
+.opgave-relation { color: var(--daempet); font-size: 12px; }
+@media (max-width: 560px) {
+    body { padding: 16px 12px 32px; }
+    .plan-top-linje { align-items: flex-start; }
+    .plan-titel { font-size: 27px; }
+    .admin-panel > button { flex: 1 1 100%; min-height: 50px; }
+    .opgave-form { padding: 16px; }
+    .form-handlinger > button { flex: 1 1 100%; min-height: 50px; }
+    .detaljer-handlinger > button { flex: 1 1 100%; min-height: 48px; }
+}
+
 /* ---------- Personfiltret og prikkerne ---------- */
 
 .personer {

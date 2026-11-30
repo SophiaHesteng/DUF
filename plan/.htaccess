@@ -1,0 +1,13 @@
+DirectoryIndex index.php
+
+# Alt indhold under plan leveres kun over HTTPS.
+RewriteEngine On
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# Startopgavefilen må ikke kunne hentes direkte. index.php læser den kun ind i en loginbeskyttet side.
+<Files "opgaver.js">
+    Require all denied
+</Files>
+
+Options -Indexes

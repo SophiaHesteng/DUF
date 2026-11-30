@@ -1,6 +1,6 @@
 /*
-  Praktikplanen: tegner ugevisningen og to-do-listen ud fra window.PRAKTIKPLAN (opgaver.js).
-  Siden ændrer aldrig selve opgaverne. Vil man rette noget, rettes det i opgaver.js.
+  Praktikplanen henter og gemmer opgaver via det HTTPS-beskyttede api.php.
+  opgaver.js bruges kun én gang som startdata, hvis serverens JSON-lager endnu ikke findes.
 
   Hvor man går ind:
     - Ugevisningen:         tegnUge()
@@ -9,12 +9,20 @@
     - Popup med detaljer:   aabnDetaljer()
     - Personfiltret:        tegnPersoner()
 */
-(function () {
+(async function () {
     "use strict";
 
-    const PLAN = window.PRAKTIKPLAN;
-    if (!PLAN) {
-        document.body.textContent = "Kunne ikke læse opgaver.js. Tjek, at filen ligger ved siden af index.html.";
+    let PLAN;
+    try {
+        let result = await window.PLAN_API({ action: "read" });
+        if (result.needs_import) {
+            if (!window.PRAKTIKPLAN) throw new Error("Startopgaverne kunne ikke læses.");
+            result = await window.PLAN_API({ action: "import", plan: window.PRAKTIKPLAN });
+            window.PRAKTIKPLAN = null;
+        }
+        PLAN = result.plan;
+    } catch (error) {
+        document.body.textContent = error.message;
         return;
     }
 
@@ -177,6 +185,11 @@
         if (opgave.tid) tekst.append(el("span", "opgave-tid", opgave.tid));
         tekst.append(el("span", "opgave-titel", opgave.titel));
         if (visDato && opgave.dato) tekst.append(el("span", "opgave-meta", kortDato(tilDato(opgave.dato))));
+        if (opgave.deadline) tekst.append(el("span", "opgave-deadline", `Deadline ${kortDato(tilDato(opgave.deadline))}`));
+        if (opgave.relateret) {
+            const relation = PLAN.opgaver.find((o) => Number(o.id) === Number(opgave.relateret));
+            if (relation) tekst.append(el("span", "opgave-relation", `Sammenhæng: ${relation.titel}`));
+        }
 
         knap.append(prikker, tekst);
         if (opgave.status !== "ikke-startet") {
@@ -212,6 +225,11 @@
             ? langDato(tilDato(opgave.dato)) + (opgave.tid ? ` kl. ${opgave.tid}` : "")
             : "Ingen dag endnu"));
         raekke("Status", el("dd", "", STATUS[opgave.status] || opgave.status));
+        if (opgave.deadline) raekke("Deadline", el("dd", "", langDato(tilDato(opgave.deadline))));
+        if (opgave.relateret) {
+            const relateret = PLAN.opgaver.find((o) => Number(o.id) === Number(opgave.relateret));
+            if (relateret) raekke("Hænger sammen med", el("dd", "", relateret.titel));
+        }
 
         document.getElementById("detaljer-note").textContent = opgave.note || "";
 
@@ -230,6 +248,12 @@
         });
 
         dialog.showModal();
+        document.getElementById("ret-opgave").onclick = () => { dialog.close(); aabnForm(opgave); };
+        document.getElementById("slet-opgave").onclick = async () => {
+            if (!window.confirm(`Er du sikker på, at du vil slette "${opgave.titel}"?`)) return;
+            await gemHandling({ action: "delete", id: opgave.id });
+            dialog.close();
+        };
     }
 
     document.getElementById("luk").addEventListener("click", () => dialog.close());
@@ -325,4 +349,60 @@
     document.getElementById("denne-uge").addEventListener("click", () => skiftUge(ugeIdag()));
 
     tegnAlt();
+
+    const formDialog = document.getElementById("opgave-form-dialog");
+    const form = document.getElementById("opgave-form");
+    function aabnForm(opgave) {
+        form.reset();
+        form.dataset.id = opgave ? String(opgave.id) : "";
+        document.getElementById("opgave-form-titel").textContent = opgave ? "Ret opgave" : "Ny opgave";
+        const relation = document.getElementById("relateret");
+        relation.replaceChildren(new Option("Ingen opgave valgt", ""));
+        PLAN.opgaver.filter((o) => !opgave || Number(o.id) !== Number(opgave.id)).forEach((o) => relation.add(new Option(o.titel, o.id)));
+        if (opgave) {
+            for (const key of ["titel", "dato", "tid", "deadline", "status", "note"]) form.elements[key].value = opgave[key] || "";
+            Array.from(form.elements.ejere.options).forEach((option) => { option.selected = (opgave.ejere || []).includes(option.value); });
+            relation.value = opgave.relateret || "";
+            form.elements.links.value = (opgave.links || []).map((link) => `${link.tekst || ""} | ${link.url || ""}`).join("\n");
+        }
+        document.getElementById("form-besked").textContent = "";
+        formDialog.showModal();
+    }
+    async function gemHandling(payload) {
+        const status = document.getElementById("admin-besked");
+        try {
+            const result = await window.PLAN_API(payload);
+            PLAN = result.plan;
+            tegnAlt();
+            status.textContent = "Planen er gemt.";
+        } catch (error) { status.textContent = error.message; }
+    }
+    document.getElementById("ny-opgave").addEventListener("click", () => aabnForm(null));
+    document.getElementById("annuller-form").addEventListener("click", () => formDialog.close());
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const owners = Array.from(form.elements.ejere.selectedOptions).map((option) => option.value);
+        if (!form.elements.titel.value.trim() || !owners.length) { document.getElementById("form-besked").textContent = "Titel og ansvarlig skal udfyldes."; return; }
+        const links = form.elements.links.value.split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
+            const [label, ...url] = line.split("|").map((part) => part.trim());
+            return { tekst: url.length ? label : "", url: url.length ? url.join("|") : label };
+        });
+        const task = {
+            titel: form.elements.titel.value.trim(), ejere: owners,
+            dato: form.elements.dato.value || null, tid: form.elements.tid.value,
+            deadline: form.elements.deadline.value || null, status: form.elements.status.value,
+            relateret: form.elements.relateret.value || null, note: form.elements.note.value,
+            links
+        };
+        if (form.dataset.id) task.id = Number(form.dataset.id);
+        try {
+            const result = await window.PLAN_API({ action: "save", task });
+            PLAN = result.plan; tegnAlt(); formDialog.close();
+            document.getElementById("admin-besked").textContent = "Planen er gemt.";
+        } catch (error) { document.getElementById("form-besked").textContent = error.message; }
+    });
+    document.getElementById("download-opgaver").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(PLAN, null, 2)], { type: "application/json" });
+        const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = "plan-opgaver-backup.json"; link.click(); URL.revokeObjectURL(link.href);
+    });
 })();

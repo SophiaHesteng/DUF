@@ -1,6 +1,6 @@
 /*
-  Praktikplanen: personer og opgaver.
-  Det er den eneste fil, der skal rettes, når planen ændres. Siden (plan.js) læser den bare.
+  Startkopi til serverens opgavelager. Bruges kun ved første login, hvis JSON-filen
+  uden for public_html endnu ikke findes. Ret ikke denne fil for at ændre den live plan.
 
   Ligger som en almindelig .js-fil (ikke .json), så siden også virker, når index.html
   åbnes direkte fra computeren uden en server. En .json-fil kan browseren ikke hente dér.
