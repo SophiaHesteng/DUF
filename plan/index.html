@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Teamets interne side: Google må ikke vise den i søgeresultater -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Praktikplan · DUF</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Nova+Flat&family=Outfit:wght@400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="plan.css">
+
+    <!-- Rækkefølgen betyder noget: opgaverne skal være indlæst, før siden tegnes -->
+    <script src="opgaver.js" defer></script>
+    <script src="plan.js" defer></script>
+</head>
+<body>
+    <header class="plan-top">
+        <h1 class="plan-titel">Praktikplan</h1>
+        <p class="plan-periode">4. januar – 28. marts 2027</p>
+        <div class="personer" id="personer" aria-label="Vis opgaver for"></div>
+    </header>
+
+    <main>
+        <section class="uge" aria-labelledby="uge-label">
+            <div class="uge-nav">
+                <button type="button" class="nav-knap" id="forrige" aria-label="Forrige uge">&larr;</button>
+                <h2 class="uge-label" id="uge-label"></h2>
+                <button type="button" class="nav-knap" id="naeste" aria-label="Næste uge">&rarr;</button>
+            </div>
+            <button type="button" class="link-knap" id="denne-uge">Gå til denne uge</button>
+            <div class="dage" id="dage"></div>
+        </section>
+
+        <section class="todo" aria-labelledby="todo-titel">
+            <h2 class="sektion-titel" id="todo-titel">To-do uden dag</h2>
+            <div class="todo-liste" id="todo-liste"></div>
+            <details class="faerdige" id="faerdige">
+                <summary id="faerdige-titel">Færdige</summary>
+                <div class="todo-liste" id="faerdige-liste"></div>
+            </details>
+        </section>
+    </main>
+
+    <!-- Detaljerne om en opgave. Fyldes ud af plan.js, når man klikker på en opgave -->
+    <dialog class="detaljer" id="detaljer" aria-labelledby="detaljer-titel">
+        <div class="detaljer-indhold">
+            <h2 class="detaljer-titel" id="detaljer-titel"></h2>
+            <dl class="detaljer-fakta" id="detaljer-fakta"></dl>
+            <p class="detaljer-note" id="detaljer-note"></p>
+            <ul class="detaljer-links" id="detaljer-links"></ul>
+            <button type="button" class="luk-knap" id="luk">Luk</button>
+        </div>
+    </dialog>
+</body>
+</html>

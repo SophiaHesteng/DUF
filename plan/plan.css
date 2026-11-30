@@ -1,0 +1,399 @@
+/*
+  Praktikplanen. Almindelig CSS (ikke SCSS), så siden kan stå for sig selv uden at blive bygget.
+  Farver og skrifttyper er genbrugt fra DUF (css/_colors.scss), men layoutet er sidens eget.
+  Personernes farver står i opgaver.js og kommer ind som --farve på hvert element.
+*/
+
+:root {
+    --baggrund: #FEF3E8;      /* $primaryBgColor */
+    --tekst: #0F201B;         /* $textColor */
+    --mork-groen: #0C3A2D;    /* $navCTAColor */
+    --handling: #DE5B23;      /* $actionRoomBgColor */
+    --flade: #FFFFFF;         /* --rum-kort-flade */
+    --kant: rgba(15, 32, 27, 0.12);
+    --skygge: 0 1px 2px rgba(15, 32, 27, 0.06), 0 10px 24px -12px rgba(15, 32, 27, 0.18);
+    --daempet: rgba(15, 32, 27, 0.72);
+    --overskrift: 'Nova Flat', sans-serif;
+    --broedtekst: 'Manrope', sans-serif;
+    --knaptekst: 'Outfit', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+body {
+    background: var(--baggrund);
+    color: var(--tekst);
+    font-family: var(--broedtekst);
+    line-height: 1.45;
+    padding: 24px 16px 48px;
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    gap: 32px;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+button:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--mork-groen);
+    outline-offset: 2px;
+}
+
+/* ---------- Toppen ---------- */
+
+.plan-top {
+    max-width: 1200px;
+    margin: 0 auto 24px;
+}
+
+.plan-titel,
+.uge-label,
+.sektion-titel,
+.detaljer-titel {
+    font-family: var(--overskrift);
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+.plan-titel {
+    font-size: 32px;
+}
+
+.plan-periode {
+    color: var(--daempet);
+    margin-bottom: 16px;
+}
+
+/* ---------- Personfiltret og prikkerne ---------- */
+
+.personer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.prik {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--farve);
+    flex-shrink: 0;
+}
+
+.person {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border: 2px solid var(--farve);
+    border-radius: 999px;
+    background: var(--flade);
+    font-family: var(--knaptekst);
+}
+
+/* Slået fra: grå og gennemstreget, så man kan se, at filtret er på */
+.person[aria-pressed="false"] {
+    border-color: var(--kant);
+    color: var(--daempet);
+    text-decoration: line-through;
+}
+
+.person[aria-pressed="false"] .prik {
+    opacity: 0.35;
+}
+
+/* ---------- Ugevisningen ---------- */
+
+.uge-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.uge-label {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    font-size: 20px;
+}
+
+.uge-periode {
+    font-family: var(--broedtekst);
+    text-transform: none;
+    font-size: 15px;
+    color: var(--daempet);
+}
+
+.nav-knap {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--kant);
+    background: var(--flade);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.nav-knap:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.link-knap {
+    display: block;
+    margin: -8px auto 16px;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    font-family: var(--knaptekst);
+    color: var(--mork-groen);
+}
+
+.link-knap[hidden] {
+    display: none;
+}
+
+/* Mobil: dagene under hinanden. Bredere skærm: én kolonne pr. dag */
+.dage {
+    display: grid;
+    gap: 12px;
+}
+
+@media (min-width: 900px) {
+    .dage {
+        grid-template-columns: repeat(var(--antal-dage, 5), minmax(0, 1fr));
+        align-items: start;
+    }
+}
+
+.dag {
+    background: var(--flade);
+    border: 1px solid var(--kant);
+    border-radius: 16px;
+    box-shadow: var(--skygge);
+    padding: 12px;
+}
+
+.dag--idag {
+    border: 2px solid var(--handling);
+}
+
+.dag-titel {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.dag-navn {
+    text-transform: capitalize;
+    font-weight: 700;
+}
+
+.dag-dato {
+    font-weight: 400;
+    color: var(--daempet);
+    font-size: 13px;
+}
+
+.dag-opgaver,
+.todo-liste {
+    display: grid;
+    gap: 8px;
+}
+
+.tom {
+    color: var(--daempet);
+    font-size: 14px;
+}
+
+/* ---------- En opgave ---------- */
+
+.opgave {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    padding: 10px 10px 10px 12px;
+    border: 1px solid var(--kant);
+    border-left: 6px solid var(--farve);
+    border-radius: 10px;
+    background: var(--flade);
+    /* Svag tone af personens farve. Browsere uden color-mix bruger bare den hvide flade ovenfor */
+    background: color-mix(in srgb, var(--farve) 10%, var(--flade));
+}
+
+.opgave:hover {
+    background: color-mix(in srgb, var(--farve) 18%, var(--flade));
+}
+
+.opgave-prikker {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 4px;
+}
+
+.opgave-tekst {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.opgave-titel {
+    font-size: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.opgave-tid,
+.opgave-meta {
+    font-size: 12px;
+    color: var(--daempet);
+}
+
+.opgave-status {
+    font-family: var(--knaptekst);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.status-faerdig .opgave-titel {
+    text-decoration: line-through;
+}
+
+.status-faerdig {
+    opacity: 0.6;
+}
+
+/* ---------- To-do-listen ---------- */
+
+.todo {
+    background: var(--flade);
+    border: 1px solid var(--kant);
+    border-radius: 16px;
+    box-shadow: var(--skygge);
+    padding: 16px;
+}
+
+.sektion-titel {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+@media (min-width: 700px) {
+    .todo-liste {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+}
+
+.faerdige {
+    margin-top: 16px;
+}
+
+.faerdige summary {
+    font-family: var(--knaptekst);
+    cursor: pointer;
+    margin-bottom: 8px;
+}
+
+/* ---------- Popup med detaljer ---------- */
+
+/* Ingen padding på selve dialog-boksen: klik på den betyder "klik udenfor" i plan.js */
+.detaljer {
+    margin: auto; /* centrerer popup'en igen, fordi * { margin: 0 } øverst fjerner browserens egen centrering */
+    padding: 0;
+    border: none;
+    border-radius: 16px;
+    width: min(520px, calc(100% - 32px));
+    box-shadow: var(--skygge);
+    color: var(--tekst);
+}
+
+.detaljer::backdrop {
+    background: rgba(15, 32, 27, 0.45);
+}
+
+.detaljer-indhold {
+    padding: 24px;
+    display: grid;
+    gap: 16px;
+}
+
+.detaljer-titel {
+    font-size: 22px;
+}
+
+.detaljer-fakta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    font-size: 15px;
+}
+
+.detaljer-fakta dt {
+    color: var(--daempet);
+}
+
+.detaljer-fakta dd {
+    margin: 0;
+}
+
+.detaljer-hvem {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.person-maerke {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Linjeskift i noten (\n i opgaver.js) bliver vist som linjeskift */
+.detaljer-note {
+    white-space: pre-line;
+}
+
+.detaljer-note:empty,
+.detaljer-links:empty {
+    display: none;
+}
+
+.detaljer-links {
+    padding-left: 20px;
+}
+
+.detaljer-links a {
+    color: var(--mork-groen);
+}
+
+.luk-knap {
+    justify-self: end;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 999px;
+    background: var(--mork-groen);
+    color: #FFFFFF;
+    font-family: var(--knaptekst);
+}

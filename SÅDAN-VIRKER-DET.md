@@ -18,6 +18,7 @@ Indholdsregler, tone og strukturen bag rummene står i `docs/` (start med `docs/
 | Emnesider (en dør hver) | `visuelt-udtryk.html`, `branding.html`, `markedsfoering.html`, `den-gode-praksis.html`, `produktudvikling.html`, `hjemmeside.html`, `det-gode-indhold.html`, `sociale-medier.html`, `ai.html` |
 | Dørvalget | `vaelg-din-dor.html`: viser alle emnesider som døre |
 | Inde i Visuelt udtryk | `vaelg-rum-visuelt-udtryk.html` (vælg rum), `velkommen-visuelt-udtryk.html` (første rum), `farver.html`, `logo.html`, `billeder.html`, `byggesten.html`, `visuel-style-guide.html` (samler det hele til sidst) |
+| Inde i Branding | `vaelg-rum-branding.html` (vælg rum, med overblik over gennemførte og påbegyndte rum), `hvem-er-du.html` (Hvem er du som behandler?). Åbningsrummet, de tre andre rum og brandguiden er ikke bygget endnu og står som "Kommer snart" |
 
 **Ny emneside?** Kopiér fx `ai.html`, og udfyld `href` i `js/data/doerkarrusel.js`, så døren kan klikkes.
 
@@ -29,10 +30,11 @@ Alle sider indlæser `js/app.js`. Den viser header og footer og ser derefter på
 
 ## Mapperne
 
-- `js/engine/`: motorerne, ét sæt pr. rum (`farverEngine.js` + `farverUi.js` osv.; det første rum hedder `visueltEngine.js` + `visueltUi.js`). `exit.js` siger, hvor brugeren sendes hen, når et rum slutter (siden "vælg rum").
+- `js/engine/`: motorerne, ét sæt pr. rum (`farverEngine.js` + `farverUi.js` osv.; det første rum hedder `visueltEngine.js` + `visueltUi.js`). `exit.js` siger, hvor brugeren sendes hen, når et rum slutter (siden "vælg rum"). Branding har sin egen: `brandingExit.js` (`BRANDING_HUB`).
+- `js/vaelgRumBranding.js` + `js/data/vaelgRumBranding.js`: Brandings vælg rum-side. Kortene, deres tekster og rækkefølge står i datafilen. Et rum med `href: null` vises som "Kommer snart". Får et rum sin side, så udfyld `href` dér.
 - `js/data/`: teksterne til hvert rum (`farver.js`, `visuelt.js` ...), dørene (`doerkarrusel.js`) og teksten til style guiden (`visuel-style-guide.js`).
 - `js/components/`: genbrugelige dele (header, footer, rammen om et rum, dørkarrussel, exit-døren ...).
-- `js/storage/storage.js`: gemmer brugerens svar og billeder i browseren (IndexedDB, databasen `duf-storage`). Funktionerne hedder `saveSideOutput`, `getSideOutput`, `getAllSideOutputs`, `getImagesForSide` osv.; listen står øverst i filen. `udgangspunkt.js` læser svarene fra det første rum, så de andre rum kan tilpasse sig.
+- `js/storage/storage.js`: gemmer brugerens svar og billeder i browseren (IndexedDB, databasen `duf-storage`). Funktionerne hedder `saveSideOutput`, `getSideOutput`, `getAllSideOutputs`, `getImagesForSide` osv.; listen står øverst i filen. `udgangspunkt.js` læser svarene fra det første rum, så de andre rum kan tilpasse sig. I Branding gør `brandingUdgangspunkt.js` det samme for svaret `erfaring` (har klienter / nystartet), som deles af alle Brandings rum. Indtil Brandings åbningsrum findes, spørger Hvem er du altid i 1.6. Intet er valgt første gang; har hun et gemt svar, står det valgt med linjen "Du har svaret tidligere. Du kan ændre det her." (`tidligereSvar` ved 1.6 i datafilen). Når åbningsrummet gemmer svaret (kilde `velkommen-branding`), springes 1.6 over. `ideBank.js` er idé-bankens lager (se "Idé-banken" nedenfor).
 - `js/visuelStyleGuide.js`: bygger siden `visuel-style-guide.html` ud fra det, brugeren har gemt. Hvert rum vises med sin gemte tekst (`documentation`) og sine billeder. Farver er en undtagelse: paletten tegnes som farveprøver ud fra `data.palette` (`paletteHtml()` på siden, `addPalette()` i PDF'en), og "Palette: ..."-sætningen fjernes fra teksten (`documentationText()`). Billeder, et rum gemmer i en anden "bucket" (fx Byggestens detaljebillede), skrives i `EXTRA_IMAGE_BUCKETS` i `js/data/visuel-style-guide.js`. PDF'ens skrift kan ikke tegne alle tegn, så `pdfSafeText()` fjerner fx "✓".
 - `css/`: SCSS-filer, der samles i `css/style.scss` og kompileres til `css/style.css`. Kompilér med teamets sædvanlige Sass-opsætning (den tilføjer browser-præfikser). `_flow.scss` er exit-døren og flow-tilstanden, `_rum.scss` er rammen om et rum, `_colors.scss` er farverne.
 
@@ -85,6 +87,50 @@ Logos tekster står i `js/data/logo.js` (`BOBLER`, keyet på boble-id). Logikken
 - **Én respons for flere valg** (6.b1): `responsVedValg: { optionIds, tekst }` på en multiChoice-boble. Responsen står fremme, så længe mindst ét af valgene er valgt (`showMultiChoiceBoble()` i `logoUi.js`). Et tekstfelt i en textNote-boble kan få et eksempel med `placeholder` (6.b2).
 - **DUF laver logoet** (6.duf, før 2d.duf): teksterne og mailadressen står i `bestilling` ved 6.duf i `js/data/logo.js`. Formularen bygges af `bestillingHtml()` og `bindBestilling()` i `logoUi.js` (samme mønster som billedtjekket i Billeder 8.6), og oplægget i den er logo-briefen. Pris og mailadresse er pladsholdere, markeret med PLADSHOLDER i kommentarerne. Når hun bestiller, sættes `spor = "D"` og `bestiltHosDuf = true`, og det ændrer teksten i 6.vent, 7.1 og 7.5.
 - **Brugerens egen tekst i HTML** (8.2's opsamling, noterne fra 3.2, briefen og bestillingens oplæg): send den gennem `escapeHtml()` (øverst i `logoEngine.js`, og en kopi i `logoUi.js` til tekstfelterne), så et "<" i teksten ikke bliver læst som kode.
+
+## Hvem er du som behandler? (Branding): veje, varianter og hop tilbage
+
+Teksterne står i `js/data/hvemErDu.js` (`BOBLER`, keyet på boble-id som i Logo). Logikken ligger i `js/engine/hvemErDuEngine.js`, skærmene i `js/engine/hvemErDuUi.js` (én funktion pr. boble-type: `text`, `choice`, `multiChoice`, `eftersyn`, `skriv`, og fra Modul 3-4 `ordKort`, `udvalg`, `samling` og `rolleTjek`).
+
+Bygget til og med Modul 4. Efter 4.6 viser `visIkkeBygget()` i motoren en midlertidig slutskærm, indtil Modul 5-7 er bygget.
+
+- **Eftersyn eller hele vejen**: valget i 1.5 gemmes som `svar.harAllerede` (`why`, `vaerdier`, `personlighed`). `vejFor("why")` giver "eftersyn" eller "heleVejen", og `customNext()` sender hende til den rigtige indgang (fx 2E.1 eller 2.1).
+- **Nystartede**: svaret `erfaring` hentes fra `js/storage/brandingUdgangspunkt.js`. Rummet spørger altid i 1.6 (med det gemte svar forvalgt, så det kan ændres) og gemmer svaret dér, så Brandings andre rum kan læse det. Kun et svar fra Brandings åbningsrum (kilde `velkommen-branding`, når det er bygget) får 1.6 til at springes over. Nystartet-teksterne står i feltet `nystartet` på den boble, spørgsmålet, valget eller feltet, de hører til, og lægges oven på i `resolveContent()`. Ret dem i datafilen.
+- **Hvor flowet går hen**: et fast `next` på boblen, ellers `customNext()`. Bobler, hun selv vælger (myterne i 1.3, spørgsmålene i 2.3), kører som en kø (`runSequence()`), som i Logo.
+- **Svarene gemmes undervejs**: efter hver boble gemmer `gemPosition()` svarene og ruten (`saveSidePosition()`). Kommer hun tilbage, får hun "Fortsæt, hvor jeg slap" eller "Start forfra". Rummets færdige resultat gemmes først til sidst.
+- **To slags svar**: `this.svar` er det, der gemmes, og det rulles tilbage ved et hop tilbage (som i Logo), så en forladt gren ikke kommer med. `this.husk` er det, hun har skrevet og valgt, og det bruges kun til at udfylde felterne igen (`prefillFor()`). Derfor står teksten der stadig, når hun går tilbage og frem igen.
+- **Hop med retur**: "Ret" på en værdi i 3.6 sender hende til netop den værdis 3.4 og tilbage til 3.6; "Beskriv det igen" i 4.5 gør det samme med trækkets 4.4. Hvor hun skal tilbage til, står i `svar.returTil` (sat i `applySideEffects()`), og `erReturPunkt()` siger, hvilke bobler der sender hende tilbage. Begge bruges i `advance()`.
+- **Én boble pr. værdi eller træk** (3.4 og 4.4): boblen står én gang i datafilen med `gentages` og `{navn}` i teksten. Motoren laver id'erne `3.4-0`, `3.4-1` ... og viser dem som en kø (`vaerdiKoe()`, `traekKoe()`). `tilpasGentaget()` sætter navnet ind og viser eksemplet kun i den første og idé-bank-hintet kun i den sidste. Det, hun skriver, huskes pr. navn (`husk.vaerdiTekster`, `husk.traekTekster`), så teksten følger med, hvis hun vælger om.
+- **Værdier og træk i svaret**: `svar.vaerdier` (`{ navn, betydning, handling, valg, markering }`) og `svar.personlighed` (`{ traek, saadan, ikkeSaadan }`). Listerne laves af `saetVaerdier()` og `saetTraek()` ud fra 3E.1/3.2/3.3 og 4E.1/4.2/4.3, og felterne fyldes af `gemGentaget()`. `svar.faerreEndAnbefalet` og `svar.vaerdiPrioriteret` gemmes til brandguiden i Modul 7.
+- **Værdi-ordene (3.2) og de fem måder med deres træk (4.2)**: listerne `ord` og `grupper` ved de to bobler i datafilen. Ret, tilføj eller fjern ord dér.
+- **Eftersyn med tre udfald** (3E.2, 4E.2): `eftersynRespons()` vælger svaret, og knappernes id'er (fx `skrivInd`, `godtNok`) styrer `customNext()` og `applySideEffects()`.
+- **Startsætninger**: `startsaetning` på et felt står gråt i feltet og sættes ind, når hun klikker i det tomme felt. Skriver hun ikke videre, tæller feltet som tomt.
+- **Idé-bank-hint**: `ideBank: { tekst }` på en boble giver et lille felt og en knap (se "Idé-banken" nedenfor).
+- **"Hvorfor", ikke "why"**: brugerteksten siger altid "hvorfor" (Heidi 2026-11-29). Kun Sinek-linjen i 1.4 (`listeNote`) nævner ordet "why". I koden hedder svarene stadig `why`, `whyMarkering` osv.
+
+## Idé-banken (fælles for alle rum)
+
+En lille idé-bank, hvor brugeren kan lægge ord og tanker, hun vil huske. Den hører ikke til ét rum. Første brug: Hvem er du som behandler?
+
+- **Lageret**: `js/storage/ideBank.js` (`hentIdeer()`, `tilfoejIde(tekst, kilde)`, `sletIde(id)`). Alle idéer ligger i én post i lageret, `ide-bank`, som `{ id, tekst, kilde, dato }`. `kilde` er side-id + boble (fx "hvem-er-du 2.4").
+- **Det, brugeren ser**: `js/components/ideBank.js`.
+  - `ideBankLinkHtml()`: linket "Din idé-bank (2)". Det står i rummets ramme, fordi rummet sender det med som `ekstra` til `rumRammeHtml()` (`js/components/rumRamme.js`). Rum, der ikke sender `ekstra`, ser ud som før.
+  - `ideBankHintHtml(tekst)`: hint-linjen med et felt og knappen "Læg i idé-banken". Bekræftelsen er "Lagt i din idé-bank."
+  - `bindIdeBank({ kilde })`: kaldes, når skærmen er tegnet. Binder linket og et evt. hint og henter det rigtige antal.
+  - `aabnIdeBankPanel()`: panelet, hvor hun kan se og slette sine idéer. Kan også åbnes fra en knap andre steder (fx "Se din idé-bank" i 7.5).
+- **Sådan får et andet rum idé-banken**: send `ekstra: ideBankLinkHtml()` med til `rumRammeHtml()`, sæt `ideBankHintHtml(...)` ind, hvor hintet skal stå, og kald `bindIdeBank({ kilde: "<side-id> <boble>" })` efter `app.innerHTML`. Se `renderScreen()` og `footerHtml()` i `js/engine/hvemErDuUi.js`.
+- **Panelets tekster** (overskrift, "Slet", "Luk", teksten når den er tom) står i `TEKSTER` øverst i `js/components/ideBank.js`. Udseendet står under "Idé-bankens panel" i `css/_rum.scss`.
+
+## Praktikplanen (plan/)
+
+En intern side til teamet under praktikken (4. januar – 28. marts 2027): en ugeplan og en to-do-liste. Den hører ikke til læringshuset og bruger ikke `js/app.js` eller `css/style.css`. Den ligger på `din-uf.dk/plan/`, er ikke linket fra sitet og har `noindex`, så Google ikke viser den.
+
+- **`plan/opgaver.js`**: den eneste fil, der skal rettes, når planen ændres. Her står personerne med deres farver og alle opgaverne (`titel`, `ejere`, `dato`, `tid`, `status`, `note`, `links`). Felterne er forklaret øverst i filen. `dato: null` sender en opgave til to-do-listen.
+- **`plan/plan.js`**: tegner siden ud fra `opgaver.js` og ændrer aldrig selve opgaverne. Ugevisningen er `tegnUge()`, to-do-listen er `tegnListe()`, en opgave er `opgaveKnap()`, popup'en er `aabnDetaljer()` og personfiltret er `tegnPersoner()`.
+- **`plan/plan.css`**: almindelig CSS (ikke SCSS), så siden ikke skal bygges. Farver og skrifttyper er kopieret fra `css/_colors.scss`.
+- **Ugen i adressen**: `#uge-3` åbner uge 3, så man kan sende et link til en bestemt uge.
+- **Hvorfor .js og ikke .json**: så siden også virker, når `plan/index.html` åbnes direkte fra computeren uden en server.
+- **Status vises for alle**: "færdig" sættes i `opgaver.js`, ikke ved at klikke på siden. Siden har ingen server, der kan gemme et flueben, så alle kan se det.
 
 ## Live
 
