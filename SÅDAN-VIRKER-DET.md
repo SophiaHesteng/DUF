@@ -121,6 +121,17 @@ En lille idé-bank, hvor brugeren kan lægge ord og tanker, hun vil huske. Den h
 - **Sådan får et andet rum idé-banken**: send `ekstra: ideBankLinkHtml()` med til `rumRammeHtml()`, sæt `ideBankHintHtml(...)` ind, hvor hintet skal stå, og kald `bindIdeBank({ kilde: "<side-id> <boble>" })` efter `app.innerHTML`. Se `renderScreen()` og `footerHtml()` i `js/engine/hvemErDuUi.js`.
 - **Panelets tekster** (overskrift, "Slet", "Luk", teksten når den er tom) står i `TEKSTER` øverst i `js/components/ideBank.js`. Udseendet står under "Idé-bankens panel" i `css/_rum.scss`.
 
+## Praktikplanen (plan/)
+
+En intern side til teamet under praktikken (4. januar – 28. marts 2027): en ugeplan og en to-do-liste. Den hører ikke til læringshuset og bruger ikke `js/app.js` eller `css/style.css`. Den ligger på `din-uf.dk/plan/`, er ikke linket fra sitet og har `noindex`, så Google ikke viser den.
+
+- **`plan/opgaver.js`**: den eneste fil, der skal rettes, når planen ændres. Her står personerne med deres farver og alle opgaverne (`titel`, `ejere`, `dato`, `tid`, `status`, `note`, `links`). Felterne er forklaret øverst i filen. `dato: null` sender en opgave til to-do-listen.
+- **`plan/plan.js`**: tegner siden ud fra `opgaver.js` og ændrer aldrig selve opgaverne. Ugevisningen er `tegnUge()`, to-do-listen er `tegnListe()`, en opgave er `opgaveKnap()`, popup'en er `aabnDetaljer()` og personfiltret er `tegnPersoner()`.
+- **`plan/plan.css`**: almindelig CSS (ikke SCSS), så siden ikke skal bygges. Farver og skrifttyper er kopieret fra `css/_colors.scss`.
+- **Ugen i adressen**: `#uge-3` åbner uge 3, så man kan sende et link til en bestemt uge.
+- **Hvorfor .js og ikke .json**: så siden også virker, når `plan/index.html` åbnes direkte fra computeren uden en server.
+- **Status vises for alle**: "færdig" sættes i `opgaver.js`, ikke ved at klikke på siden. Siden har ingen server, der kan gemme et flueben, så alle kan se det.
+
 ## Live
 
 Push til `main` går direkte live hos Simply (`.github/workflows/deploy.yml`). Arbejd altid på en branch (`kort-<nr>-<navn>`).
