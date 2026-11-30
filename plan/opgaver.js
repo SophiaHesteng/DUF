@@ -23,8 +23,8 @@ window.PRAKTIKPLAN = {
     // Farverne er taget fra DUF's paletter i css/_colors.scss
     personer: {
         marcus:  { navn: "Marcus",  farve: "#DE5B23" },
-        heidi: { navn: "Heidi", farve: "#2A78D6" },
-        sophia: { navn: "Sophia", farve: "#1BAF7A" },
+        sophia: { navn: "Sophia", farve: "#2A78D6" },
+        heidi: { navn: "Heidi", farve: "#1BAF7A" },
         alle:   { navn: "Fælles", farve: "#4A3AA7" }
     },
 
