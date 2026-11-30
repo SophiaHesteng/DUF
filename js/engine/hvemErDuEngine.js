@@ -1,5 +1,5 @@
 import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation } from "./hvemErDuUi.js";
-import { velkomst, udgang, moduler, BOBLER, RECAP, RUM_NAVN } from "../data/hvemErDu.js";
+import { velkomst, udgang, moduler, BOBLER, RECAP, RUM_NAVN, VAERDI_EKSEMPLER } from "../data/hvemErDu.js";
 import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut } from "../storage/storage.js";
 import { hentBrandingUdgangspunkt, gemErfaring, ERFARING, VELKOMMEN_BRANDING_ID } from "../storage/brandingUdgangspunkt.js";
 import { BRANDING_HUB } from "./brandingExit.js";
@@ -273,6 +273,33 @@ export class HvemErDuEngine {
 
         if (boble.eksempel?.kunFoerste && !erFoerste) delete boble.eksempel;
         if (boble.ideBank?.kunSidste && !erSidste) delete boble.ideBank;
+
+        /*---- Den lange tekst om at tage sig tid står kun i den første værdi-boble. I de næste (og når hun hopper ind for at rette én) er det nok med én linje ----*/
+        if (boble.tidTilAtTaenke) {
+            boble.paragraphs = [erFoerste ? boble.tidTilAtTaenke.foerste : boble.tidTilAtTaenke.naeste, ...boble.paragraphs];
+            delete boble.tidTilAtTaenke;
+        }
+
+        if (boble.eksempelPrVaerdi) {
+            boble.eksempel = this.eksempelTilVaerdi(navn, boble.eksempelPrVaerdi);
+            delete boble.eksempelPrVaerdi;
+        }
+    }
+
+    /*---- Eksemplet til én værdi (3.4). Ordene fra 3.2 har hvert sit eksempel; et ord, hun selv har skrevet, får Lises "ro" med en linje om, at det er en anden behandlers værdi. Store og små bogstaver er ligegyldige, så "Ro" skrevet i eftersynet også finder Lise ----*/
+    eksempelTilVaerdi(navn, { egetOrd, egetOrdLinje }) {
+        const eget = VAERDI_EKSEMPLER[String(navn).trim().toLowerCase()];
+        if (eget) return { ...eget };
+        return { ...VAERDI_EKSEMPLER[egetOrd], linje: egetOrdLinje };
+    }
+
+    /*---- Boblens nummer, som det står i manuskriptet, til testtilstanden (?test=1). Gentagne bobler får et bogstav: "3.4-0" → "3.4a" ----*/
+    manuskriptIdFor(id) {
+        const grund = grundId(id);
+        if (BOBLER[grund]?.manuskriptId) return BOBLER[grund].manuskriptId;
+        const nummer = nummerI(id);
+        if (BOBLER[grund]?.gentages && Number.isInteger(nummer)) return grund + String.fromCharCode(97 + nummer);
+        return grund;
     }
 
     /*---- Det, skærmen skal bruge ud over selve teksten: opsamlinger af tidligere svar, udfyldte felter og små hjælpere. Al tekst fra brugeren sendes som ren tekst - hvemErDuUi.js oversætter den sikkert til HTML ----*/
@@ -285,6 +312,7 @@ export class HvemErDuEngine {
 
         /*---- Hvor en idé kommer fra, gemmes med idéen (js/components/ideBank.js). Sættes på alle skærme, fordi idé-bankens link står i rammen ----*/
         ctx.ideBankKilde = `${HVEM_ER_DU_ID} ${boble.id}`;
+        ctx.manuskriptId = this.manuskriptIdFor(boble.id);
 
         if (boble.id === "1.5") {
             ctx.multiRespons = (valgteIds) => {

@@ -100,7 +100,8 @@ function renderScreen(boble, ctx, { bodyHtml, ctaHtml }, onExit) {
     const navigation = rumNavigation();
 
     /*---- Idé-bankens link står i rammens topbjælke på alle rummets skærme (`ekstra`, Heidi 2026-11-29) ----*/
-    app.innerHTML = rumRammeHtml({ omraade: OMRAADE, rum: RUM_NAVN, indhold: bodyHtml, knapper: ctaHtml, navigation, ekstra: ideBankLinkHtml() }) + renderExitDoor();
+    /*---- `manuskriptId` giver kortet data-boble og testmærket ved ?test=1 (js/components/testTilstand.js) ----*/
+    app.innerHTML = rumRammeHtml({ omraade: OMRAADE, rum: RUM_NAVN, indhold: bodyHtml, knapper: ctaHtml, navigation, ekstra: ideBankLinkHtml(), manuskriptId: ctx.manuskriptId }) + renderExitDoor();
 
     bindRumRamme(app, navigation);
     activateFocusTrap(app);
@@ -282,7 +283,8 @@ function showEftersynBoble(boble, ctx, onNext, onExit) {
  *   field.kort            - et kort felt på én linje i stedet for et tekstområde
  *   startsaetningKnapper  - knapper, der sætter en startsætning ind i feltet (2.5)
  *   hjaelpelinje          - lille, grå linje under felterne
- *   kraeverTekst          - knappen er grå, til mindst ét felt er udfyldt
+ *   kraeverTekst          - knappen er grå (aria-disabled), til mindst ét felt er udfyldt; skærmlæsere får en kort forklaring
+ *   springOver            - { tekst, somKnap }: går videre med tomme felter ({ sprungetOver: true }) - den eneste vej videre uden tekst, når kraeverTekst er sat
  *   markering             - "Det føles rigtigt" / "Det er et første bud" med svar
  * Svaret: { felter: { <field.id>: tekst }, markering } - en startsætning, hun ikke har skrevet videre på, tæller som tomt ----*/
 function showSkrivBoble(boble, ctx, onNext, onExit) {
@@ -323,7 +325,11 @@ function showSkrivBoble(boble, ctx, onNext, onExit) {
         ${markeringHtml(boble, markering)}
         ${footerHtml(boble)}
     `;
-    renderScreen(boble, ctx, { bodyHtml, ctaHtml: springKnap + nextButtonHtml(boble) }, onExit);
+    /*---- Forklaringen til den grå "Videre" læses kun op af skærmlæsere (via aria-describedby), så skærmen ser ud som i manuskriptet ----*/
+    const forklaringHtml = boble.kraeverTekst
+        ? `<span id="videre-forklaring" class="hvem-skjult">${SMAA_TEKSTER.videreKraeverTekst}</span>`
+        : "";
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: springKnap + nextButtonHtml(boble) + forklaringHtml }, onExit);
 
     const next = document.querySelector("#next-button");
     const feltEl = (field) => document.querySelector(`#felt-${field.id}`);
@@ -334,11 +340,15 @@ function showSkrivBoble(boble, ctx, onNext, onExit) {
         return tekst.trim();
     };
 
+    /*---- Den grå knap bruger aria-disabled i stedet for disabled: en disabled knap springes over med tastaturet, så en skærmlæser-bruger ville ikke opdage den eller høre hvorfor. Med aria-disabled kan den stadig nås, læses op som "ikke tilgængelig" med forklaringen, og klik gør bare ingenting (se klik-handleren nedenfor) ----*/
     const opdaterKnap = () => {
         const harTekst = !boble.kraeverTekst || boble.fields.some((f) => vaerdiAf(f));
         const harMarkering = !boble.markering || Boolean(markering);
-        next.disabled = !(harTekst && harMarkering);
+        next.setAttribute("aria-disabled", String(!(harTekst && harMarkering)));
+        if (harTekst) next.removeAttribute("aria-describedby");
+        else next.setAttribute("aria-describedby", "videre-forklaring");
     };
+    const erLaast = () => next.getAttribute("aria-disabled") === "true";
 
     boble.fields.forEach((field) => {
         const el = feltEl(field);
@@ -377,17 +387,26 @@ function showSkrivBoble(boble, ctx, onNext, onExit) {
         return svar;
     };
 
-    next.addEventListener("click", () => onNext({ felter: felterNu(), markering }));
+    next.addEventListener("click", () => {
+        if (erLaast()) return;
+        onNext({ felter: felterNu(), markering });
+    });
     document.querySelector("[data-spring-over]")?.addEventListener("click", () => onNext({ felter: felterNu(), markering, sprungetOver: true }));
 }
 
-/*---- Et lille eksempel, der kan foldes ud (fx Lise i 3.4 og Ahmed i 4.4). <details> er HTML's indbyggede "fold ud", så det virker med tastatur og skærmlæser uden ekstra kode ----*/
+/*---- Et lille eksempel, der kan foldes ud. <details> er HTML's indbyggede "fold ud", så det virker med tastatur og skærmlæser uden ekstra kode.
+ *   4.4: { tekst } - færdig tekst fra datafilen (Ahmed)
+ *   3.4: { hvem, tekst, linje? } - eksemplet til værdien fra VAERDI_EKSEMPLER; `linje` står over, når hun har skrevet sit eget ord ----*/
 function eksempelHtml(boble) {
-    if (!boble.eksempel) return "";
+    const e = boble.eksempel;
+    if (!e) return "";
+    const indhold = e.hvem
+        ? `${e.linje ? `<p>${e.linje}</p>` : ""}<p><em>${e.hvem}:</em> "${e.tekst}"</p>`
+        : `<p>${e.tekst}</p>`;
     return `
         <details class="hvem-eksempel">
             <summary>${SMAA_TEKSTER.seEksempel}</summary>
-            <p>${boble.eksempel.tekst}</p>
+            <div class="hvem-eksempel-indhold">${indhold}</div>
         </details>`;
 }
 

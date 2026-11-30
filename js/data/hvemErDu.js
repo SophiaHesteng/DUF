@@ -27,9 +27,20 @@
  * giver dem id'erne "3.4-0", "3.4-1" ... og sætter navnet ind, hvor der står
  * {navn}.
  *
+ * MANUSKRIPTETS NUMRE: boble-id'et er som regel det samme som i manuskriptet
+ * ("3.5", "2E.2"). Hvor de er forskellige, står `manuskriptId` (fx
+ * "1.3-etRigtigt" er "1.3b"). Gentagne bobler får et bogstav pr. nummer
+ * ("3.4-1" er "3.4b"). Bruges af testtilstanden (?test=1, se
+ * js/components/testTilstand.js).
+ *
  * Flere valgfrie felter på "skriv":
  *   eksempel  - { tekst, kunFoerste } et eksempel, der kan foldes ud
  *   springOver - { tekst, somKnap } et lille link (eller en knap), der går videre uden at udfylde
+ *   kraeverTekst - "Videre" er grå, til der står noget i mindst ét felt
+ *   tidTilAtTaenke - { foerste, naeste } en linje før teksten: `foerste` i den
+ *               første gentagne boble, `naeste` i resten (3.4)
+ *   eksempelPrVaerdi - { egetOrd, egetOrdLinje } eksemplet findes i
+ *               VAERDI_EKSEMPLER ud fra værdiens navn (3.4)
  *
  * Valgfrie påhæng (virker på alle typer):
  *   guideLine + guideAvatar  - 💬-linje som guide-boble (js/components/guide.js)
@@ -114,6 +125,7 @@ export const BOBLER = {
     },
     "1.3-storHistorie": {
         id: "1.3-storHistorie", modul: 1, type: "text",
+        manuskriptId: "1.3a",
         heading: "\"Min grund til at være behandler skal være en stor, gribende historie\"",
         paragraphs: [
             "Dit hvorfor behøver ikke være en dramatisk historie. For mange er det noget stille: en nysgerrighed, kærlighed til håndværket eller ønsket om at arbejde på sin egen måde. Det er lige så ægte – og lettere at leve op til i hverdagen."
@@ -123,6 +135,7 @@ export const BOBLER = {
     },
     "1.3-etRigtigt": {
         id: "1.3-etRigtigt", modul: 1, type: "text",
+        manuskriptId: "1.3b",
         heading: "\"Der findes ét rigtigt svar\"",
         paragraphs: [
             "Der er ikke ét rigtigt hvorfor, der ligger og venter på at blive fundet. Du kan have flere ting, der driver dig, og de tæller alle sammen. Det, du skriver her, gælder nu. Det må gerne vokse med dig."
@@ -132,6 +145,7 @@ export const BOBLER = {
     },
     "1.3-bareHjaelpe": {
         id: "1.3-bareHjaelpe", modul: 1, type: "text",
+        manuskriptId: "1.3c",
         heading: "\"Jeg vil jo bare gerne hjælpe\"",
         paragraphs: [
             "At ville hjælpe er et fint udgangspunkt. Det vil bare næsten alle behandlere. Det interessante er, hvad der ligger under – og det graver vi lidt i om lidt."
@@ -141,6 +155,7 @@ export const BOBLER = {
     },
     "1.3-paeneOrd": {
         id: "1.3-paeneOrd", modul: 1, type: "text",
+        manuskriptId: "1.3d",
         heading: "\"Værdier er pæne ord\"",
         paragraphs: [
             "Gode værdier er mere end pynt. De hjælper dig med at vælge: hvad du siger ja til, og hvad du siger nej til. Det er den slags, vi arbejder med her."
@@ -296,6 +311,7 @@ export const BOBLER = {
     },
     "2.3-startede": {
         id: "2.3-startede", modul: 2, type: "skriv",
+        manuskriptId: "2.3a",
         heading: "Hvad fik dig i gang?",
         paragraphs: [
             "Tænk tilbage på dengang, du begyndte. Var det en oplevelse, en person, en nysgerrighed – eller noget helt fjerde? Du bestemmer selv, hvor meget af din historie du tager med. Et par ord er nok."
@@ -313,6 +329,7 @@ export const BOBLER = {
     },
     "2.3-oejeblikke": {
         id: "2.3-oejeblikke", modul: 2, type: "skriv",
+        manuskriptId: "2.3b",
         heading: "Hvornår giver det mest mening?",
         paragraphs: [
             "Tænk på en behandling, hvor du gik derfra og tænkte: <em>det er derfor, jeg gør det her.</em> Hvad skete der? Hvad var det, der gjorde det så meningsfuldt?"
@@ -330,6 +347,7 @@ export const BOBLER = {
     },
     "2.3-utaalmodig": {
         id: "2.3-utaalmodig", modul: 2, type: "skriv",
+        manuskriptId: "2.3c",
         heading: "Hvad gør dig utålmodig?",
         paragraphs: [
             "Det, der gør dig utålmodig, kan nogle gange pege på noget, der betyder meget for dig. Er der noget i din branche – en tone, en måde at gøre tingene på, noget der mangler – som får dig til at tænke: <em>det kan gøres bedre?</em>"
@@ -346,6 +364,7 @@ export const BOBLER = {
     },
     "2.3-skabe": {
         id: "2.3-skabe", modul: 2, type: "skriv",
+        manuskriptId: "2.3d",
         heading: "Hvad vil du skabe?",
         paragraphs: [
             "Forestil dig, at din praksis har fungeret i fem år. Hvad har den været med til at skabe – for dine klienter, for dig, eller for den måde, folk tænker om dit fag?"
@@ -533,15 +552,23 @@ export const BOBLER = {
         nextButtonText: "Det er dem",
         next: null /* motoren: 3.4 (én boble pr. valgt værdi) */
     },
-    /*---- ÉN boble pr. værdi: motoren laver "3.4-0", "3.4-1" ... ud fra hendes værdier (`gentages`). {navn} erstattes med værdiens navn. Eksemplet vises kun i den første, idé-bank-hintet kun i den sidste ----*/
+    /*---- ÉN boble pr. værdi: motoren laver "3.4-0", "3.4-1" ... ud fra hendes værdier (`gentages`). {navn} erstattes med værdiens navn. Eksemplet til netop den værdi står i VAERDI_EKSEMPLER nedenfor; idé-bank-hintet vises kun i den sidste ----*/
     "3.4": {
         id: "3.4", modul: 3, type: "skriv", gentages: "vaerdier",
         heading: "{navn}",
-        paragraphs: ["Tre spørgsmål til <strong>{navn}</strong>. Korte svar er nok."],
-        eksempel: {
-            kunFoerste: true,
-            tekst: "Sådan kunne Lise, zoneterapeut, fylde <strong>ro</strong> ud: \"Ro betyder, at ingen skal skynde sig hos mig. Klienten mærker det ved, at der altid er tid til at lande, før vi går i gang. Derfor booker jeg aldrig behandlinger tæt efter hinanden, og jeg siger nej til at have travle drop-in-dage.\""
+        /*---- Tid til at tænke (Heidi 2026-11-30): den lange tekst i den første værdi-boble, én linje i de næste. Står før "Tre spørgsmål til ..." ----*/
+        tidTilAtTaenke: {
+            foerste: "Tag dig god tid her. Det er ikke en prøve, og ingen venter på svaret. Læs spørgsmålene, kig på eksemplet, og mærk efter, hvad værdien faktisk betyder for dig – ikke hvad der lyder rigtigt. Det er helt i orden at gå en tur, sove på det og komme tilbage. Dine svar bliver gemt undervejs.",
+            naeste: "Tag den tid, du har brug for."
         },
+        paragraphs: ["Tre spørgsmål til <strong>{navn}</strong>. Korte svar er nok."],
+        /*---- Eksemplet findes af motoren ud fra værdiens navn (VAERDI_EKSEMPLER). Har hun skrevet sit eget ord, vises `egetOrd` (Lises "ro") med linjen `egetOrdLinje` over ----*/
+        eksempelPrVaerdi: {
+            egetOrd: "ro",
+            egetOrdLinje: "Sådan kunne en anden behandler fylde sin værdi ud."
+        },
+        /*---- "Videre" er grå, til hun har skrevet i mindst ét felt (Heidi 2026-11-30). Uden tekst er "Jeg springer denne over for nu" vejen videre ----*/
+        kraeverTekst: true,
         fields: [
             { id: "betydning", rows: 3, label: "Hvad betyder det for dig og din praksis?", startsaetning: "For mig betyder {navn} …" },
             {
@@ -723,6 +750,9 @@ export const BOBLER = {
             { id: "saadan", rows: 2, label: "Sådan" },
             { id: "ikkeSaadan", rows: 2, label: "Ikke sådan" }
         ],
+        /*---- Samme regel som 3.4 (Heidi 2026-11-30): "Videre" kræver mindst ét felt. Springer hun over, gemmes trækket uden "sådan / ikke sådan", og 4.6 viser `manglerTekst` ----*/
+        kraeverTekst: true,
+        springOver: { tekst: "Jeg springer dette over for nu" },
         nextButtonText: "Videre",
         next: null /* styret af træk-køen: næste træk, eller 4.5 efter det sidste (eller tilbage til 4.5, hvis hun kom derfra) */
     },
@@ -765,6 +795,34 @@ export const BOBLER = {
 };
 
 
+/*---- Eksempler til værdierne i 3.4 (manuskriptet: "Eksempler til værdierne"). Ét pr. ord i 3.2's `ord`, med samme stavning (små bogstaver), så motoren kan finde eksemplet ud fra værdiens navn. `hvem` er den fiktive behandler. Ingen af dem lover en virkning på helbred eller sygdom - gennemgås igen, når DUF's juridiske guideline er klar ----*/
+export const VAERDI_EKSEMPLER = {
+    "nærvær": { hvem: "Mette, massør", tekst: "Nærvær betyder, at jeg er helt til stede med den, der ligger på briksen. Klienten mærker det ved, at jeg ikke kigger på uret eller telefonen. Derfor har jeg altid lidt luft mellem to aftaler og siger nej til at have telefonen med ind i rummet." },
+    "tryghed": { hvem: "Hanne, zoneterapeut", tekst: "Tryghed betyder, at ingen skal være i tvivl om, hvad der skal ske. Klienten mærker det ved, at jeg fortæller, hvad jeg gør, før jeg gør det. Derfor sender jeg en kort beskrivelse før første besøg og siger nej til overraskelser undervejs." },
+    "ro": { hvem: "Lise, zoneterapeut", tekst: "Ro betyder, at ingen skal skynde sig hos mig. Klienten mærker det ved, at der altid er tid til at lande, før vi går i gang. Derfor booker jeg aldrig behandlinger tæt efter hinanden, og jeg siger nej til at have travle drop-in-dage." },
+    "ærlighed": { hvem: "Jonas, kropsterapeut", tekst: "Ærlighed betyder, at jeg siger tingene, som de er. Klienten mærker det ved, at jeg også siger det, hvis jeg tror, en anden kan hjælpe bedre. Derfor henviser jeg gerne videre og siger nej til at love mere, end jeg kan holde." },
+    "faglighed": { hvem: "Birthe, kranio-sakral terapeut", tekst: "Faglighed betyder, at jeg hele tiden lærer mere om mit fag. Klienten mærker det ved, at jeg kan forklare, hvad jeg gør og hvorfor. Derfor bruger jeg tid på kurser hvert år og siger nej til at tilbyde metoder, jeg ikke kender godt nok." },
+    "grundighed": { hvem: "Kasper, massør", tekst: "Grundighed betyder, at jeg tager mig tid til at forstå, hvad klienten kommer med. Klienten mærker det ved en grundig snak før første behandling. Derfor varer første besøg længere og siger jeg nej til at springe snakken over." },
+    "enkelhed": { hvem: "Ahmed, massør", tekst: "Enkelhed betyder, at det skal være let at komme hos mig. Klienten mærker det ved klare priser og en booking, der tager to minutter. Derfor har jeg få ydelser og siger nej til komplicerede pakker." },
+    "respekt": { hvem: "Susanne, refleksolog", tekst: "Respekt betyder, at det altid er klienten, der bestemmer over sin egen krop. Klienten mærker det ved, at jeg spørger, før jeg ændrer noget. Derfor taler vi om grænser fra start, og jeg siger nej til at presse på." },
+    "ligeværd": { hvem: "Anna, healer", tekst: "Ligeværd betyder, at jeg ikke er eksperten på klientens liv – det er hun. Klienten mærker det ved, at vi taler i øjenhøjde. Derfor spørger jeg mere, end jeg forklarer, og siger nej til at give gode råd, ingen har bedt om." },
+    "omsorg": { hvem: "Gitte, zoneterapeut", tekst: "Omsorg betyder, at klienten skal føle sig taget godt imod. Klienten mærker det ved et varmt tæppe, en kop te og tid til at sige farvel. Derfor slutter jeg aldrig en behandling i hast og siger nej til at have ventetid i døren." },
+    "nysgerrighed": { hvem: "Peter, akupunktør", tekst: "Nysgerrighed betyder, at jeg aldrig tror, jeg har set det hele. Klienten mærker det ved, at jeg spørger ind og lytter. Derfor skriver jeg noter efter hver gang og siger nej til at behandle alle efter samme skabelon." },
+    "mod": { hvem: "Rikke, kropsterapeut", tekst: "Mod betyder, at jeg tør gøre tingene på min egen måde. Klienten mærker det ved, at jeg står ved min tilgang, også når den er anderledes. Derfor fortæller jeg åbent om min metode og siger nej til at gøre som alle andre bare for at passe ind." },
+    "frihed": { hvem: "Camilla, akupunktør", tekst: "Frihed betyder, at jeg selv tilrettelægger min arbejdsdag. Klienten mærker det ved, at jeg har overskud, når hun kommer. Derfor har jeg faste dage uden klienter og siger nej til aftaler, der presser min kalender." },
+    "fordybelse": { hvem: "Marianne, kranio-sakral terapeut", tekst: "Fordybelse betyder, at jeg går helt ind i mit håndværk. Klienten mærker det ved, at jeg er fuldt koncentreret om hende. Derfor tager jeg få klienter om dagen og siger nej til at fylde kalenderen helt op." },
+    "humor": { hvem: "Lars, massør", tekst: "Humor betyder, at det må være let at komme hos mig. Klienten mærker det ved, at vi tit griner lidt, inden vi går i gang. Derfor er tonen afslappet, også på min hjemmeside, og jeg siger nej til at gøre det mere højtideligt, end det er." },
+    "glæde": { hvem: "Sofie, zoneterapeut", tekst: "Glæde betyder, at jeg holder af mit arbejde, og at det må kunne mærkes. Klienten mærker det ved, at jeg glæder mig til at se hende. Derfor passer jeg på min energi og siger nej til flere behandlinger, end jeg kan give med glæde." },
+    "åbenhed": { hvem: "Mads, healer", tekst: "Åbenhed betyder, at klienten altid ved, hvad hun får. Klienten mærker det ved, at jeg fortæller, hvad jeg gør, og hvad jeg ikke gør. Derfor står mine priser og min tilgang tydeligt på hjemmesiden, og jeg siger nej til skjulte tillæg." },
+    "tillid": { hvem: "Helle, refleksolog", tekst: "Tillid betyder, at klienten kan regne med mig. Klienten mærker det ved, at jeg holder, hvad jeg siger, og at det, hun fortæller, bliver mellem os. Derfor møder jeg altid til tiden og siger nej til at aflyse i sidste øjeblik." },
+    "ansvar": { hvem: "Thomas, kropsterapeut", tekst: "Ansvar betyder, at jeg kender mine grænser. Klienten mærker det ved, at jeg spørger ind til hendes situation og henviser til en læge, når det er det rigtige. Derfor er jeg tydelig om, hvad jeg kan og ikke kan, og siger nej til at love mere." },
+    "kvalitet": { hvem: "Pia, massør", tekst: "Kvalitet betyder, at alt skal være i orden – fra rene håndklæder til den måde, jeg arbejder på. Klienten mærker det ved, at hun ikke skal tænke over noget. Derfor bruger jeg gode materialer og siger nej til at skære hjørner for at spare tid." },
+    "tilgængelighed": { hvem: "Nadia, zoneterapeut", tekst: "Tilgængelighed betyder, at flere skal kunne komme hos mig. Klienten mærker det ved, at der er tider om aftenen og en klinik uden trapper. Derfor har jeg aftentider to dage om ugen og siger nej til et lokale, man skal kæmpe for at komme ind i." },
+    "fællesskab": { hvem: "Ida, healer", tekst: "Fællesskab betyder, at ingen skal stå alene med det, de går med. Klienten mærker det ved, at jeg også holder små gruppeforløb. Derfor samler jeg mine klienter et par gange om året og siger nej til kun at tænke i enkelttimer." },
+    "balance": { hvem: "Kirsten, akupunktør", tekst: "Balance betyder, at jeg også passer på mig selv. Klienten mærker det ved, at jeg er udhvilet og til stede. Derfor holder jeg fri i weekenderne og siger nej til at svare på beskeder sent om aftenen." },
+    "naturlighed": { hvem: "Maja, zoneterapeut", tekst: "Naturlighed betyder, at alt skal være så enkelt og ægte som muligt. Klienten mærker det ved rolige farver, naturlige materialer og en uformel tone. Derfor bruger jeg duftfri olie og siger nej til at pynte mere på rummet, end det har brug for." }
+};
+
 /*---- Etiketter til opsamlinger (recap), som motoren bygger ----*/
 export const RECAP = {
     why: "Dit hvorfor",
@@ -778,5 +836,7 @@ export const RECAP = {
 /*---- Små knaptekster, der ikke står i manuskriptet ----*/
 export const SMAA_TEKSTER = {
     tilfoejOrd: "Tilføj",
-    seEksempel: "Se et eksempel"
+    seEksempel: "Se et eksempel",
+    /*---- Læses kun op af skærmlæsere, når "Videre" er grå på en skærm med felter (fx 3.4 og 4.4) ----*/
+    videreKraeverTekst: "Skriv i mindst ét af felterne for at gå videre."
 };

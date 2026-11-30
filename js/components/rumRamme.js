@@ -20,9 +20,11 @@
  */
 
 import { renderNavLinje } from "./navLinje.js";
+import { manuskriptAttributter, testMaerkeHtml } from "./testTilstand.js";
 
 /*---- `ekstra` (valgfri, 2026-11-29): lidt HTML i højre side af topbjælken, fx idé-bankens link (js/components/ideBank.js). Rum, der ikke sender det med (fx Visuelt udtryks rum), tegnes præcis som før ----*/
-export function rumRammeHtml({ omraade, rum, indhold, knapper = "", navigation = null, kortAttributter = "", ekstra = "" }) {
+/*---- `manuskriptId` (valgfri, 2026-11-30): skærmens nummer i manuskriptet, fx "3.5". Lægges på kortet som data-boble og vises i et lille mærke med ?test=1 (js/components/testTilstand.js). Rum, der ikke sender det med, tegnes præcis som før ----*/
+export function rumRammeHtml({ omraade, rum, indhold, knapper = "", navigation = null, kortAttributter = "", ekstra = "", manuskriptId = "" }) {
     const tilbage = navigation?.onTilbage
         ? `<button type="button" class="rum-tilbage" id="rum-tilbage"><span aria-hidden="true">←</span> Tilbage</button>`
         : "";
@@ -52,7 +54,8 @@ export function rumRammeHtml({ omraade, rum, indhold, knapper = "", navigation =
                 </nav>
             ` : ""}
 
-            <section class="section rum-kort" ${kortAttributter}>
+            <section class="section rum-kort" ${kortAttributter} ${manuskriptAttributter(manuskriptId)}>
+                ${testMaerkeHtml(manuskriptId)}
                 ${indhold}
                 ${knapraekke}
             </section>

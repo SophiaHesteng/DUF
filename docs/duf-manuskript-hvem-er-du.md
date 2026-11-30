@@ -1,6 +1,6 @@
 # MANUSKRIPT — Hvem er du som behandler?
 
-*Status: Godkendt af Heidi 2026-11-29. Opdateret samme aften efter Heidis test af fase 1 (rettelse 1–6 i [[DUF Opdatering - Hvem er du (samles under test)]]: nystartet-udgaver af 2.2/2.3a/2.3c, ingen forudsat uddannelse, 1.6 uden forvalg, den lille idé-bank, "dit hvorfor" i stedet for "why" og en blødere start i 1.2 og 1.4). Skrevet fra bunden (intet ChatGPT-udkast) ud fra [[DUF Vækstrum Context - Hvem er du som behandler]] og [[DUF Vækstområde Context - Branding]], i tonen fra [[DUF Proces - Manuskript-revision og tone]], over otte runder med Heidi og to second opinions fra ChatGPT. Ændringslog, besvarede spørgsmål og begrundelser ligger i [[DUF Manuskript-revision - Hvem er du som behandler]]. Vækstrum-ID: BRA-HVEM-001 · uddybende · hjem: Branding. Side: `hvem-er-du.html`. Repo-kopi: `docs/duf-manuskript-hvem-er-du.md`.*
+*Status: Godkendt af Heidi 2026-11-29. Opdateret samme aften efter Heidis test af fase 1, og 2026-11-30 efter test af Modul 3 (tid til at tænke og et eksempel til hver værdi i 3.4, "Videre" kræver mindst ét felt i 3.4 og 4.4; se rettelse 7–9). Rettelser fra fase 1 (rettelse 1–6 i [[DUF Opdatering - Hvem er du (samles under test)]]: nystartet-udgaver af 2.2/2.3a/2.3c, ingen forudsat uddannelse, 1.6 uden forvalg, den lille idé-bank, "dit hvorfor" i stedet for "why" og en blødere start i 1.2 og 1.4). Skrevet fra bunden (intet ChatGPT-udkast) ud fra [[DUF Vækstrum Context - Hvem er du som behandler]] og [[DUF Vækstområde Context - Branding]], i tonen fra [[DUF Proces - Manuskript-revision og tone]], over otte runder med Heidi og to second opinions fra ChatGPT. Ændringslog, besvarede spørgsmål og begrundelser ligger i [[DUF Manuskript-revision - Hvem er du som behandler]]. Vækstrum-ID: BRA-HVEM-001 · uddybende · hjem: Branding. Side: `hvem-er-du.html`. Repo-kopi: `docs/duf-manuskript-hvem-er-du.md`.*
 
 **Sådan læses dette dokument:** hvert modul er delt i bobler (én boble = én skærm). Hver boble har feltet "Hvad brugeren møder på denne skærm" og udfylder kun de øvrige felter, når det er relevant. **Se også** er det lille skilt, der viser, at emnet hører til et andet rum (kun informativt, ét pr. boble). En 💬-linje er en Guide-bemærkning med avatar. **Tekster, brugeren ser, henviser aldrig til modul- eller boblenumre.** *Kursiv i parentes* er noter til design og udvikling, ikke brugertekst.
 
@@ -252,17 +252,52 @@ Hver boble har et fritekstfelt og en grå startsætning i feltet, som brugeren k
 
 #### Boble 3.4a-e — Fyld dine værdier ud *(én boble pr. valgt værdi)*
 
-- **Hvad brugeren møder på denne skærm:** *(Værdiens navn står som overskrift.)* Tre spørgsmål til **[værdi]**. Korte svar er nok.
-  - *Kun i den første af boblerne, som et lille eksempel, der kan foldes ud:* Sådan kunne Lise, zoneterapeut, fylde **ro** ud: "Ro betyder, at ingen skal skynde sig hos mig. Klienten mærker det ved, at der altid er tid til at lande, før vi går i gang. Derfor booker jeg aldrig behandlinger tæt efter hinanden, og jeg siger nej til at have travle drop-in-dage."
+- **Hvad brugeren møder på denne skærm:** *(Værdiens navn står som overskrift.)*
+  - *Kun i den første værdi-boble:* Tag dig god tid her. Det er ikke en prøve, og ingen venter på svaret. Læs spørgsmålene, kig på eksemplet, og mærk efter, hvad værdien faktisk betyder for dig – ikke hvad der lyder rigtigt. Det er helt i orden at gå en tur, sove på det og komme tilbage. Dine svar bliver gemt undervejs.
+  - *I de næste værdi-bobler, én linje øverst:* Tag den tid, du har brug for.
+  - *I alle værdi-bobler:* Tre spørgsmål til **[værdi]**. Korte svar er nok.
+  - **Eksempel (i alle værdi-bobler, en lille boks, der kan foldes ud: "Se et eksempel"):** eksemplet til netop den værdi (se "Eksempler til værdierne" nedenfor). Har hun skrevet sit eget ord, vises Lises eksempel ("ro") med linjen: *"Sådan kunne en anden behandler fylde sin værdi ud."*
 - **Eventuel interaktion:** Tre felter med en grå startsætning i hvert:
   1. "Hvad betyder det for dig og din praksis?" – *"For mig betyder [værdi] …"*
   2. "Hvordan kan det ses i det, du gør – hvad oplever klienten?" – *"Klienten mærker det ved, at …"* *(Nystartet: "Hvordan skal det kunne ses – hvad skal klienten kunne mærke?" – "Klienten skal kunne mærke det ved, at …")*
   3. "Hvad betyder det for dine valg – hvad vælger du til og fra?" – *"Derfor vælger jeg … og siger nej til …"* *(Nystartet: "Derfor vil jeg vælge … og sige nej til …")*
 
   Plus et lille link: "Jeg springer denne over for nu" (værdien gemmes som **hypotese** uden udfyldning).
+  *"Videre" er grå, indtil hun har skrevet i mindst ét af de tre felter (Heidi 2026-11-30). Hun skal ikke udfylde alle tre. Vil hun videre uden at skrive noget, er "Jeg springer denne over for nu" vejen.*
 - **Idé-bank-hint (kun i den sidste værdi-boble):** "Var der et ord, der dukkede op undervejs? Læg det i idé-banken – det kan blive til en overskrift eller en del af et navn."
 - **Hvad der leder videre:** "Videre" til næste værdi, eller 3.5 efter den sidste.
 - **Gemmes/får betydning senere:** `vaerdier[]` ({ navn, betydning, handling, valg, markering }). Skrives ind i brandguidens del 01 · Identitet.
+
+#### Eksempler til værdierne (bruges i 3.4)
+
+Ét eksempel pr. værdi-ord i 3.2, fra fiktive behandlere (Lise, Ahmed, Birthe og Camilla er de samme som i 2.5). Ligger i datafilen, så de kan rettes. Ingen af dem lover en virkning på helbred eller sygdom; gennemgås igen, når DUF's juridiske guideline er klar.
+
+| Værdi | Eksempel |
+|---|---|
+| **Nærvær** | *Mette, massør:* "Nærvær betyder, at jeg er helt til stede med den, der ligger på briksen. Klienten mærker det ved, at jeg ikke kigger på uret eller telefonen. Derfor har jeg altid lidt luft mellem to aftaler og siger nej til at have telefonen med ind i rummet." |
+| **Tryghed** | *Hanne, zoneterapeut:* "Tryghed betyder, at ingen skal være i tvivl om, hvad der skal ske. Klienten mærker det ved, at jeg fortæller, hvad jeg gør, før jeg gør det. Derfor sender jeg en kort beskrivelse før første besøg og siger nej til overraskelser undervejs." |
+| **Ro** | *Lise, zoneterapeut:* "Ro betyder, at ingen skal skynde sig hos mig. Klienten mærker det ved, at der altid er tid til at lande, før vi går i gang. Derfor booker jeg aldrig behandlinger tæt efter hinanden, og jeg siger nej til at have travle drop-in-dage." |
+| **Ærlighed** | *Jonas, kropsterapeut:* "Ærlighed betyder, at jeg siger tingene, som de er. Klienten mærker det ved, at jeg også siger det, hvis jeg tror, en anden kan hjælpe bedre. Derfor henviser jeg gerne videre og siger nej til at love mere, end jeg kan holde." |
+| **Faglighed** | *Birthe, kranio-sakral terapeut:* "Faglighed betyder, at jeg hele tiden lærer mere om mit fag. Klienten mærker det ved, at jeg kan forklare, hvad jeg gør og hvorfor. Derfor bruger jeg tid på kurser hvert år og siger nej til at tilbyde metoder, jeg ikke kender godt nok." |
+| **Grundighed** | *Kasper, massør:* "Grundighed betyder, at jeg tager mig tid til at forstå, hvad klienten kommer med. Klienten mærker det ved en grundig snak før første behandling. Derfor varer første besøg længere og siger jeg nej til at springe snakken over." |
+| **Enkelhed** | *Ahmed, massør:* "Enkelhed betyder, at det skal være let at komme hos mig. Klienten mærker det ved klare priser og en booking, der tager to minutter. Derfor har jeg få ydelser og siger nej til komplicerede pakker." |
+| **Respekt** | *Susanne, refleksolog:* "Respekt betyder, at det altid er klienten, der bestemmer over sin egen krop. Klienten mærker det ved, at jeg spørger, før jeg ændrer noget. Derfor taler vi om grænser fra start, og jeg siger nej til at presse på." |
+| **Ligeværd** | *Anna, healer:* "Ligeværd betyder, at jeg ikke er eksperten på klientens liv – det er hun. Klienten mærker det ved, at vi taler i øjenhøjde. Derfor spørger jeg mere, end jeg forklarer, og siger nej til at give gode råd, ingen har bedt om." |
+| **Omsorg** | *Gitte, zoneterapeut:* "Omsorg betyder, at klienten skal føle sig taget godt imod. Klienten mærker det ved et varmt tæppe, en kop te og tid til at sige farvel. Derfor slutter jeg aldrig en behandling i hast og siger nej til at have ventetid i døren." |
+| **Nysgerrighed** | *Peter, akupunktør:* "Nysgerrighed betyder, at jeg aldrig tror, jeg har set det hele. Klienten mærker det ved, at jeg spørger ind og lytter. Derfor skriver jeg noter efter hver gang og siger nej til at behandle alle efter samme skabelon." |
+| **Mod** | *Rikke, kropsterapeut:* "Mod betyder, at jeg tør gøre tingene på min egen måde. Klienten mærker det ved, at jeg står ved min tilgang, også når den er anderledes. Derfor fortæller jeg åbent om min metode og siger nej til at gøre som alle andre bare for at passe ind." |
+| **Frihed** | *Camilla, akupunktør:* "Frihed betyder, at jeg selv tilrettelægger min arbejdsdag. Klienten mærker det ved, at jeg har overskud, når hun kommer. Derfor har jeg faste dage uden klienter og siger nej til aftaler, der presser min kalender." |
+| **Fordybelse** | *Marianne, kranio-sakral terapeut:* "Fordybelse betyder, at jeg går helt ind i mit håndværk. Klienten mærker det ved, at jeg er fuldt koncentreret om hende. Derfor tager jeg få klienter om dagen og siger nej til at fylde kalenderen helt op." |
+| **Humor** | *Lars, massør:* "Humor betyder, at det må være let at komme hos mig. Klienten mærker det ved, at vi tit griner lidt, inden vi går i gang. Derfor er tonen afslappet, også på min hjemmeside, og jeg siger nej til at gøre det mere højtideligt, end det er." |
+| **Glæde** | *Sofie, zoneterapeut:* "Glæde betyder, at jeg holder af mit arbejde, og at det må kunne mærkes. Klienten mærker det ved, at jeg glæder mig til at se hende. Derfor passer jeg på min energi og siger nej til flere behandlinger, end jeg kan give med glæde." |
+| **Åbenhed** | *Mads, healer:* "Åbenhed betyder, at klienten altid ved, hvad hun får. Klienten mærker det ved, at jeg fortæller, hvad jeg gør, og hvad jeg ikke gør. Derfor står mine priser og min tilgang tydeligt på hjemmesiden, og jeg siger nej til skjulte tillæg." |
+| **Tillid** | *Helle, refleksolog:* "Tillid betyder, at klienten kan regne med mig. Klienten mærker det ved, at jeg holder, hvad jeg siger, og at det, hun fortæller, bliver mellem os. Derfor møder jeg altid til tiden og siger nej til at aflyse i sidste øjeblik." |
+| **Ansvar** | *Thomas, kropsterapeut:* "Ansvar betyder, at jeg kender mine grænser. Klienten mærker det ved, at jeg spørger ind til hendes situation og henviser til en læge, når det er det rigtige. Derfor er jeg tydelig om, hvad jeg kan og ikke kan, og siger nej til at love mere." |
+| **Kvalitet** | *Pia, massør:* "Kvalitet betyder, at alt skal være i orden – fra rene håndklæder til den måde, jeg arbejder på. Klienten mærker det ved, at hun ikke skal tænke over noget. Derfor bruger jeg gode materialer og siger nej til at skære hjørner for at spare tid." |
+| **Tilgængelighed** | *Nadia, zoneterapeut:* "Tilgængelighed betyder, at flere skal kunne komme hos mig. Klienten mærker det ved, at der er tider om aftenen og en klinik uden trapper. Derfor har jeg aftentider to dage om ugen og siger nej til et lokale, man skal kæmpe for at komme ind i." |
+| **Fællesskab** | *Ida, healer:* "Fællesskab betyder, at ingen skal stå alene med det, de går med. Klienten mærker det ved, at jeg også holder små gruppeforløb. Derfor samler jeg mine klienter et par gange om året og siger nej til kun at tænke i enkelttimer." |
+| **Balance** | *Kirsten, akupunktør:* "Balance betyder, at jeg også passer på mig selv. Klienten mærker det ved, at jeg er udhvilet og til stede. Derfor holder jeg fri i weekenderne og siger nej til at svare på beskeder sent om aftenen." |
+| **Naturlighed** | *Maja, zoneterapeut:* "Naturlighed betyder, at alt skal være så enkelt og ægte som muligt. Klienten mærker det ved rolige farver, naturlige materialer og en uformel tone. Derfor bruger jeg duftfri olie og siger nej til at pynte mere på rummet, end det har brug for." |
 
 #### Boble 3.5 — Og det, din praksis ikke skal forbindes med *(valgfri, begge veje)*
 
@@ -346,7 +381,7 @@ Hver boble har et fritekstfelt og en grå startsætning i feltet, som brugeren k
 
 - **Hvad brugeren møder på denne skærm:** *(Trækket står som overskrift.)* Ethvert træk kan skride lidt, hvis man ikke passer på. Rolig kan blive kedelig. Ligetil kan blive kort for hovedet. Derfor beskriver du både, hvordan det skal være – og hvordan det ikke skal være.
   - *Kun i den første af boblerne, som et lille eksempel, der kan foldes ud:* Ahmed, massør, har valgt **ligetil**. *Sådan:* "Klare priser, korte beskeder og ingen fremmedord." *Ikke sådan:* "Kort for hovedet eller ligeglad."
-- **Eventuel interaktion:** To felter: "Sådan" og "Ikke sådan".
+- **Eventuel interaktion:** To felter: "Sådan" og "Ikke sådan". Plus et lille link: "Jeg springer dette over for nu" (trækket gemmes uden "sådan / ikke sådan"). *"Videre" er grå, indtil hun har skrevet i mindst ét af felterne – samme regel som i 3.4 (Heidi 2026-11-30).*
 - **Hvad der leder videre:** "Videre" til næste træk, eller 4.5 efter det sidste.
 - **Gemmes/får betydning senere:** `personlighed[]` ({ traek, saadan, ikkeSaadan }).
 
