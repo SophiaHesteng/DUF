@@ -21,6 +21,17 @@
  *   udvalg      - vælg mellem `min` og `max` af de ord, hun har valgt (3.3, 4.3)
  *   samling     - hendes værdier eller træk som kort, plus status-valg (3.6, 4.6)
  *   rolleTjek   - "Kan du være det?" med fjern / beskriv igen (4.5)
+ *   oevelse     - blanding af tekstfelter og ét-valg (`dele`) + "Spring over" (5.5)
+ *   beslutning  - ét valg + et kort tekstfelt på samme skærm (6.2)
+ *   afproevning - "Passer / Passer ikke / Ved ikke" pr. kort (6.3)
+ *   knapper     - tekst + en række knapper, der hver fører et sted hen (6.4b, 6.4c)
+ *   oversigt    - hvorfor, værdier og brandpersonlighed med "Ret" (7.1)
+ *   status      - status for hver af de tre dele (7.2)
+ *   brandguide  - forhåndsvisning af brandguidens del 01 + "Gem" (7.4)
+ *   biografi    - felter med "Med i biografien"-knapper (7.5)
+ *
+ * `postIt: { knap, overskrift }` på en "skriv"- eller "choice"-boble giver
+ * knappen "Vis som post-it" (js/components/postIt.js) - 5.6 og 7.3.
  *
  * GENTAGNE BOBLER: en boble med `gentages: "vaerdier"` (3.4) eller
  * `gentages: "personlighed"` (4.4) vises én gang pr. værdi/træk. Motoren
@@ -790,7 +801,415 @@ export const BOBLER = {
         seOgsaa: { maal: "tone-of-voice", tekst: "Hvordan din brandpersonlighed bliver til ord, der lyder som din praksis." },
         ideBank: { tekst: "Er der et af dine træk, du gerne vil kunne se i et navn eller et slogan? Læg det i idé-banken." },
         nextButtonText: "Videre",
-        next: "5.1" /* Modul 5 (Selektiv med kritik) - ikke bygget endnu, så motoren viser den midlertidige slutskærm */
+        next: "5.1" /* Modul 5 (Selektiv med kritik) - eller tilbage til 6.5/7.1, hvis hun er hoppet hertil for at rette */
+    },
+
+    /*---- Modul 5 — Selektiv med kritik (alle). Ingen eftersyns-vej; forgreningen sker i 5.2 ----*/
+
+    "5.1": {
+        id: "5.1", modul: 5, type: "text",
+        heading: "Arenaen",
+        paragraphs: [
+            "Når du står frem med din praksis, kommer der reaktioner. Nogle er gode. Nogle er brugbare. Og nogle rammer et sted, hvor det gør ondt.",
+            "Forskeren Brené Brown bruger et billede, hun har lånt fra en gammel tale af Theodore Roosevelt: arenaen. Den, der står inde i arenaen, er den, der prøver – med sved på panden og risikoen for at fejle. Meget af den kritik, der rammer hårdest, kommer fra tilskuerpladserne. Fra folk, der ikke selv står derinde.",
+            "Pointen er ikke, at du skal lukke ørerne. Det handler om at vide, hvem du lytter til – og hvad du vil bruge det, du hører, til."
+        ],
+        nextButtonText: "Hvordan har jeg det med kritik?",
+        next: "5.2"
+    },
+    "5.2": {
+        id: "5.2", modul: 5, type: "choice",
+        heading: "Hvordan har du det med kritik?",
+        paragraphs: ["Vi har alle vores måde at reagere på. Hvad ligner dig mest lige nu?"],
+        /*---- Id'erne er værdierne i `kritikForhold` og navnene på boblerne 5.3-<id> - ret ikke id'erne, kun teksterne ----*/
+        options: [
+            { id: "rammer", text: "Det rammer mig hårdt, også når det er småt" },
+            { id: "alleTilfredse", text: "Jeg lytter til alt og prøver at gøre alle tilfredse" },
+            { id: "afviser", text: "Jeg ryster det meste af mig – også det, jeg måske burde lytte til" },
+            { id: "traekkerSigTilbage", text: "Jeg trækker mig lidt tilbage, når usikkerheden tager over" },
+            { id: "ikkeMeget", text: "Jeg har ikke fået ret meget endnu" }
+        ],
+        /*---- Står øverst, når hun er nystartet (motoren flytter det i resolveContent()) ----*/
+        foersteForNystartet: "ikkeMeget",
+        answerKey: "kritikForhold",
+        nextButtonText: "Videre",
+        next: null /* motoren: 5.3-<valgets id> */
+    },
+    "5.3-rammer": {
+        id: "5.3-rammer", modul: 5, type: "text",
+        manuskriptId: "5.3a",
+        heading: "\"Det rammer mig hårdt\"",
+        paragraphs: [
+            "Det er helt forståeligt. Når man har bygget noget med hjertet, kan kritik føles personlig. Men kritik af din praksis er ikke kritik af dig.",
+            "Forestil dig, at du solgte kaffe fra en lille vogn. Hvis nogen gik forbi uden at købe, fordi de ikke drikker kaffe, ville du næppe tage det personligt. De er bare ikke din kunde – og det siger intet om, hvem du er. Og hvis nogen syntes, kaffen var for stærk, ville du overveje, om de havde en pointe, uden at føle, at det handlede om dig som menneske.",
+            "Sådan er det også med din praksis. Når nogen ikke kan lide din hjemmeside, din pris eller din måde at arbejde på, kan de sagtens have en pointe, som er værd at lytte til. Men det er ikke en dom over dig som menneske. Og når nogen slet ikke er interesseret i det, du tilbyder, er de bare ikke din klient. Det skel er en af grundene til, at vi har skilt din praksis og dit privatliv ad."
+        ],
+        nextButtonText: "Hvem skal jeg lytte til?",
+        next: "5.4"
+    },
+    "5.3-alleTilfredse": {
+        id: "5.3-alleTilfredse", modul: 5, type: "text",
+        manuskriptId: "5.3b",
+        heading: "\"Jeg prøver at gøre alle tilfredse\"",
+        paragraphs: [
+            "Det er en smuk egenskab at ville gøre det godt for alle. Men en praksis, der prøver at passe til alle, ender tit med ikke at passe rigtigt til nogen. Dine værdier og din brandpersonlighed er netop dét, der hjælper dig med at vælge. Det er okay, at ikke alle synes, din praksis er noget for dem."
+        ],
+        nextButtonText: "Hvem skal jeg lytte til?",
+        next: "5.4"
+    },
+    "5.3-afviser": {
+        id: "5.3-afviser", modul: 5, type: "text",
+        manuskriptId: "5.3c",
+        heading: "\"Jeg ryster det meste af mig\"",
+        paragraphs: [
+            "Det er en god evne ikke at lade sig vælte. Men pas på den modsatte fælde: at intet trænger ind. Især klienternes oplevelse er altid værd at lytte til – også selvom de ikke selv er behandlere. De ved ikke nødvendigvis noget om din metode, men de ved præcis, hvordan det var at komme hos dig."
+        ],
+        nextButtonText: "Hvem skal jeg lytte til?",
+        next: "5.4"
+    },
+    "5.3-ikkeMeget": {
+        id: "5.3-ikkeMeget", modul: 5, type: "text",
+        manuskriptId: "5.3d",
+        heading: "\"Jeg har ikke fået ret meget endnu\"",
+        paragraphs: [
+            "Så er det her en god forberedelse. Kritik og feedback kommer, når du står frem – og så er det rart allerede at vide, hvem du vil lytte til. Måske har du allerede fået lidt: fra medstuderende, undervisere, øveklienter, familie eller venner. Det kan du sagtens bruge her."
+        ],
+        nextButtonText: "Hvem skal jeg lytte til?",
+        next: "5.4"
+    },
+    "5.3-traekkerSigTilbage": {
+        id: "5.3-traekkerSigTilbage", modul: 5, type: "text",
+        manuskriptId: "5.3e",
+        heading: "\"Jeg trækker mig lidt tilbage\"",
+        paragraphs: [
+            "Det kender mange. Når usikkerheden tager over, gør man som skildpadden: trækker hovedet ind under skjoldet og venter på, at det går over. Det er en helt naturlig måde at passe på sig selv. Skjoldet beskytter – men under det kommer man ikke ret langt, og dem, der kunne have glæde af din praksis, får svært ved at finde dig.",
+            "Du behøver ikke smide skjoldet. Men når du ved, hvis mening der tæller, behøver du heller ikke gemme dig for alle de andres. Det er det, vi skal se på nu."
+        ],
+        nextButtonText: "Hvem skal jeg lytte til?",
+        next: "5.4"
+    },
+    "5.4": {
+        id: "5.4", modul: 5, type: "skriv",
+        heading: "Hvem skal du lytte til?",
+        paragraphs: [
+            "Feedback kommer fra mange sider, og ikke det hele vejer lige meget. Prøv at dele det op i tre slags. Skriv, hvem eller hvad der hører til hver – roller er nok, du behøver ikke skrive navne."
+        ],
+        /*---- Id'erne er felterne i `lytTil`. `hjaelp` er den grå linje under feltets overskrift ----*/
+        fields: [
+            { id: "udvikle", rows: 2, label: "Kritik, der kan hjælpe mig med at udvikle min praksis", hjaelp: "Fx en kollega i samme fag, en mentor, en underviser" },
+            {
+                id: "klientOplevelse", rows: 2, label: "Feedback om klienternes oplevelse", hjaelp: "Fx det, klienter siger efter en behandling, en anmeldelse, en besked",
+                nystartet: { hjaelp: "Fx øveklienter eller dem, du har behandlet, mens du lærte faget" }
+            },
+            { id: "ikkeBetydning", rows: 2, label: "Meninger, jeg ikke behøver lade styre mine valg", hjaelp: "Fx en, der aldrig har prøvet en behandling, en anonym kommentar, en, der ikke kender din praksis" }
+        ],
+        hjaelpelinje: "Det handler om, hvem der skal have indflydelse på dine valg – ikke om, hvorvidt andre må mene noget. Og ubehagelig feedback hører ikke automatisk til her.",
+        answerKey: "lytTil", flet: true,
+        nextButtonText: "Videre",
+        next: "5.5"
+    },
+    "5.5": {
+        id: "5.5", modul: 5, type: "oevelse",
+        heading: "At lytte er ikke det samme som at ændre",
+        paragraphs: [
+            "At lytte, at forstå, at overveje og at beslutte er fire forskellige ting. Selv god feedback betyder ikke automatisk, at du skal ændre noget. Hvis en klient fx savner en type behandling, du ikke tilbyder, kan du sagtens lytte og forstå – og stadig vælge at blive ved det, du gør. Spørgsmålet er: <em>Hvad kan jeg lære af det her – uden nødvendigvis at skulle ændre noget?</em>",
+            "Prøv det på noget, du selv har hørt."
+        ],
+        nystartet: {
+            paragraphs: [
+                "At lytte, at forstå, at overveje og at beslutte er fire forskellige ting. Selv god feedback betyder ikke automatisk, at du skal ændre noget. Hvis en klient fx savner en type behandling, du ikke tilbyder, kan du sagtens lytte og forstå – og stadig vælge at blive ved det, du gør. Spørgsmålet er: <em>Hvad kan jeg lære af det her – uden nødvendigvis at skulle ændre noget?</em>",
+                "Prøv det på noget, du har hørt – eller noget, du er bange for at høre."
+            ]
+        },
+        /*---- Hendes hvorfor og værdier vises i en lille boks (opsamlingen sættes i en boks i stedet for øverst) ----*/
+        recapIBoks: true,
+        /*---- Øvelsens dele i rækkefølge. `tekst` = fritekstfelt, `valg` = ét valg blandt `options` (et valg kan have et `response`). Id'erne er felterne i `feedbackOevelse` ----*/
+        dele: [
+            { id: "sagt", type: "tekst", label: "Hvad blev der sagt?" },
+            {
+                id: "hvem", type: "valg", label: "Hvem kom det fra?",
+                options: [
+                    { id: "udvikle", text: "Kan hjælpe mig med at udvikle" },
+                    { id: "klientOplevelse", text: "Klientens oplevelse" },
+                    { id: "ikkeBetydning", text: "Har ikke reel betydning" }
+                ]
+            },
+            { id: "laere", type: "tekst", label: "Hvad kan jeg lære af det?" },
+            {
+                id: "goer", type: "valg", label: "Hvad gør jeg?",
+                options: [
+                    { id: "aendrer", text: "Jeg ændrer noget" },
+                    { id: "tagMed", text: "Jeg tager det med mig, men ændrer ikke noget lige nu", response: "Det er et helt gyldigt valg. Du har lyttet. Det er nok." },
+                    { id: "ingenBetydning", text: "Det har ikke betydning for mine valg" }
+                ]
+            }
+        ],
+        /*---- Det lille link og teksten, det folder ud ----*/
+        goerOndt: {
+            link: "Det gør stadig ondt",
+            tekst: "Det er helt forståeligt, og det betyder ikke, at du gør det forkert. Det bliver lettere, jo flere gange du øver dig på at spørge, hvem det kommer fra, og hvad du kan bruge det til."
+        },
+        springOver: {
+            tekst: "Spring over",
+            linje: "Øvelsen er kun til dig, hvis du har lyst. Du mangler ikke noget, hvis du springer den over."
+        },
+        answerKey: "feedbackOevelse",
+        nextButtonText: "Videre",
+        next: "5.6"
+    },
+    "5.6": {
+        id: "5.6", modul: 5, type: "skriv",
+        heading: "Dit arena-notat",
+        paragraphs: [
+            "Her er dit arena-notat. Det er dit eget – ikke en del af det, praksissen viser udadtil. Ret i det, så det lyder som dig. Skriv det gerne på en post-it, og sæt den ved computeren, så du har den ved hånden, når du læser mails, kommentarer og anden feedback."
+        ],
+        /*---- Udfyldt på forhånd af motoren ud fra 5.4 (standardArenaNotat()). Id'erne er felterne i `arenaNotat`; overskrifterne bruges også på post-it'en og i brandguiden ----*/
+        fields: [
+            { id: "lytterTil", rows: 3, label: "Jeg lytter til" },
+            { id: "ikkeStyre", rows: 3, label: "Jeg behøver ikke lade mig styre af" },
+            { id: "spoergerMig", rows: 3, label: "Når der kommer feedback, spørger jeg mig selv" }
+        ],
+        /*---- Det, der står i det sidste felt fra start ----*/
+        standardSpoergsmaal: "Hvem kommer det fra? Hvad kan jeg lære af det? Passer det med det, min praksis står for?",
+        postIt: { knap: "Vis som post-it", overskrift: "Mit arena-notat" },
+        guideLine: "Du behøver ikke lukke døren. Du skal bare vide, hvem der har en nøgle.",
+        guideAvatar: "Heidi",
+        answerKey: "arenaNotat", flet: true,
+        nextButtonText: "Videre",
+        next: "6.2"
+    },
+
+    /*---- Modul 6 — Prøv det af (alle). Manuskriptet har ingen 6.1; modulet starter i 6.2 ----*/
+
+    "6.2": {
+        id: "6.2", modul: 6, type: "beslutning",
+        heading: "Prøv det på én beslutning",
+        paragraphs: [
+            "Du har skrevet en hel del ned nu. Lad os se, om det kan bruges. Det er ikke en ny opgave – vælg bare én lille, aktuel beslutning, du står med, så holder vi den op mod det, du har skrevet. Det kan også være noget, du har hørt og overvejer at lytte til."
+        ],
+        /*---- Id'erne gemmes i `beslutning.type`. "kritik" får arena-notatet med i næste skærm. Et valg med `seOgsaa` viser skiltet, når det er valgt ----*/
+        options: [
+            { id: "samarbejde", text: "En forespørgsel om et samarbejde" },
+            { id: "opslag", text: "Et opslag, jeg overvejer at lave" },
+            { id: "ydelse", text: "En idé til en ny ydelse", seOgsaa: { maal: "produktudvikling", tekst: "Hvordan du afprøver en idé til en ydelse, før du satser på den." } },
+            { id: "kritik", text: "En kommentar eller kritik, jeg har fået" },
+            { id: "andet", text: "Noget andet" }
+        ],
+        nystartet: {
+            options: [
+                { id: "navn", text: "Et navn, jeg overvejer til min praksis" },
+                { id: "opslag", text: "En tekst eller et opslag om min nye praksis" },
+                { id: "ydelse", text: "En idé til min første ydelse", seOgsaa: { maal: "produktudvikling", tekst: "Hvordan du afprøver en idé til en ydelse, før du satser på den." } },
+                { id: "lokale", text: "Et tilbud om et lokale eller et samarbejde" },
+                { id: "andet", text: "Noget andet" }
+            ]
+        },
+        feltLabel: "Beskriv den kort",
+        feltHjaelp: "En eller to sætninger er nok.",
+        answerKey: "beslutning",
+        nextButtonText: "Hold den op",
+        next: "6.3"
+    },
+    "6.3": {
+        id: "6.3", modul: 6, type: "afproevning",
+        heading: "Hold den op",
+        paragraphs: ["Passer beslutningen med det, der står? Mærk efter – du behøver ikke kunne begrunde det."],
+        /*---- Overskrifterne på de tre grupper af kort og de tre knapper ved hvert kort. Knappernes id'er er svarene i `afproevning` ----*/
+        grupper: { why: "Dit hvorfor", vaerdier: "Dine værdier", traek: "Din brandpersonlighed" },
+        svarMuligheder: [
+            { id: "passer", text: "Passer" },
+            { id: "passerIkke", text: "Passer ikke" },
+            { id: "vedIkke", text: "Ved ikke" }
+        ],
+        answerKey: "afproevning",
+        nextButtonText: "Hvad viser det?",
+        next: null /* motoren: 6.4-passerIkke (mindst ét "passer ikke"), 6.4-vedIkke (flere "ved ikke" end "passer") eller 6.4-meste */
+    },
+    /*---- 6.4: tre bobler, motoren vælger én (afproevningsUdfald() i hvemErDuEngine.js) ----*/
+    "6.4-meste": {
+        id: "6.4-meste", modul: 6, type: "text",
+        manuskriptId: "6.4a",
+        heading: "Hvad viste det?",
+        paragraphs: [
+            "Så peger dine ord og din beslutning i samme retning. Det er et godt tegn på, at beslutningen er tro mod din praksis – og på, at det, du har skrevet, faktisk kan bruges."
+        ],
+        guideLine: "Det er først, når du bruger det, at du finder ud af, om det holder.",
+        guideAvatar: "Sophia",
+        nextButtonText: "Videre",
+        next: "6.5"
+    },
+    "6.4-passerIkke": {
+        id: "6.4-passerIkke", modul: 6, type: "knapper",
+        manuskriptId: "6.4b",
+        heading: "Hvad viste det?",
+        /*---- Motoren sætter `indledning` (eller `indledningEn`, når kun ét kort ikke passede og resten passede) foran teksten ----*/
+        indledning: "Det her passede ikke med din beslutning.",
+        indledningEn: "Det meste passer. Der er bare én ting, der skurrer.",
+        paragraphs: [
+            "Det er værdifuldt at opdage. Det kan betyde, at beslutningen ikke passer til din praksis – eller at der mangler noget i det, du har skrevet. Eller det kan være en lille ting, der ikke vejer så meget. Hvad tror du?"
+        ],
+        /*---- `vaelgDel`: hører kortene til flere dele, vælger hun først, hvilken del hun vil rette (`delSpoergsmaal`) ----*/
+        knapper: [
+            { id: "passerIkke", text: "Beslutningen passer ikke til min praksis – godt at vide" },
+            { id: "mangler", text: "Der mangler noget i det, jeg har skrevet", vaelgDel: true },
+            { id: "lille", text: "Det er en lille ting – jeg lader det være" }
+        ],
+        delSpoergsmaal: "Hvilken del vil du kigge på?",
+        guideLine: "Det er først, når du bruger det, at du finder ud af, om det holder.",
+        guideAvatar: "Sophia",
+        next: null /* motoren: "mangler" → 2.5, 3.6 eller 4.6 og tilbage til 6.5; ellers 6.5 */
+    },
+    "6.4-vedIkke": {
+        id: "6.4-vedIkke", modul: 6, type: "knapper",
+        manuskriptId: "6.4c",
+        heading: "Hvad viste det?",
+        paragraphs: [
+            "Så kan det være, at ordene stadig er lidt brede – det er helt normalt i begyndelsen. Det kan også være, at beslutningen bare ikke har så meget med din identitet at gøre. Vil du prøve med en anden?"
+        ],
+        knapper: [
+            { id: "anden", text: "Ja, en anden beslutning" },
+            { id: "fint", text: "Nej, det er fint" }
+        ],
+        guideLine: "Det er først, når du bruger det, at du finder ud af, om det holder.",
+        guideAvatar: "Sophia",
+        next: null /* motoren: "anden" → 6.2; "fint" → 6.5 */
+    },
+    "6.5": {
+        id: "6.5", modul: 6, type: "choice",
+        heading: "Hjalp det?",
+        paragraphs: ["Et sidste spørgsmål. Gjorde det beslutningen lettere at have noget at holde den op imod?"],
+        options: [
+            { id: "ja", text: "Ja", response: "Så har du et værktøj, du kan bruge igen og igen. Det tager vi med ind i din brandguide om lidt." },
+            { id: "lidt", text: "Lidt", response: "Det er en god start. Jo mere du bruger det, jo skarpere bliver det." },
+            { id: "nej", text: "Nej, ikke rigtig", response: "Tak for ærligheden. Det kan være, at ordene skal have lidt mere tid, eller at du får mere ud af det, når du står med en større beslutning. Det, du har skrevet, er stadig et godt udgangspunkt." }
+        ],
+        answerKey: "hjalpDet",
+        nextButtonText: "Videre til din brandguide",
+        next: "7.1"
+    },
+
+    /*---- Modul 7 — Ind i din brandguide (alle) ----*/
+
+    "7.1": {
+        id: "7.1", modul: 7, type: "oversigt",
+        heading: "Det her har du lavet",
+        paragraphs: ["Tag et øjeblik og kig på det, du har lavet. Det er ikke småting."],
+        efterDele: "Det behøver ikke hænge perfekt sammen. Du må gerne have flere drivkræfter, og dine værdier må gerne trække lidt i hver sin retning. Det er sådan, en rigtig praksis ser ud.",
+        retKnap: "Ret",
+        nextButtonText: "Videre",
+        next: null /* motoren: 7.2, eller den del, hun vil rette (2.5, 3.6 eller 4.6), og tilbage hertil */
+    },
+    "7.2": {
+        id: "7.2", modul: 7, type: "status",
+        heading: "Hvor står du med hver del?",
+        paragraphs: [
+            "Inden det kommer ind i din brandguide, ser vi lige på, hvor du står med hver del. \"Det føles rigtigt\" betyder: jeg kan genkende det og bruge det nu. \"Første bud\" betyder: det er mit bedste bud lige nu, og jeg vil prøve det af. Ingen af dem er færdige for altid – du kan altid komme tilbage."
+        ],
+        /*---- {antal} erstattes af motoren. `holdt` vises ved en del, der er et første bud, når alle dens kort fik "Passer" i afprøvningen ----*/
+        holdt: "Holdt, da du prøvede det af. Vil du ændre det til \"Det føles rigtigt\"?",
+        faerre: "Du har valgt {antal}. Det er helt i orden – du kan altid tilføje eller vælge fra senere.",
+        manglerVaerdier: "Nogle af dine værdier har ikke en uddybning endnu. Det kan du skrive ind, når du har lyst.",
+        manglerTraek: "Nogle af dine træk har ikke en uddybning endnu. Det kan du skrive ind, når du har lyst.",
+        nextButtonText: "Videre",
+        next: "7.3"
+    },
+    "7.3": {
+        id: "7.3", modul: 7, type: "choice",
+        heading: "Dit arena-notat",
+        paragraphs: [
+            "Dit arena-notat er dit eget. Du kan gemme det i din brandguide som et personligt tillæg – adskilt fra det, praksissen viser udadtil – eller beholde det kun for dig selv. Uanset hvad gør det mest gavn på en post-it ved computeren."
+        ],
+        /*---- Id'erne er værdierne i `arenaIBrandguide` ----*/
+        options: [
+            { id: "ja", text: "Gem det som personligt tillæg" },
+            { id: "nej", text: "Det er kun til mig" }
+        ],
+        postIt: { knap: "Vis som post-it", overskrift: "Mit arena-notat" },
+        answerKey: "arenaIBrandguide",
+        nextButtonText: "Videre",
+        next: "7.4"
+    },
+    "7.4": {
+        id: "7.4", modul: 7, type: "brandguide",
+        heading: "Din brandguide · Identitet",
+        paragraphs: ["Her er den første del af din brandguide."],
+        /*---- Overskrifterne i forhåndsvisningen ----*/
+        del: {
+            titel: "Del 01 · Identitet",
+            why: "Dit hvorfor",
+            drivkraefter: "Dine drivkræfter",
+            vaerdier: "Dine værdier",
+            personlighed: "Din brandpersonlighed",
+            saadan: "Sådan",
+            ikkeSaadan: "Ikke sådan",
+            dato: "Dato",
+            manglerVaerdi: "Uddybningen kan skrives ind senere.",
+            manglerTraek: "\"Sådan / ikke sådan\" kan skrives ind senere.",
+            tillaeg: "Personligt tillæg · Dit arena-notat",
+            tillaegNote: "Kun til dig – ikke en del af det, praksissen viser udadtil."
+        },
+        brug: {
+            intro: "En brandguide er ikke noget, du læser én gang og lægger væk. Den er til at vælge med. Sådan kan du bruge den:",
+            punkter: [
+                "<em>Når du overvejer et samarbejde:</em> læg dit hvorfor og dine værdier ved siden af. Hvilke dele af samarbejdet understøtter dem – og hvilke trækker i en anden retning?",
+                "<em>Når du skriver et opslag:</em> læs det igennem med dine \"sådan / ikke sådan\"-træk ved siden af. Lyder det som din praksis?",
+                "<em>Når du overvejer en ny ydelse:</em> passer den til det, din praksis findes for, og til det, du gerne vil stå for?",
+                "<em>Når der kommer feedback:</em> tag dit arena-notat frem. Hvem kommer det fra, og hvad kan du lære af det?"
+            ],
+            /*---- Manuskriptet giver kun overskrifterne til de nystartede punkter; forklaringerne er lånt fra punkterne ovenfor ----*/
+            punkterNystartet: [
+                "<em>Når du får tilbudt et lokale eller et samarbejde:</em> læg dit hvorfor og dine værdier ved siden af. Hvilke dele understøtter dem – og hvilke trækker i en anden retning?",
+                "<em>Når du skriver dit første opslag:</em> læs det igennem med dine \"sådan / ikke sådan\"-træk ved siden af. Lyder det som din praksis?",
+                "<em>Når du skal vælge navn til din praksis:</em> hvilke ord fra dit hvorfor og dine værdier kunne det bygge på?",
+                "<em>Når der kommer feedback:</em> tag dit arena-notat frem. Hvem kommer det fra, og hvad kan du lære af det?"
+            ]
+        },
+        gemKnap: "Gem i min brandguide",
+        gemt: "Gemt. De andre dele af din brandguide fylder du ud i de andre rum om branding – i den rækkefølge, du selv vil.",
+        ikkeGemt: "Det kunne ikke gemmes i din browser (måske har du slået gemning fra). Du kan stadig gå videre.",
+        nextButtonText: "Videre",
+        next: "7.5"
+    },
+    "7.5": {
+        id: "7.5", modul: 7, type: "biografi",
+        heading: "Til din biografi og din idé-bank",
+        paragraphs: [
+            "Noget af det, du har skrevet, kan senere blive til en \"Om mig\"-side. Du vælger selv, hvad der må komme med. Din personlige historie er et tilvalg, ikke et krav."
+        ],
+        /*---- Id'erne er felterne i `biografi`. `med` = om "Med i biografien" er slået til fra start. Motoren udfylder "begyndte" og "staarFor" på forhånd ----*/
+        fields: [
+            { id: "begyndte", label: "Hvorfor jeg begyndte", med: false },
+            { id: "staarFor", label: "Hvad jeg står for", med: true, linje: "Vi har foreslået noget af det, du har skrevet om, hvad du står for. Læs det igennem, og vælg selv, om det skal med i din biografi." },
+            { id: "erfaringer", label: "Erfaringer, der har formet min måde at arbejde på", med: false, nystartet: { hjaelp: "Fx det, jeg har lært, eller mit tidligere arbejdsliv" } },
+            { id: "klienterSkalVide", label: "Det, jeg gerne vil have, at klienterne ved om mig", med: false }
+        ],
+        medKnap: "Med i biografien",
+        /*---- "Hvad jeg står for" bygges af hendes hvorfor og denne linje med værdierne ----*/
+        staarForVaerdier: "Jeg arbejder ud fra: {liste}.",
+        ideBankLinje: "Du har {antal} ting i din idé-bank.",
+        ideBankLink: "Se din idé-bank",
+        ikkeForbindesLinje: "Det, du skrev om, hvad din praksis ikke skal forbindes med, gemmer vi til dine pejlemærker senere.",
+        answerKey: "biografi",
+        nextButtonText: "Videre",
+        next: "7.6"
+    },
+    "7.6": {
+        id: "7.6", modul: 7, type: "text",
+        heading: "Hvor går du hen nu?",
+        paragraphs: ["Det, du har lavet her, hænger sammen med de andre rum om branding:"],
+        list: [
+            "<strong>Tone of voice</strong> – din brandpersonlighed er det naturlige udgangspunkt for, hvordan din praksis skal lyde.",
+            "<strong>Din værdi og plads på markedet</strong> – dit hvorfor kan hjælpe dig med at formulere den metode og det budskab, der gør det tydeligere, hvad din praksis står for.",
+            "<strong>Hvem kan du bedst hjælpe?</strong> – dine værdier kan vise, hvem du helst vil arbejde med."
+        ],
+        afterList: "Du vælger selv, hvor du vil hen – eller om du vil holde en pause først.",
+        guideLine: "Det her er ikke færdigt. Det er dit udgangspunkt, og det må gerne vokse med dig.",
+        guideAvatar: "Heidi",
+        nystartet: {
+            guideLine: "Det her er ikke færdigt. Det er dit udgangspunkt, og det må gerne vokse med dig – og kig på det igen, når dine første klienter er kommet."
+        },
+        nextButtonText: "Tilbage til Branding",
+        next: null /* motoren: saveAndFinish() gemmer resultatet og sender til Brandings vælg rum-side */
     }
 };
 
@@ -829,6 +1248,7 @@ export const RECAP = {
     drivkraefter: "Dine drivkræfter",
     vaerdier: "Dine værdier",
     traek: "Dine træk",
+    beslutning: "Din beslutning",
     ja: "Ja",
     nej: "Nej"
 };
@@ -838,5 +1258,11 @@ export const SMAA_TEKSTER = {
     tilfoejOrd: "Tilføj",
     seEksempel: "Se et eksempel",
     /*---- Læses kun op af skærmlæsere, når "Videre" er grå på en skærm med felter (fx 3.4 og 4.4) ----*/
-    videreKraeverTekst: "Skriv i mindst ét af felterne for at gå videre."
+    videreKraeverTekst: "Skriv i mindst ét af felterne for at gå videre.",
+    /*---- 6.2: når "Hold den op" er grå ----*/
+    beslutningKraever: "Vælg en beslutning, og skriv kort om den, for at gå videre.",
+    /*---- 6.3: når "Hvad viser det?" er grå ----*/
+    afproevningKraever: "Svar ved alle kortene for at gå videre.",
+    /*---- Status-mærket på delene i 7.1 og 7.4 ----*/
+    status: { afklaret: "Det føles rigtigt", hypotese: "Første bud" }
 };

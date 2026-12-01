@@ -90,16 +90,16 @@ Logos tekster står i `js/data/logo.js` (`BOBLER`, keyet på boble-id). Logikken
 
 ## Hvem er du som behandler? (Branding): veje, varianter og hop tilbage
 
-Teksterne står i `js/data/hvemErDu.js` (`BOBLER`, keyet på boble-id som i Logo). Logikken ligger i `js/engine/hvemErDuEngine.js`, skærmene i `js/engine/hvemErDuUi.js` (én funktion pr. boble-type: `text`, `choice`, `multiChoice`, `eftersyn`, `skriv`, og fra Modul 3-4 `ordKort`, `udvalg`, `samling` og `rolleTjek`).
+Teksterne står i `js/data/hvemErDu.js` (`BOBLER`, keyet på boble-id som i Logo). Logikken ligger i `js/engine/hvemErDuEngine.js`, skærmene i `js/engine/hvemErDuUi.js` (én funktion pr. boble-type: `text`, `choice`, `multiChoice`, `eftersyn`, `skriv`, fra Modul 3-4 `ordKort`, `udvalg`, `samling` og `rolleTjek`, og fra Modul 5-7 `oevelse`, `beslutning`, `afproevning`, `knapper`, `oversigt`, `status`, `brandguide` og `biografi`).
 
-Bygget til og med Modul 4. Efter 4.6 viser `visIkkeBygget()` i motoren en midlertidig slutskærm, indtil Modul 5-7 er bygget.
+Hele rummet (Modul 1-7) er bygget; Modul 5-7 kom 2026-12-01. Hvordan de hænger sammen, står i afsnittet "Hvem er du, Modul 5-7" nedenfor.
 
 - **Eftersyn eller hele vejen**: valget i 1.5 gemmes som `svar.harAllerede` (`why`, `vaerdier`, `personlighed`). `vejFor("why")` giver "eftersyn" eller "heleVejen", og `customNext()` sender hende til den rigtige indgang (fx 2E.1 eller 2.1).
 - **Nystartede**: svaret `erfaring` hentes fra `js/storage/brandingUdgangspunkt.js`. Rummet spørger altid i 1.6 (med det gemte svar forvalgt, så det kan ændres) og gemmer svaret dér, så Brandings andre rum kan læse det. Kun et svar fra Brandings åbningsrum (kilde `velkommen-branding`, når det er bygget) får 1.6 til at springes over. Nystartet-teksterne står i feltet `nystartet` på den boble, spørgsmålet, valget eller feltet, de hører til, og lægges oven på i `resolveContent()`. Ret dem i datafilen.
 - **Hvor flowet går hen**: et fast `next` på boblen, ellers `customNext()`. Bobler, hun selv vælger (myterne i 1.3, spørgsmålene i 2.3), kører som en kø (`runSequence()`), som i Logo.
 - **Svarene gemmes undervejs**: efter hver boble gemmer `gemPosition()` svarene og ruten (`saveSidePosition()`). Kommer hun tilbage, får hun "Fortsæt, hvor jeg slap" eller "Start forfra". Rummets færdige resultat gemmes først til sidst.
 - **To slags svar**: `this.svar` er det, der gemmes, og det rulles tilbage ved et hop tilbage (som i Logo), så en forladt gren ikke kommer med. `this.husk` er det, hun har skrevet og valgt, og det bruges kun til at udfylde felterne igen (`prefillFor()`). Derfor står teksten der stadig, når hun går tilbage og frem igen.
-- **Hop med retur**: "Ret" på en værdi i 3.6 sender hende til netop den værdis 3.4 og tilbage til 3.6; "Beskriv det igen" i 4.5 gør det samme med trækkets 4.4. Hvor hun skal tilbage til, står i `svar.returTil` (sat i `applySideEffects()`), og `erReturPunkt()` siger, hvilke bobler der sender hende tilbage. Begge bruges i `advance()`.
+- **Hop med retur**: "Ret" på en værdi i 3.6 sender hende til netop den værdis 3.4 og tilbage til 3.6; "Beskriv det igen" i 4.5 gør det samme med trækkets 4.4; "Der mangler noget" i 6.4b og "Ret" i 7.1 sender til 2.5, 3.6 eller 4.6 og tilbage. Hvor hun skal tilbage til, står i stakken `svar.retur`: en liste af `{ til, fra }`, hvor det sidst lagte tages først. `hopMedRetur(til, fra)` lægger et hop på (kaldes fra `applySideEffects()`), og `aktivRetur(id)` siger, om boblen, hun står på, skal sende hende tilbage (bruges i `advance()` og `showBoble()`). Det er en stak, fordi hop kan ligge inden i hinanden: fra 7.1 til 3.6, og derfra "Ret" på én værdi. Besøget får sit eget navn i ruten (`3.4-1-ret-3.6`), så historikken ikke skærer resten af ruten væk.
 - **Én boble pr. værdi eller træk** (3.4 og 4.4): boblen står én gang i datafilen med `gentages` og `{navn}` i teksten. Motoren laver id'erne `3.4-0`, `3.4-1` ... og viser dem som en kø (`vaerdiKoe()`, `traekKoe()`). `tilpasGentaget()` sætter navnet ind, sætter "Tag dig god tid her …" ind i den første værdi og "Tag den tid, du har brug for." i de næste (`tidTilAtTaenke` på 3.4), viser 4.4's eksempel kun i den første og idé-bank-hintet kun i den sidste. Det, hun skriver, huskes pr. navn (`husk.vaerdiTekster`, `husk.traekTekster`), så teksten følger med, hvis hun vælger om.
 - **Værdier og træk i svaret**: `svar.vaerdier` (`{ navn, betydning, handling, valg, markering }`) og `svar.personlighed` (`{ traek, saadan, ikkeSaadan }`). Listerne laves af `saetVaerdier()` og `saetTraek()` ud fra 3E.1/3.2/3.3 og 4E.1/4.2/4.3, og felterne fyldes af `gemGentaget()`. `svar.faerreEndAnbefalet` og `svar.vaerdiPrioriteret` gemmes til brandguiden i Modul 7.
 - **Værdi-ordene (3.2) og de fem måder med deres træk (4.2)**: listerne `ord` og `grupper` ved de to bobler i datafilen. Ret, tilføj eller fjern ord dér.
@@ -109,6 +109,33 @@ Bygget til og med Modul 4. Efter 4.6 viser `visIkkeBygget()` i motoren en midler
 - **Startsætninger**: `startsaetning` på et felt står gråt i feltet og sættes ind, når hun klikker i det tomme felt. Skriver hun ikke videre, tæller feltet som tomt.
 - **Idé-bank-hint**: `ideBank: { tekst }` på en boble giver et lille felt og en knap (se "Idé-banken" nedenfor).
 - **"Hvorfor", ikke "why"**: brugerteksten siger altid "hvorfor" (Heidi 2026-11-29). Kun Sinek-linjen i 1.4 (`listeNote`) nævner ordet "why". I koden hedder svarene stadig `why`, `whyMarkering` osv.
+
+## Hvem er du, Modul 5-7: kritik, afprøvning og brandguiden
+
+- **5.2 → 5.3a-e**: ét valg, én boble (`5.3-<valgets id>` i datafilen). For nystartede flytter `resolveContent()` "Jeg har ikke fået ret meget endnu" øverst (`foersteForNystartet`).
+- **Arena-notatet (5.6)** fyldes af `fyldArenaNotat()` ud fra 5.4, når hun trykker "Videre" i 5.4 - men kun hvis 5.4 er ændret siden sidst, så hendes egne rettelser i notatet ikke forsvinder. Gemmes som `svar.arenaNotat` (`{ lytterTil, ikkeStyre, spoergerMig }`). `arenaLinjer()` giver det som linjer med overskrifterne fra 5.6 (til post-it, opsamlinger og brandguiden).
+- **"Vis som post-it"** (5.6, 7.3): `postIt: { knap, overskrift }` på boblen. Selve visningen er `js/components/postIt.js` (et lag over siden med "Print" og "Gem som billede"), og den kan bruges i andre rum.
+- **6.3 → 6.4**: kortene laves af `afproevningsKort()` (hvorfor, hver værdi, hvert træk). Svarene huskes pr. kort-id i `husk.afproevningSvar` og gemmes med navn i `svar.afproevning`. `afproevningsUdfald()` vælger 6.4 (Heidi 2026-12-01): mindst ét "passer ikke" giver 6.4b, ellers flere "ved ikke" end "passer" 6.4c, ellers 6.4a. 6.4b får den bløde indledning, når kun ét kort ikke passede, og resten passede. Hører kortene til flere dele, vælger hun, hvilken del hun vil rette.
+- **7.1, 7.2 og 7.4** bygger på `identitetsDele()`: de tre dele med status, linjer og rolige noter. "Holdt, da du prøvede det af" (7.2) står ved en del, der er et første bud, når alle delens kort fik "Passer" (`holdtIAfproevning()`).
+- **7.4 gemmer i brandguiden** (`gemBrandguide()`): del 01 og - hvis hun valgte det i 7.3 - arena-tillægget. 7.5 gemmer biografiens byggesten (`biografi.hvemErDu`) samme sted; "Hvad jeg står for" foreslås af `biografiPrefill()`.
+- **7.6 afslutter** (`saveAndFinish()`): rummets endelige resultat gemmes med `saveSideOutput("hvem-er-du", ...)`, hvilket giver "✓ Gennemført" på vælg rum-siden, og den gemte plads ryddes, som i Logo. Går hun ind i rummet igen, starter det forfra; resultatet og brandguiden bliver liggende. **Husk:** "kom tilbage og ret" skal senere løses via brandguiden (Brandings fælles samling), ikke ved at gå ind i rummet igen (Heidi 2026-12-01).
+
+## Brandings brandguide (js/storage/brandingBrandguide.js)
+
+Brandguiden er Brandings fælles samling. Siden findes ikke endnu, men rummene gemmer deres del ét sted, så siden senere kan læse det hele: én post i lageret (`branding-brandguide`) via `gemBrandguideDel(noegle, data)` og `hentBrandguide()`. Et punktum i nøglen betyder "inde i" (`"biografi.hvemErDu"`), og `data = null` fjerner delen. Posten er ikke et rum, så den giver ikke "✓ Gennemført".
+
+| Nøgle | Fra | Indhold |
+|---|---|---|
+| `del01` | Hvem er du (7.4) | hvorfor, drivkræfter, værdier, brandpersonlighed, status, dato |
+| `arenaTillaeg` | Hvem er du (7.4) | arena-notatet, kun hvis hun valgte det i 7.3 |
+| `biografi.hvemErDu` | Hvem er du (7.5) | felterne og `medIBiografi` |
+| `del04`, `toneBrief`, `biografi.stemme` | Sådan lyder din praksis (kommer) | |
+
+## Hvad andre rum kan læse fra Hvem er du
+
+- **Det endelige resultat** (når rummet er gennemført): `(await getSideOutput("hvem-er-du"))?.data` med bl.a. `personlighed` (`[{ traek, saadan, ikkeSaadan }]`), `arenaNotat`, `why`, `vaerdier`, `markeringer` og `ikkeForbindes`. Se kommentaren ved `saveAndFinish()` i `js/engine/hvemErDuEngine.js`.
+- **Reserve**, hvis hun har holdt pause efter Modul 4 og ikke er færdig: `(await getSidePosition("hvem-er-du"))?.svar.personlighed` og `?.svar.arenaNotat`. Det læses i det andet rum, ikke i Hvem er du.
+- **`erfaring`** ligger fælles i `js/storage/brandingUdgangspunkt.js`, og brandguidens dele i `js/storage/brandingBrandguide.js`.
 
 ## Testtilstand: manuskriptets boblenummer (?test=1)
 

@@ -534,6 +534,7 @@ En afprøvning, ikke en ny opgave: brugeren skal ikke producere noget, kun holde
 - **Eventuel interaktion:** "Ja, en anden beslutning" → 6.2 / "Nej, det er fint" → 6.5.
 
 - *Note til udvikling:* "Det meste" = flere "passer" end "passer ikke" og "ved ikke" tilsammen. Er der mindst ét "passer ikke", vises 6.4b, også hvis resten passer. Mest "ved ikke" → 6.4c.
+- *Bygget sådan (Heidi 2026-12-01):* mindst ét "passer ikke" → 6.4b; ellers flere "ved ikke" end "passer" → 6.4c; ellers 6.4a (også ved lige mange). Hører kortene, der ikke passede, til flere dele, vælger hun i 6.4b, hvilken del hun vil rette (én knap pr. del).
 - 💬 *Guide (avatar: Sophia):* Det er først, når du bruger det, at du finder ud af, om det holder.
 
 ### Boble 6.5 — Hjalp det?
@@ -564,7 +565,7 @@ Samler rummets resultater i brandguidens del 01 · Identitet – uden at presse 
 - **Hvad brugeren møder på denne skærm:** Inden det kommer ind i din brandguide, ser vi lige på, hvor du står med hver del. "Det føles rigtigt" betyder: jeg kan genkende det og bruge det nu. "Første bud" betyder: det er mit bedste bud lige nu, og jeg vil prøve det af. Ingen af dem er færdige for altid – du kan altid komme tilbage.
 - **Eventuel interaktion:** Status for hver af de tre dele kan skiftes her.
 - **Eventuel respons eller feedback:**
-  - *En del er "første bud" og passede i afprøvningen:* en lille markering ved delen – *"Holdt, da du prøvede det af. Vil du ændre det til 'Det føles rigtigt'?"* Hun vælger selv.
+  - *En del er "første bud" og passede i afprøvningen (alle delens kort fik "Passer", Heidi 2026-12-01):* en lille markering ved delen – *"Holdt, da du prøvede det af. Vil du ændre det til 'Det føles rigtigt'?"* Hun vælger selv.
   - *Hun valgte færre værdier eller træk end anbefalet, eller beholdt flere end fem værdier:* en rolig linje – *"Du har valgt [antal]. Det er helt i orden – du kan altid tilføje eller vælge fra senere."*
   - *Nogle uddybninger er ikke skrevet ind:* *"Nogle af dine værdier [eller træk] har ikke en uddybning endnu. Det kan du skrive ind, når du har lyst."*
 - **Hvad der leder videre:** Knappen "Videre".
@@ -615,7 +616,7 @@ Samler rummets resultater i brandguidens del 01 · Identitet – uden at presse 
   Du vælger selv, hvor du vil hen – eller om du vil holde en pause først.
   - 💬 *Guide (avatar: Heidi):* Det her er ikke færdigt. Det er dit udgangspunkt, og det må gerne vokse med dig. *(Nystartet: "…og kig på det igen, når dine første klienter er kommet.")*
 - **Hvad der leder videre:** Knappen "Tilbage til Branding" → områdets "vælg rum"-side (jf. `duf-vaekstrum-motor.md`: `saveAndFinish()` sender altid til hubben, aldrig til forsiden). Rummet markeres som gennemført.
-- **Gemmes/får betydning senere:** `rumFaerdigt`.
+- **Gemmes/får betydning senere:** `rumFaerdigt`. *(Bygget 2026-12-01: det endelige resultat gemmes med `personlighed[]` og `arenaNotat` øverst, så andre rum kan læse dem, og den gemte plads ryddes som i Logo. Se SÅDAN-VIRKER-DET.md.)*
 
 ---
 

@@ -4,7 +4,9 @@ import { renderSeOgsaa } from "../components/seOgsaa.js";
 import { SE_OGSAA_MAAL } from "../data/seOgsaaMaal.js";
 import { rumRammeHtml, bindRumRamme } from "../components/rumRamme.js";
 import { guideHtml } from "../components/guide.js";
-import { ideBankLinkHtml, ideBankHintHtml, bindIdeBank } from "../components/ideBank.js";
+import { ideBankLinkHtml, ideBankHintHtml, bindIdeBank, aabnIdeBankPanel } from "../components/ideBank.js";
+import { postItKnapHtml, aabnPostIt } from "../components/postIt.js";
+import { hentIdeer } from "../storage/ideBank.js";
 import { RUM_NAVN, MARKERING, SMAA_TEKSTER } from "../data/hvemErDu.js";
 
 /*----------------------------------------------------------------------------
@@ -70,9 +72,13 @@ function headerHtml(boble, ctx = {}) {
         ? `<ul class="hvem-eksempler">${boble.eksempler.map((e) => `<li><strong>${e.navn}:</strong> <em>${e.tekst}</em></li>`).join("")}</ul>`
         : "";
 
+    /*---- `recapIBoks` (5.5): opsamlingen står i en lille boks under teksten i stedet for øverst ----*/
+    const recap = boble.recapIBoks ? "" : recapHtml(ctx.recap);
+    const recapBoks = boble.recapIBoks && ctx.recap?.length ? `<div class="panel hvem-recap-boks">${recapHtml(ctx.recap)}</div>` : "";
+
     return `
         <h2 class="section-heading">${boble.heading}</h2>
-        ${recapHtml(ctx.recap)}
+        ${recap}
         ${ctx.foerTekst || ""}
         <div class="section-body">
             ${(boble.paragraphs || []).map((p) => `<p>${p}</p>`).join("")}
@@ -82,13 +88,15 @@ function headerHtml(boble, ctx = {}) {
             ${eksempler}
             ${boble.afterEksempler ? `<p>${boble.afterEksempler}</p>` : ""}
         </div>
+        ${recapBoks}
         ${boble.boks ? `<div class="panel">${boble.boks.paragraphs.map((p) => `<p>${p}</p>`).join("")}</div>` : ""}
     `;
 }
 
-/*---- Fælles bund: guide-boble, idé-bank-hint (js/components/ideBank.js) og pladsen til Se også-skiltet (lige over knapperne) ----*/
+/*---- Fælles bund: "Vis som post-it" (5.6, 7.3), guide-boble, idé-bank-hint (js/components/ideBank.js) og pladsen til Se også-skiltet (lige over knapperne) ----*/
 function footerHtml(boble) {
     return `
+        ${boble.postIt ? `<p>${postItKnapHtml(boble.postIt.knap)}</p>` : ""}
         ${boble.guideLine ? guideHtml({ navn: boble.guideAvatar, citat: boble.guideLine }) : ""}
         ${boble.ideBank ? ideBankHintHtml(boble.ideBank.tekst) : ""}
         <div id="se-ogsaa-slot"></div>
@@ -108,11 +116,25 @@ function renderScreen(boble, ctx, { bodyHtml, ctaHtml }, onExit) {
     bindExit(onExit);
     bindIdeBank({ kilde: ctx.ideBankKilde });
 
-    if (boble.seOgsaa) {
-        const maal = SE_OGSAA_MAAL[boble.seOgsaa.maal];
-        const slot = document.querySelector("#se-ogsaa-slot");
-        if (maal && slot) renderSeOgsaa(slot, { maal, navn: maal.navn, tekst: boble.seOgsaa.tekst });
+    if (boble.seOgsaa) visSeOgsaa(boble.seOgsaa);
+
+    /*---- "Vis som post-it": linjerne hentes, når der trykkes, så det, hun lige har rettet i felterne (5.6), kommer med ----*/
+    const postItKnap = document.querySelector("[data-postit-knap]");
+    if (postItKnap) {
+        postItKnap.addEventListener("click", () => {
+            const linjer = ctx.postItFraFelter ? ctx.postItFraFelter() : (ctx.postItLinjer || []);
+            aabnPostIt({ overskrift: boble.postIt.overskrift, linjer }, postItKnap);
+        });
     }
+}
+
+/*---- Se også-skiltet i sin plads. Kaldes også, når et valg skifter skiltet (6.2); uden `seOgsaa` tømmes pladsen ----*/
+function visSeOgsaa(seOgsaa) {
+    const slot = document.querySelector("#se-ogsaa-slot");
+    if (!slot) return;
+    slot.innerHTML = "";
+    const maal = seOgsaa && SE_OGSAA_MAAL[seOgsaa.maal];
+    if (maal) renderSeOgsaa(slot, { maal, navn: maal.navn, tekst: seOgsaa.tekst });
 }
 
 function nextButtonHtml(boble, { disabled = false } = {}) {
@@ -293,13 +315,16 @@ function showSkrivBoble(boble, ctx, onNext, onExit) {
 
     const feltHtml = (field) => {
         const id = `felt-${field.id}`;
-        const label = field.label ? `<label class="section-subheading hvem-felt-label" for="${id}">${field.label}</label>` : "";
+        /*---- `field.hjaelp` (5.4): en lille, grå linje lige under feltets overskrift ----*/
+        const hjaelp = field.hjaelp ? `<p class="hvem-hjaelpelinje hvem-felt-hjaelp" id="${id}-hjaelp">${field.hjaelp}</p>` : "";
+        const label = field.label ? `<label class="section-subheading hvem-felt-label" for="${id}">${field.label}</label>${hjaelp}` : "";
         const aria = field.label ? "" : ` aria-label="${escapeHtml(boble.heading.replace(/<[^>]+>/g, ""))}"`;
         const placeholder = field.startsaetning ? ` placeholder="${escapeHtml(field.startsaetning)}"` : "";
+        const beskrevet = field.hjaelp ? ` aria-describedby="${id}-hjaelp"` : "";
         const vaerdi = felter[field.id] || "";
         return field.kort
-            ? `${label}<input type="text" id="${id}" class="text-input"${aria}${placeholder} value="${escapeHtml(vaerdi)}">`
-            : `${label}<textarea id="${id}" class="text-input" rows="${field.rows || 3}"${aria}${placeholder}>${escapeHtml(vaerdi)}</textarea>`;
+            ? `${label}<input type="text" id="${id}" class="text-input"${aria}${placeholder}${beskrevet} value="${escapeHtml(vaerdi)}">`
+            : `${label}<textarea id="${id}" class="text-input" rows="${field.rows || 3}"${aria}${placeholder}${beskrevet}>${escapeHtml(vaerdi)}</textarea>`;
     };
 
     const startKnapperHtml = boble.startsaetningKnapper
@@ -386,6 +411,9 @@ function showSkrivBoble(boble, ctx, onNext, onExit) {
         boble.fields.forEach((field) => { svar[field.id] = vaerdiAf(field); });
         return svar;
     };
+
+    /*---- 5.6: post-it'en viser det, der står i felterne lige nu ----*/
+    ctx.postItFraFelter = () => boble.fields.map((field) => ({ label: field.label, tekst: vaerdiAf(field) }));
 
     next.addEventListener("click", () => {
         if (erLaast()) return;
@@ -700,6 +728,382 @@ function showRolleTjekBoble(boble, ctx, onNext, onExit) {
     });
 }
 
+/*---- Modul 5-7 ----*/
+
+/*---- Den grå "Videre" på skærme, hvor noget skal være udfyldt (6.2, 6.3, 7.2). Samme greb som i showSkrivBoble: aria-disabled i stedet for disabled, så skærmlæsere stadig kan nå knappen og høre forklaringen ----*/
+function laasKnap(next, laast, forklaringId) {
+    next.setAttribute("aria-disabled", String(laast));
+    if (laast && forklaringId) next.setAttribute("aria-describedby", forklaringId);
+    else next.removeAttribute("aria-describedby");
+}
+
+function forklaringHtml(id, tekst) {
+    return `<span id="${id}" class="hvem-skjult">${tekst}</span>`;
+}
+
+function formatDato(iso) {
+    return new Date(iso).toLocaleDateString("da-DK", { day: "numeric", month: "long", year: "numeric" });
+}
+
+/*---- type: "oevelse" - 5.5. Dele i rækkefølge (`dele`): tekstfelter og ét-valg (chips). Et valg med `response` viser svaret under sig. "Det gør stadig ondt" folder en tekst ud. Hele øvelsen er valgfri: "Videre" virker altid, og "Spring over" går videre uden at gemme.
+ * Svaret: { svar: { <del.id>: tekst eller valg-id }, sprungetOver } ----*/
+function showOevelseBoble(boble, ctx, onNext, onExit) {
+    const svar = { ...(ctx.prefill?.svar || {}) };
+
+    const delHtml = (del) => {
+        const id = `oevelse-${del.id}`;
+        if (del.type === "tekst") {
+            return `
+                <label class="section-subheading hvem-felt-label" for="${id}">${del.label}</label>
+                <textarea id="${id}" class="text-input" rows="3" data-oevelse-tekst="${del.id}">${escapeHtml(svar[del.id] || "")}</textarea>`;
+        }
+        return `
+            <fieldset class="eftersyn-spoergsmaal">
+                <legend>${del.label}</legend>
+                <div class="keyword-list">${del.options.map((o) => `<button type="button" class="keyword-chip ord-chip" data-oevelse-valg="${del.id}" data-vaerdi="${o.id}" aria-pressed="${svar[del.id] === o.id}">${o.text}</button>`).join("")}</div>
+                <div data-respons-for="${del.id}" role="status"></div>
+            </fieldset>`;
+    };
+
+    const ondt = boble.goerOndt;
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="hvem-felter">${boble.dele.map(delHtml).join("")}</div>
+        <p><button type="button" class="hvem-spring-over" id="goer-ondt" aria-expanded="false" aria-controls="goer-ondt-tekst">${ondt.link}</button></p>
+        <div class="panel" id="goer-ondt-tekst" hidden><p>${ondt.tekst}</p></div>
+        <p class="hvem-hjaelpelinje">${boble.springOver.linje}</p>
+        ${footerHtml(boble)}
+    `;
+    const springKnap = `<button type="button" class="btn btn--regular btn--outline-green" data-spring-over>${boble.springOver.tekst}</button>`;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: springKnap + nextButtonHtml(boble) }, onExit);
+
+    const visRespons = (delId) => {
+        const del = boble.dele.find((d) => d.id === delId);
+        const valgt = del.options.find((o) => o.id === svar[delId]);
+        document.querySelector(`[data-respons-for="${delId}"]`).innerHTML = valgt?.response ? `<div class="panel"><p>${valgt.response}</p></div>` : "";
+    };
+
+    document.querySelectorAll("[data-oevelse-valg]").forEach((knap) => {
+        knap.addEventListener("click", () => {
+            const delId = knap.dataset.oevelseValg;
+            svar[delId] = knap.dataset.vaerdi;
+            document.querySelectorAll(`[data-oevelse-valg="${delId}"]`).forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+            visRespons(delId);
+        });
+    });
+    boble.dele.filter((d) => d.type === "valg" && svar[d.id]).forEach((d) => visRespons(d.id));
+
+    const ondtKnap = document.querySelector("#goer-ondt");
+    ondtKnap.addEventListener("click", () => {
+        const tekst = document.querySelector("#goer-ondt-tekst");
+        tekst.hidden = !tekst.hidden;
+        ondtKnap.setAttribute("aria-expanded", String(!tekst.hidden));
+    });
+
+    const svarNu = () => {
+        document.querySelectorAll("[data-oevelse-tekst]").forEach((felt) => { svar[felt.dataset.oevelseTekst] = felt.value.trim(); });
+        return { ...svar };
+    };
+    document.querySelector("#next-button").addEventListener("click", () => onNext({ svar: svarNu() }));
+    document.querySelector("[data-spring-over]").addEventListener("click", () => onNext({ svar: svarNu(), sprungetOver: true }));
+}
+
+/*---- type: "beslutning" - 6.2. Ét valg (kort) og et kort tekstfelt. "Hold den op" er grå, til begge dele er udfyldt. Et valg med `seOgsaa` viser skiltet, mens det er valgt.
+ * Svaret: { optionId, tekst } ----*/
+function showBeslutningBoble(boble, ctx, onNext, onExit) {
+    let valgt = boble.options.find((o) => o.id === ctx.prefill?.valgt) || null;
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="choice-list">${boble.options.map((o) => kortHtml(o, o === valgt)).join("")}</div>
+        <label class="section-subheading hvem-felt-label" for="beslutning-tekst">${boble.feltLabel}</label>
+        <p class="hvem-hjaelpelinje hvem-felt-hjaelp" id="beslutning-hjaelp">${boble.feltHjaelp}</p>
+        <textarea id="beslutning-tekst" class="text-input" rows="3" aria-describedby="beslutning-hjaelp">${escapeHtml(ctx.prefill?.tekst || "")}</textarea>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) + forklaringHtml("beslutning-forklaring", SMAA_TEKSTER.beslutningKraever) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const felt = document.querySelector("#beslutning-tekst");
+    const knapper = [...document.querySelectorAll("[data-option-id]")];
+    const opdater = () => laasKnap(next, !(valgt && felt.value.trim()), "beslutning-forklaring");
+
+    const vaelg = (knap) => {
+        valgt = boble.options.find((o) => o.id === knap.dataset.optionId);
+        knapper.forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+        visSeOgsaa(valgt.seOgsaa);
+        opdater();
+    };
+    knapper.forEach((knap) => knap.addEventListener("click", () => vaelg(knap)));
+    felt.addEventListener("input", opdater);
+    if (valgt) visSeOgsaa(valgt.seOgsaa);
+    opdater();
+
+    next.addEventListener("click", () => {
+        if (next.getAttribute("aria-disabled") === "true") return;
+        onNext({ optionId: valgt.id, tekst: felt.value.trim() });
+    });
+}
+
+/*---- type: "afproevning" - 6.3. Små kort i tre grupper (hvorfor, værdier, træk), hvert med "Passer / Passer ikke / Ved ikke". "Hvad viser det?" er grå, til alle kort har et svar.
+ * Svaret: { svar: { <kort.id>: "passer" | "passerIkke" | "vedIkke" } } ----*/
+function showAfproevningBoble(boble, ctx, onNext, onExit) {
+    const kort = ctx.kort || [];
+    const svar = {};
+    kort.forEach((k) => { if (ctx.prefill?.svar?.[k.id]) svar[k.id] = ctx.prefill.svar[k.id]; });
+
+    const gruppeHtml = (gruppe) => {
+        const iGruppe = kort.filter((k) => k.gruppe === gruppe);
+        if (!iGruppe.length) return "";
+        return `
+            <h3 class="section-subheading hvem-afproevning-gruppe">${boble.grupper[gruppe]}</h3>
+            ${iGruppe.map((k) => `
+                <fieldset class="hvem-afproevning-kort">
+                    <legend>${brugerTekstHtml(k.navn)}</legend>
+                    <div class="eftersyn-knapper">${boble.svarMuligheder.map((m) => `<button type="button" class="keyword-chip ord-chip" data-kort="${k.id}" data-vaerdi="${m.id}" aria-pressed="${svar[k.id] === m.id}">${m.text}</button>`).join("")}</div>
+                </fieldset>`).join("")}`;
+    };
+
+    const bodyHtml = `${headerHtml(boble, ctx)}${["why", "vaerdier", "traek"].map(gruppeHtml).join("")}${footerHtml(boble)}`;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) + forklaringHtml("afproevning-forklaring", SMAA_TEKSTER.afproevningKraever) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const opdater = () => laasKnap(next, !kort.every((k) => svar[k.id]), "afproevning-forklaring");
+
+    document.querySelectorAll("[data-kort]").forEach((knap) => {
+        knap.addEventListener("click", () => {
+            svar[knap.dataset.kort] = knap.dataset.vaerdi;
+            document.querySelectorAll(`[data-kort="${knap.dataset.kort}"]`).forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+            opdater();
+        });
+    });
+    opdater();
+
+    next.addEventListener("click", () => {
+        if (next.getAttribute("aria-disabled") === "true") return;
+        onNext({ svar: { ...svar } });
+    });
+}
+
+/*---- type: "knapper" - 6.4b og 6.4c: tekst og en række knapper, der hver fører et sted hen. 6.4b viser de kort, der ikke passede (ctx.kort). En knap med `vaelgDel` spørger først, hvilken del hun vil rette, hvis kortene hører til flere dele (ctx.dele).
+ * Svaret: { valg, del } ----*/
+function showKnapperBoble(boble, ctx, onNext, onExit) {
+    const kortListe = ctx.kort?.length
+        ? `<ul class="hvem-kortliste">${ctx.kort.map((k) => `<li>${brugerTekstHtml(k.navn)}</li>`).join("")}</ul>`
+        : "";
+
+    const bodyHtml = `
+        ${headerHtml(boble, { ...ctx, foerTekst: kortListe })}
+        <div class="section-cta section-cta--column">
+            ${boble.knapper.map((k, i) => `<button type="button" class="btn btn--regular ${i === 0 ? "btn--solid-omraade" : "btn--outline-green"}" data-knap="${k.id}">${k.text}</button>`).join("")}
+        </div>
+        <div id="del-valg"></div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: "" }, onExit);
+
+    const dele = ctx.dele || [];
+    document.querySelectorAll("[data-knap]").forEach((knap) => {
+        knap.addEventListener("click", () => {
+            const valg = boble.knapper.find((k) => k.id === knap.dataset.knap);
+            if (!valg.vaelgDel || dele.length <= 1) {
+                onNext({ valg: valg.id, del: dele[0]?.id });
+                return;
+            }
+            const slot = document.querySelector("#del-valg");
+            slot.innerHTML = `
+                <p>${boble.delSpoergsmaal}</p>
+                <div class="section-cta section-cta--column">
+                    ${dele.map((d) => `<button type="button" class="btn btn--regular btn--outline-green" data-del="${d.id}">${d.navn}</button>`).join("")}
+                </div>`;
+            slot.querySelectorAll("[data-del]").forEach((delKnap) => {
+                delKnap.addEventListener("click", () => onNext({ valg: valg.id, del: delKnap.dataset.del }));
+            });
+            slot.querySelector("[data-del]").focus();
+        });
+    });
+}
+
+/*---- Én af de tre dele (hvorfor, værdier, brandpersonlighed) som kort: navn, status og hendes linjer. En manglende uddybning står roligt i grå. Bruges i 7.1 (med "Ret") og 7.4 ----*/
+function delKortHtml(del, { retKnap } = {}) {
+    const linjer = del.linjer.map((l) => {
+        const label = l.label ? `<strong>${escapeHtml(l.label)}${l.egenStatus ? ` (${escapeHtml(l.egenStatus)})` : ""}:</strong> ` : "";
+        const tekst = l.mangler ? `<span class="hvem-daempet">${escapeHtml(l.tekst)}</span>` : brugerTekstHtml(l.tekst);
+        return `<p>${label}${tekst}</p>`;
+    }).join("");
+
+    return `
+        <article class="hvem-samlingskort">
+            <h3 class="section-subheading">${escapeHtml(del.navn)}</h3>
+            ${del.status ? `<p class="hvem-status">${del.status}</p>` : ""}
+            ${linjer}
+            ${retKnap ? `<button type="button" class="btn btn--slim btn--outline-green" data-ret-del="${del.id}" aria-label="${escapeHtml(`${retKnap} ${del.navn}`)}">${retKnap}</button>` : ""}
+        </article>`;
+}
+
+/*---- type: "oversigt" - 7.1. De tre dele hver for sig. "Ret" sender hende til delen (2.5, 3.6 eller 4.6) og tilbage hertil.
+ * Svaret: { ret: <del.id> } eller {} ----*/
+function showOversigtBoble(boble, ctx, onNext, onExit) {
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="hvem-samling">${(ctx.dele || []).map((d) => delKortHtml(d, { retKnap: boble.retKnap })).join("")}</div>
+        <div class="section-body"><p>${boble.efterDele}</p></div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+
+    document.querySelectorAll("[data-ret-del]").forEach((knap) => {
+        knap.addEventListener("click", () => onNext({ ret: knap.dataset.retDel }));
+    });
+    document.querySelector("#next-button").addEventListener("click", () => onNext({}));
+}
+
+/*---- type: "status" - 7.2. Status for hver af de tre dele kan skiftes. "Holdt, da du prøvede det af" står ved en del, der er et første bud og holdt i afprøvningen. Rolige noter om færre end anbefalet og manglende uddybninger.
+ * Svaret: { markeringer: { why, vaerdier, personlighed } } ----*/
+function showStatusBoble(boble, ctx, onNext, onExit) {
+    const dele = ctx.dele || [];
+    const markeringer = { ...(ctx.prefill?.markeringer || {}) };
+
+    const delHtml = (del) => `
+        <article class="hvem-samlingskort" data-status-del="${del.id}">
+            <h3 class="section-subheading">${escapeHtml(del.navn)}</h3>
+            <div class="eftersyn-knapper" role="group" aria-label="${escapeHtml(del.navn)}">
+                ${Object.values(MARKERING).map((m) => `<button type="button" class="keyword-chip ord-chip" data-markering="${m.id}" aria-pressed="${markeringer[del.id] === m.id}">${SMAA_TEKSTER.status[m.id]}</button>`).join("")}
+            </div>
+            ${del.holdt ? `<p class="hvem-holdt" data-holdt role="status"${markeringer[del.id] === "hypotese" ? "" : " hidden"}>${boble.holdt}</p>` : ""}
+            ${del.noter.map((n) => `<p class="hvem-hjaelpelinje">${n}</p>`).join("")}
+        </article>`;
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="hvem-samling">${dele.map(delHtml).join("")}</div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const opdater = () => { next.disabled = !dele.every((d) => markeringer[d.id]); };
+
+    document.querySelectorAll("[data-status-del]").forEach((kort) => {
+        const delId = kort.dataset.statusDel;
+        kort.querySelectorAll("[data-markering]").forEach((knap) => {
+            knap.addEventListener("click", () => {
+                markeringer[delId] = knap.dataset.markering;
+                kort.querySelectorAll("[data-markering]").forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+                const holdt = kort.querySelector("[data-holdt]");
+                if (holdt) holdt.hidden = markeringer[delId] !== "hypotese";
+                opdater();
+            });
+        });
+    });
+    opdater();
+
+    next.addEventListener("click", () => onNext({ markeringer: { ...markeringer } }));
+}
+
+/*---- type: "brandguide" - 7.4. Forhåndsvisning af del 01 · Identitet (og evt. arena-tillægget), hvordan brandguiden bruges, og "Gem i min brandguide". "Videre" kommer frem, når hun har trykket gem (eller hvis den er gemt før) ----*/
+function showBrandguideBoble(boble, ctx, onNext, onExit) {
+    const d = boble.del;
+    const tillaeg = ctx.arenaTillaeg
+        ? `
+            <div class="hvem-brandguide-tillaeg">
+                <h3 class="section-subheading">${d.tillaeg}</h3>
+                <p class="hvem-hjaelpelinje">${d.tillaegNote}</p>
+                ${ctx.arenaTillaeg.filter((l) => l.tekst).map((l) => `<p><strong>${escapeHtml(l.label)}:</strong> ${brugerTekstHtml(l.tekst)}</p>`).join("")}
+            </div>`
+        : "";
+    const punkter = ctx.nystartet ? boble.brug.punkterNystartet : boble.brug.punkter;
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <section class="hvem-brandguide" aria-label="${d.titel}">
+            <h3 class="section-subheading hvem-brandguide-titel">${d.titel}</h3>
+            <div class="hvem-samling">${(ctx.dele || []).map((del) => delKortHtml(del)).join("")}</div>
+            <p class="hvem-hjaelpelinje" id="brandguide-dato">${d.dato}: ${formatDato(ctx.dato || new Date().toISOString())}</p>
+            ${tillaeg}
+        </section>
+        <div class="section-body">
+            <p>${boble.brug.intro}</p>
+            <ul>${punkter.map((p) => `<li>${p}</li>`).join("")}</ul>
+        </div>
+        <p><button type="button" id="gem-brandguide" class="btn btn--regular btn--solid-omraade">${boble.gemKnap}</button></p>
+        <div id="brandguide-status" role="status"></div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    next.hidden = !ctx.dato;
+
+    const gemKnap = document.querySelector("#gem-brandguide");
+    gemKnap.addEventListener("click", async () => {
+        gemKnap.disabled = true;
+        const { ok, dato } = await ctx.gemBrandguide();
+        document.querySelector("#brandguide-status").innerHTML = `<div class="panel"><p>${ok ? boble.gemt : boble.ikkeGemt}</p></div>`;
+        document.querySelector("#brandguide-dato").textContent = `${d.dato}: ${formatDato(dato)}`;
+        gemKnap.disabled = false;
+        next.hidden = false;
+        next.focus();
+    });
+
+    next.addEventListener("click", () => onNext({}));
+}
+
+/*---- type: "biografi" - 7.5. Fire felter, hver med en "Med i biografien"-knap (til/fra). Under felterne: hvor meget der ligger i idé-banken (skjult, når den er tom) med et link, der åbner panelet, og en linje, hvis hun skrev noget i "ikke forbindes med".
+ * Svaret: { felter: { <field.id>: tekst }, medIBiografi: { <field.id>: true/false } } ----*/
+function showBiografiBoble(boble, ctx, onNext, onExit) {
+    const felter = ctx.prefill?.felter || {};
+    const med = { ...(ctx.prefill?.med || {}) };
+
+    const feltHtml = (field) => {
+        const id = `bio-${field.id}`;
+        const hjaelp = field.hjaelp ? ` placeholder="${escapeHtml(field.hjaelp)}"` : "";
+        return `
+            <div class="hvem-biografi-felt">
+                <label class="section-subheading hvem-felt-label" for="${id}">${field.label}</label>
+                ${field.linje ? `<p class="hvem-hjaelpelinje hvem-felt-hjaelp">${field.linje}</p>` : ""}
+                <textarea id="${id}" class="text-input" rows="4"${hjaelp}>${escapeHtml(felter[field.id] || "")}</textarea>
+                <button type="button" class="keyword-chip ord-chip" data-med="${field.id}" aria-pressed="${Boolean(med[field.id])}" aria-label="${escapeHtml(`${boble.medKnap}: ${field.label}`)}">${boble.medKnap}</button>
+            </div>`;
+    };
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="hvem-felter">${boble.fields.map(feltHtml).join("")}</div>
+        <p class="hvem-idebank-linje" id="bio-idebank" hidden>
+            <span id="bio-idebank-tekst"></span>
+            <button type="button" class="idebank-link" id="bio-idebank-link" aria-haspopup="dialog">${boble.ideBankLink}</button>
+        </p>
+        ${ctx.harIkkeForbindes ? `<p class="hvem-hjaelpelinje">${boble.ikkeForbindesLinje}</p>` : ""}
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+
+    document.querySelectorAll("[data-med]").forEach((knap) => {
+        knap.addEventListener("click", () => {
+            med[knap.dataset.med] = knap.getAttribute("aria-pressed") !== "true";
+            knap.setAttribute("aria-pressed", String(med[knap.dataset.med]));
+        });
+    });
+
+    /*---- Antallet hentes fra idé-bankens lager. Linjen vises kun, når der ligger noget (Heidi 2026-12-01) ----*/
+    hentIdeer().then((ideer) => {
+        if (!ideer.length) return;
+        document.querySelector("#bio-idebank-tekst").textContent = boble.ideBankLinje.replace("{antal}", ideer.length);
+        document.querySelector("#bio-idebank").hidden = false;
+    });
+    const ideLink = document.querySelector("#bio-idebank-link");
+    ideLink.addEventListener("click", () => aabnIdeBankPanel(ideLink));
+
+    document.querySelector("#next-button").addEventListener("click", () => {
+        const svar = {};
+        boble.fields.forEach((f) => { svar[f.id] = document.querySelector(`#bio-${f.id}`).value.trim(); });
+        const medNu = {};
+        boble.fields.forEach((f) => { medNu[f.id] = Boolean(med[f.id]); });
+        onNext({ felter: svar, medIBiografi: medNu });
+    });
+}
+
 function showExitConfirmation(tekster, onStay, onExit) {
     app.innerHTML = rumRammeHtml({
         omraade: OMRAADE,
@@ -733,7 +1137,15 @@ export const RENDERERS = {
     ordKort: showOrdKortBoble,
     udvalg: showUdvalgBoble,
     samling: showSamlingBoble,
-    rolleTjek: showRolleTjekBoble
+    rolleTjek: showRolleTjekBoble,
+    oevelse: showOevelseBoble,
+    beslutning: showBeslutningBoble,
+    afproevning: showAfproevningBoble,
+    knapper: showKnapperBoble,
+    oversigt: showOversigtBoble,
+    status: showStatusBoble,
+    brandguide: showBrandguideBoble,
+    biografi: showBiografiBoble
 };
 
 export { showWelcome, showExitConfirmation, setRumNavigation };

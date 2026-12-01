@@ -1,11 +1,15 @@
 import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation } from "./hvemErDuUi.js";
-import { velkomst, udgang, moduler, BOBLER, RECAP, RUM_NAVN, VAERDI_EKSEMPLER } from "../data/hvemErDu.js";
-import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut } from "../storage/storage.js";
+import { velkomst, udgang, moduler, BOBLER, RECAP, RUM_NAVN, VAERDI_EKSEMPLER, SMAA_TEKSTER } from "../data/hvemErDu.js";
+import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, saveSideOutput } from "../storage/storage.js";
+import { gemBrandguideDel } from "../storage/brandingBrandguide.js";
 import { hentBrandingUdgangspunkt, gemErfaring, ERFARING, VELKOMMEN_BRANDING_ID } from "../storage/brandingUdgangspunkt.js";
 import { BRANDING_HUB } from "./brandingExit.js";
 import { RumHistorik } from "./rumHistorik.js";
 
 const HVEM_ER_DU_ID = "hvem-er-du";
+
+/*---- Den boble, hun sendes til, når hun vil rette en del (6.4b "Der mangler noget" og "Ret" i 7.1). 6.3 kalder brandpersonligheden "traek", 7.1 kalder den "personlighed" ----*/
+const DEL_BOBLE = { why: "2.5", vaerdier: "3.6", traek: "4.6", personlighed: "4.6" };
 
 /*---- Gentagne bobler (3.4, 4.4) har id'er som "3.4-2": grund-boblen + nummeret på værdien/trækket. Andre id'er med bindestreg ("1.3-etRigtigt") findes direkte i BOBLER ----*/
 function grundId(id) {
@@ -51,9 +55,14 @@ function escapeHtml(tekst) {
  *      et hop (som i Logo), men det, hun har skrevet, huskes stadig i
  *      `this.husk`, så felterne er udfyldt, når hun går frem igen. Ellers
  *      ville "Tilbage" fra 2.4 til 2.3 slette den tekst, hun lige skrev.
- *   5. HOP MED RETUR. `this.svar.returTil` husker, hvor hun skal vende
- *      tilbage til, når hun retter én del: "Ret" på en værdi i 3.6 (→ 3.4-x
- *      → 3.6) og "Beskriv det igen" i 4.5 (→ 4.4-x → 4.5). Se advance().
+ *   5. HOP MED RETUR. `this.svar.retur` er en lille stak (en liste, hvor
+ *      det sidst lagte tages først) af { til, fra }: "når hun er færdig med
+ *      boblen `fra`, skal hun tilbage til `til`". Det bruges, når hun retter
+ *      én del: "Ret" på en værdi i 3.6 (→ 3.4-x → 3.6), "Beskriv det igen" i
+ *      4.5 (→ 4.4-x → 4.5), "Der mangler noget" i 6.4b (→ 2.5/3.6/4.6 → 6.5)
+ *      og "Ret" i 7.1 (→ 2.5/3.6/4.6 → 7.1). Det er en stak, fordi hop kan
+ *      ligge inden i hinanden: fra 7.1 til 3.6, og derfra "Ret" på én værdi.
+ *      Se hopMedRetur() og advance().
  *   6. GENTAGNE BOBLER. 3.4 og 4.4 vises én gang pr. værdi/træk ("3.4-0",
  *      "3.4-1" ...). De kører som en kø, ligesom de valgte spørgsmål i 2.3.
  *      Det, hun skriver, huskes pr. navn (`husk.vaerdiTekster`,
@@ -135,6 +144,11 @@ export class HvemErDuEngine {
         this.svar = position.svar || {};
         this.husk = position.husk || {};
         this.sequenceQueue = position.sequenceQueue ?? null;
+        /*---- Pladser gemt før Modul 5-7 blev bygget huskede kun ét hop i `returTil`. Det laves om til den nye stak ----*/
+        if (typeof this.svar.returTil === "string") {
+            this.svar.retur = [{ til: this.svar.returTil, fra: this.svar.returTil === "3.6" ? "3.4" : "4.4" }];
+            delete this.svar.returTil;
+        }
         /*---- Læses frisk, ikke fra den gemte plads, så et svar fra Brandings åbningsrum (eller en ændret regel) altid gælder ----*/
         this.erfaringKendtFoer = (await hentBrandingUdgangspunkt())?.kilde === VELKOMMEN_BRANDING_ID;
 
@@ -159,15 +173,10 @@ export class HvemErDuEngine {
 
     /*---- Modulet er tallet foran boble-id'et ("2E.1" og "2.3-skabe" ligger i Modul 2) ----*/
     async showBoble(id) {
-        /*---- MIDLERTIDIG (kort 109): Modul 5-7 er ikke bygget endnu. Fjernes, når hele rummet er bygget ----*/
-        if (!BOBLER[grundId(id)]) {
-            this.visIkkeBygget();
-            return;
-        }
-
         const tilstand = { svar: structuredClone(this.svar), sequenceQueue: structuredClone(this.sequenceQueue), bobleId: id };
-        /*---- Hopper hun ind for at rette en værdi (3.6) eller et træk (4.5), ligger boblen allerede tidligere i ruten. Historikken ville så se det som et hop tilbage og skære resten af ruten væk. Derfor får besøget sit eget navn i ruten ("3.4-1-ret"); det rigtige id står i `tilstand.bobleId`. Når hun kommer tilbage til oversigten, står ruten som før ----*/
-        const ruteId = this.svar.returTil && this.erReturPunkt(id) ? `${id}-ret` : id;
+        /*---- Hopper hun ind for at rette noget (fra 3.6, 4.5, 6.4b eller 7.1), ligger boblen allerede tidligere i ruten. Historikken ville så se det som et hop tilbage og skære resten af ruten væk. Derfor får besøget sit eget navn i ruten ("3.4-1-ret-3.6"); det rigtige id står i `tilstand.bobleId`. Når hun kommer tilbage, står ruten som før ----*/
+        const retur = this.aktivRetur(id);
+        const ruteId = retur ? `${id}-ret-${retur.til}` : id;
         this.historik.besoeg(parseInt(id, 10), ruteId, () => {
             this.svar = structuredClone(tilstand.svar);
             this.sequenceQueue = structuredClone(tilstand.sequenceQueue);
@@ -183,16 +192,6 @@ export class HvemErDuEngine {
         render(boble, ctx, (rawAnswer) => this.advance(boble, rawAnswer), () => this.exitRoom());
     }
 
-    /*---- MIDLERTIDIG (indtil Modul 5-7 er bygget): en rolig slutskærm, hvor den byggede del af rummet slutter ----*/
-    visIkkeBygget() {
-        RENDERERS.text(
-            { id: "ikke-bygget", heading: "Her slutter den del, der er bygget indtil nu", paragraphs: ["Resten af rummet kommer snart. Dine svar er gemt."], nextButtonText: "Tilbage til Branding" },
-            {},
-            () => { window.location.href = BRANDING_HUB; },
-            () => this.exitRoom()
-        );
-    }
-
     /*---- Gemmer pladsen efter hver boble, så svarene overlever en genindlæsning eller en pause. Fejler stille (fx ved fravalgt browserlagring) - rummet virker stadig, svarene huskes bare ikke ----*/
     async gemPosition(bobleId) {
         try {
@@ -201,7 +200,6 @@ export class HvemErDuEngine {
                 svar: this.svar,
                 husk: this.husk,
                 sequenceQueue: this.sequenceQueue,
-                
                 rute: this.historik.gem()
             });
         } catch {
@@ -242,6 +240,23 @@ export class HvemErDuEngine {
             case "3.3":
                 if (this.vejFor("vaerdier") === "eftersyn") boble.paragraphs = [...base.paragraphsEftersyn];
                 break;
+
+            /*---- 5.2: "Jeg har ikke fået ret meget endnu" står øverst for nystartede ----*/
+            case "5.2":
+                if (nystartet) {
+                    const foerst = boble.options.find((o) => o.id === base.foersteForNystartet);
+                    boble.options = [foerst, ...boble.options.filter((o) => o !== foerst)];
+                }
+                break;
+
+            /*---- 6.4b: den bløde indledning, når kun ét kort ikke passede, og resten passede ----*/
+            case "6.4-passerIkke": {
+                const svar = this.afproevningsSvar();
+                const ikke = svar.filter((s) => s === "passerIkke").length;
+                const bloed = ikke === 1 && svar.every((s) => s === "passer" || s === "passerIkke");
+                boble.paragraphs = [`${bloed ? base.indledningEn : base.indledning} ${base.paragraphs[0]}`, ...base.paragraphs.slice(1)];
+                break;
+            }
 
             default:
                 break;
@@ -339,6 +354,23 @@ export class HvemErDuEngine {
         }
         if (boble.type === "rolleTjek") ctx.faerre = BOBLER["4.2"].faerre;
 
+        /*---- Modul 5-7 ----*/
+        if (boble.postIt) ctx.postItLinjer = this.arenaLinjer();
+        if (boble.type === "afproevning") ctx.kort = this.afproevningsKort();
+        if (boble.id === "6.4-passerIkke") {
+            const ikke = this.afproevningsKort().filter((k) => this.husk.afproevningSvar?.[k.id] === "passerIkke");
+            ctx.kort = ikke;
+            ctx.dele = [...new Set(ikke.map((k) => k.gruppe))].map((gruppe) => ({ id: gruppe, navn: BOBLER["6.3"].grupper[gruppe] }));
+        }
+        if (boble.type === "oversigt" || boble.type === "status") ctx.dele = this.identitetsDele();
+        if (boble.type === "brandguide") {
+            ctx.dele = this.identitetsDele();
+            ctx.dato = this.svar.brandguideGemt || null;
+            ctx.arenaTillaeg = this.svar.arenaIBrandguide === "ja" ? this.arenaLinjer() : null;
+            ctx.gemBrandguide = () => this.gemBrandguide();
+        }
+        if (boble.type === "biografi") ctx.harIkkeForbindes = (this.svar.ikkeForbindes || []).length > 0;
+
         return ctx;
     }
 
@@ -392,6 +424,15 @@ export class HvemErDuEngine {
         /*---- Status-valget i 3.6 og 4.6 (fx "Det er et første bud" forvalgt efter "Det er godt nok for nu") ----*/
         if (boble.type === "samling") return { markering: this.husk[boble.markering.answerKey] ?? this.svar[boble.markering.answerKey] ?? null };
 
+        /*---- Modul 5-7 ----*/
+        if (boble.type === "oevelse") return { svar: this.husk.feedbackOevelse || {} };
+        if (boble.type === "beslutning") return { valgt: this.husk.beslutning?.type ?? null, tekst: this.husk.beslutning?.tekst ?? "" };
+        if (boble.type === "afproevning") return { svar: this.husk.afproevningSvar || {} };
+        if (boble.type === "status") {
+            return { markeringer: { why: this.svar.whyMarkering, vaerdier: this.svar.vaerdiMarkering, personlighed: this.svar.personlighedMarkering } };
+        }
+        if (boble.type === "biografi") return this.biografiPrefill(boble);
+
         const key = boble.answerKey;
         if (!key) return {};
         const gemt = this.husk[key];
@@ -405,7 +446,9 @@ export class HvemErDuEngine {
             } else {
                 felter[boble.fields[0].id] = gemt ?? "";
             }
-            return { felter, markering: boble.markering ? this.husk[boble.markering.answerKey] : null };
+            /*---- Status kan også være sat af motoren (fx afklaret efter tre ja i 2E.2), så svaret bruges, hvis intet er husket - ellers ville "Videre" være grå, når hun kommer tilbage til 2.5 for at rette ----*/
+            const markering = boble.markering ? (this.husk[boble.markering.answerKey] ?? this.svar[boble.markering.answerKey] ?? null) : null;
+            return { felter, markering };
         }
 
         if (boble.type === "multiChoice" || boble.type === "ordKort" || boble.type === "udvalg") return { valgte: Array.isArray(gemt) ? gemt : [] };
@@ -454,6 +497,21 @@ export class HvemErDuEngine {
             case "4E.2":
                 return s.personlighed?.length ? [{ label: RECAP.traek, values: s.personlighed.map((p) => p.traek) }] : [];
 
+            /*---- 5.5: hendes hvorfor og værdier i en lille boks ----*/
+            case "5.5":
+                return [...why, ...(s.vaerdier?.length ? [{ label: RECAP.vaerdier, values: s.vaerdier.map((v) => v.navn) }] : [])];
+
+            /*---- 6.3: beslutningen øverst. Er det en kommentar eller kritik, står arena-notatet med ----*/
+            case "6.3": {
+                const recap = s.beslutning?.tekst ? [{ label: RECAP.beslutning, value: s.beslutning.tekst }] : [];
+                if (s.beslutning?.type === "kritik") recap.push(...this.arenaLinjer().filter((l) => l.tekst).map((l) => ({ label: l.label, value: l.tekst })));
+                return recap;
+            }
+
+            /*---- 7.3: arena-notatet ----*/
+            case "7.3":
+                return this.arenaLinjer().filter((l) => l.tekst).map((l) => ({ label: l.label, value: l.tekst }));
+
             default:
                 return [];
         }
@@ -477,6 +535,22 @@ export class HvemErDuEngine {
             return;
         }
 
+        /*---- 6.3: svarene huskes pr. kort-id ("why", "vaerdi-0", "traek-1"); i `afproevning` gemmes de med navn, så de kan læses uden at kende kortenes rækkefølge ----*/
+        if (boble.type === "afproevning") {
+            this.husk.afproevningSvar = { ...rawAnswer.svar };
+            const kort = this.afproevningsKort();
+            const med = (gruppe) => kort.filter((k) => k.gruppe === gruppe).map((k) => ({ navn: k.navn, svar: rawAnswer.svar[k.id] }));
+            this.svar.afproevning = { why: rawAnswer.svar.why, vaerdier: med("vaerdier"), traek: med("traek") };
+            return;
+        }
+
+        /*---- 7.2 gemmer status for de tre dele ----*/
+        if (boble.type === "status") {
+            const keys = { why: "whyMarkering", vaerdier: "vaerdiMarkering", personlighed: "personlighedMarkering" };
+            Object.entries(rawAnswer.markeringer).forEach(([del, markering]) => this.saetMarkering(keys[del], markering));
+            return;
+        }
+
         const key = boble.answerKey;
         if (!key) return;
         let vaerdi;
@@ -492,6 +566,17 @@ export class HvemErDuEngine {
                 break;
             case "eftersyn":
                 vaerdi = rawAnswer.svar;
+                break;
+            /*---- 5.5: "Spring over" gemmer intet i svaret, men det, hun nåede at skrive, huskes ----*/
+            case "oevelse":
+                this.husk[key] = rawAnswer.svar;
+                this.svar[key] = rawAnswer.sprungetOver ? null : rawAnswer.svar;
+                return;
+            case "beslutning":
+                vaerdi = { type: rawAnswer.optionId, tekst: rawAnswer.tekst };
+                break;
+            case "biografi":
+                vaerdi = { ...rawAnswer.felter, medIBiografi: rawAnswer.medIBiografi };
                 break;
             case "skriv": {
                 const felter = rawAnswer.felter;
@@ -597,7 +682,7 @@ export class HvemErDuEngine {
 
             /*---- "Ret" på en værdi: hun kommer tilbage til 3.6 bagefter ----*/
             case "3.6":
-                if (rawAnswer.ret) this.svar.returTil = "3.6";
+                if (rawAnswer.ret) this.hopMedRetur("3.6", "3.4");
                 break;
 
             /*---- Modul 4 ----*/
@@ -621,7 +706,7 @@ export class HvemErDuEngine {
                 break;
 
             case "4.5":
-                if (rawAnswer.valg === "beskriv") this.svar.returTil = "4.5";
+                if (rawAnswer.valg === "beskriv") this.hopMedRetur("4.5", "4.4");
                 if (rawAnswer.valg === "fjern") {
                     const tilbage = (this.svar.personlighed || []).filter((_, i) => i !== rawAnswer.nummer);
                     this.svar.personlighed = tilbage;
@@ -629,6 +714,26 @@ export class HvemErDuEngine {
                     /*---- Kigger hun efter flere, står de træk, hun har tilbage, valgt i 4.2 ----*/
                     if (rawAnswer.derefter === "kigMere") this.husk.personlighedTraek = tilbage.map((p) => p.traek);
                 }
+                break;
+
+            /*---- Modul 5 ----*/
+            case "5.4":
+                this.fyldArenaNotat();
+                break;
+
+            /*---- Modul 6: "Der mangler noget" sender til den del, kortet hører til, og tilbage til 6.5 ----*/
+            case "6.4-passerIkke":
+                if (rawAnswer.valg === "mangler") this.hopMedRetur("6.5", DEL_BOBLE[rawAnswer.del]);
+                break;
+
+            /*---- Modul 7 ----*/
+            case "7.1":
+                if (rawAnswer.ret) this.hopMedRetur("7.1", DEL_BOBLE[rawAnswer.ret]);
+                break;
+
+            /*---- Biografiens byggesten gemmes i brandguiden med det samme (js/storage/brandingBrandguide.js) ----*/
+            case "7.5":
+                gemBrandguideDel("biografi.hvemErDu", { ...this.svar.biografi, dato: new Date().toISOString() });
                 break;
 
             default:
@@ -698,6 +803,22 @@ export class HvemErDuEngine {
             case "4.3":
                 return this.traekKoe();
 
+            /*---- Modul 5-7 ----*/
+            case "5.2":
+                return `5.3-${rawAnswer.optionId}`;
+
+            case "6.3":
+                return `6.4-${this.afproevningsUdfald()}`;
+
+            case "6.4-passerIkke":
+                return rawAnswer.valg === "mangler" ? DEL_BOBLE[rawAnswer.del] : "6.5";
+
+            case "6.4-vedIkke":
+                return rawAnswer.valg === "anden" ? "6.2" : "6.5";
+
+            case "7.1":
+                return rawAnswer.ret ? DEL_BOBLE[rawAnswer.ret] : "7.2";
+
             case "4.5":
                 if (rawAnswer.valg === "ja") return "4.6";
                 if (rawAnswer.valg === "beskriv") return `4.4-${rawAnswer.nummer}`;
@@ -724,16 +845,21 @@ export class HvemErDuEngine {
             return;
         }
 
+        if (boble.id === "7.6") {
+            await this.saveAndFinish();
+            return;
+        }
+
         if (this.sequenceQueue) {
             this.advanceSequence();
             return;
         }
 
-        /*---- Hop med retur: er hun sendt hertil for at rette én del, går hun tilbage dertil i stedet for videre i rækken. Hvilke bobler der sender hende tilbage, afgør erReturPunkt() ----*/
-        if (this.svar.returTil && this.erReturPunkt(boble.id)) {
-            const tilbage = this.svar.returTil;
-            delete this.svar.returTil;
-            this.showBoble(tilbage);
+        /*---- Hop med retur: er hun sendt hertil for at rette én del, går hun tilbage dertil i stedet for videre i rækken (se hopMedRetur()) ----*/
+        const retur = this.aktivRetur(boble.id);
+        if (retur) {
+            this.svar.retur = this.svar.retur.slice(0, -1);
+            this.showBoble(retur.til);
             return;
         }
 
@@ -745,9 +871,15 @@ export class HvemErDuEngine {
         this.showBoble(naeste);
     }
 
-    /*---- Bobler, der sender hende tilbage, når hun er hoppet ind for at rette: en værdi fra 3.6 eller et træk fra 4.5 ----*/
-    erReturPunkt(id) {
-        return grundId(id) === "3.4" || grundId(id) === "4.4";
+    /*---- Lægger et hop på stakken: når hun er færdig med boblen `fra` (fx "3.4" = enhver værdi-boble), sendes hun tilbage til `til` ----*/
+    hopMedRetur(til, fra) {
+        this.svar.retur = [...(this.svar.retur || []), { til, fra }];
+    }
+
+    /*---- Det øverste hop på stakken, hvis det hører til netop denne boble - ellers null ----*/
+    aktivRetur(id) {
+        const oeverst = (this.svar.retur || []).at(-1);
+        return oeverst && oeverst.fra === grundId(id) ? oeverst : null;
     }
 
     runSequence(ids, afterId) {
@@ -764,6 +896,206 @@ export class HvemErDuEngine {
         const after = this.sequenceQueue.afterId;
         this.sequenceQueue = null;
         this.showBoble(after);
+    }
+
+    /*---- Modul 5-7: hjælpere ----*/
+
+    /*---- 5.6: arena-notatet udfyldes ud fra 5.4. Det fyldes kun igen, hvis hun har ændret 5.4 siden sidst - ellers bevares det, hun selv har rettet i notatet ----*/
+    fyldArenaNotat() {
+        const lyt = this.svar.lytTil || {};
+        const kilde = JSON.stringify(lyt);
+        if (this.husk.arenaKilde === kilde) return;
+
+        const notat = {
+            lytterTil: [lyt.udvikle, lyt.klientOplevelse].filter(Boolean).join(", "),
+            ikkeStyre: lyt.ikkeBetydning || "",
+            spoergerMig: BOBLER["5.6"].standardSpoergsmaal
+        };
+        this.husk.arenaKilde = kilde;
+        this.husk.arenaNotat = { ...notat };
+        this.svar.arenaNotat = { ...notat };
+    }
+
+    /*---- Arena-notatet som linjer med overskrifterne fra 5.6 - til post-it'en, opsamlinger og brandguiden ----*/
+    arenaLinjer() {
+        const notat = this.svar.arenaNotat || {};
+        return BOBLER["5.6"].fields.map((f) => ({ label: f.label, tekst: notat[f.id] || "" }));
+    }
+
+    /*---- Kortene i 6.3: hendes hvorfor, hver værdi og hvert træk. `gruppe` afgør, hvilken del et kort hører til ----*/
+    afproevningsKort() {
+        const kort = [];
+        if (this.svar.why) kort.push({ id: "why", gruppe: "why", navn: this.svar.why });
+        (this.svar.vaerdier || []).forEach((v, i) => kort.push({ id: `vaerdi-${i}`, gruppe: "vaerdier", navn: v.navn }));
+        (this.svar.personlighed || []).forEach((p, i) => kort.push({ id: `traek-${i}`, gruppe: "traek", navn: p.traek }));
+        return kort;
+    }
+
+    afproevningsSvar() {
+        return this.afproevningsKort().map((k) => this.husk.afproevningSvar?.[k.id]).filter(Boolean);
+    }
+
+    /*---- Hvilken 6.4 hun får (Heidi 2026-12-01): mindst ét "passer ikke" → b. Ellers flere "ved ikke" end "passer" → c. Ellers a (også ved lige mange) ----*/
+    afproevningsUdfald() {
+        const svar = this.afproevningsSvar();
+        if (svar.includes("passerIkke")) return "passerIkke";
+        const antal = (hvad) => svar.filter((s) => s === hvad).length;
+        return antal("vedIkke") > antal("passer") ? "vedIkke" : "meste";
+    }
+
+    /*---- Holdt delen i afprøvningen? Alle dens kort fik "Passer" (Heidi 2026-12-01) ----*/
+    holdtIAfproevning(del) {
+        const a = this.svar.afproevning;
+        if (!a) return false;
+        if (del === "why") return a.why === "passer";
+        const liste = del === "vaerdier" ? a.vaerdier : a.traek;
+        return Boolean(liste?.length) && liste.every((k) => k.svar === "passer");
+    }
+
+    /*---- De tre dele (hvorfor, værdier, brandpersonlighed) til 7.1, 7.2 og 7.4. Hver del: navn, status, linjer ({ label, tekst, egenStatus }), om den holdt i afprøvningen, og rolige noter ----*/
+    identitetsDele() {
+        const s = this.svar;
+        const r = BOBLER["7.2"];
+        const d = BOBLER["7.4"].del;
+        const status = (m) => (m ? SMAA_TEKSTER.status[m] : "");
+        const manglerVaerdi = (s.vaerdier || []).some((v) => !v.betydning && !v.handling && !v.valg);
+        const manglerTraek = (s.personlighed || []).some((p) => !p.saadan && !p.ikkeSaadan);
+        const faerreVaerdier = s.faerreEndAnbefalet?.vaerdier || s.vaerdiPrioriteret === false;
+
+        return [
+            {
+                id: "why", navn: d.why, markering: s.whyMarkering, status: status(s.whyMarkering),
+                linjer: [
+                    { tekst: s.why || "" },
+                    ...((s.drivkraefter || []).length ? [{ label: d.drivkraefter, tekst: s.drivkraefter.join(" · ") }] : [])
+                ],
+                holdt: this.holdtIAfproevning("why"),
+                noter: []
+            },
+            {
+                id: "vaerdier", navn: d.vaerdier, markering: s.vaerdiMarkering, status: status(s.vaerdiMarkering),
+                linjer: (s.vaerdier || []).map((v) => {
+                    const uddybning = [v.betydning, v.handling, v.valg].filter(Boolean).join("\n");
+                    return {
+                        label: v.navn,
+                        tekst: uddybning || d.manglerVaerdi,
+                        mangler: !uddybning,
+                        /*---- En enkelt værdi kan være et første bud (fx sprunget over), uden at hele afsnittet er det ----*/
+                        egenStatus: v.markering === "hypotese" && s.vaerdiMarkering !== "hypotese" ? status("hypotese") : ""
+                    };
+                }),
+                holdt: this.holdtIAfproevning("vaerdier"),
+                noter: [
+                    faerreVaerdier ? r.faerre.replace("{antal}", (s.vaerdier || []).length) : "",
+                    manglerVaerdi ? r.manglerVaerdier : ""
+                ].filter(Boolean)
+            },
+            {
+                id: "personlighed", navn: d.personlighed, markering: s.personlighedMarkering, status: status(s.personlighedMarkering),
+                linjer: (s.personlighed || []).map((p) => {
+                    const uddybning = [p.saadan && `${d.saadan}: ${p.saadan}`, p.ikkeSaadan && `${d.ikkeSaadan}: ${p.ikkeSaadan}`].filter(Boolean).join("\n");
+                    return { label: p.traek, tekst: uddybning || d.manglerTraek, mangler: !uddybning };
+                }),
+                holdt: this.holdtIAfproevning("traek"),
+                noter: [
+                    s.faerreEndAnbefalet?.traek ? r.faerre.replace("{antal}", (s.personlighed || []).length) : "",
+                    manglerTraek ? r.manglerTraek : ""
+                ].filter(Boolean)
+            }
+        ];
+    }
+
+    /*---- Brandguidens del 01 · Identitet, som den gemmes. Manglende uddybninger gemmes som tomme felter - brandguide-siden skal vise dem som "kan skrives ind senere" ----*/
+    del01(dato) {
+        const s = this.svar;
+        return {
+            why: s.why || "",
+            drivkraefter: s.drivkraefter || [],
+            vaerdier: (s.vaerdier || []).map((v) => ({ navn: v.navn, betydning: v.betydning || "", handling: v.handling || "", valg: v.valg || "", markering: v.markering || s.vaerdiMarkering || null })),
+            personlighed: (s.personlighed || []).map((p) => ({ traek: p.traek, saadan: p.saadan || "", ikkeSaadan: p.ikkeSaadan || "" })),
+            markeringer: { why: s.whyMarkering || null, vaerdier: s.vaerdiMarkering || null, personlighed: s.personlighedMarkering || null },
+            faerreEndAnbefalet: s.faerreEndAnbefalet || {},
+            vaerdiPrioriteret: s.vaerdiPrioriteret ?? null,
+            dato
+        };
+    }
+
+    /*---- 7.4 "Gem i min brandguide": del 01 og arena-tillægget (kun hvis hun valgte det i 7.3 - ellers fjernes et gammelt tillæg). Returnerer { ok, dato } ----*/
+    async gemBrandguide() {
+        const dato = new Date().toISOString();
+        const okDel = await gemBrandguideDel("del01", this.del01(dato));
+        const tillaeg = this.svar.arenaIBrandguide === "ja" ? { ...(this.svar.arenaNotat || {}), dato } : null;
+        const okTillaeg = await gemBrandguideDel("arenaTillaeg", tillaeg);
+        if (okDel) {
+            this.svar.brandguideGemt = dato;
+            await this.gemPosition("7.4");
+        }
+        return { ok: okDel && okTillaeg, dato };
+    }
+
+    /*---- 7.5: felterne og "Med i biografien". Første gang foreslås "Hvorfor jeg begyndte" (fra "Hvad fik dig i gang?") og "Hvad jeg står for" (hvorfor + værdier) ----*/
+    biografiPrefill(boble) {
+        const gemt = this.husk.biografi;
+        if (gemt) {
+            const { medIBiografi, ...felter } = gemt;
+            return { felter, med: medIBiografi || {} };
+        }
+
+        const navne = (this.svar.vaerdier || []).map((v) => v.navn);
+        const liste = navne.length > 1 ? `${navne.slice(0, -1).join(", ")} og ${navne.at(-1)}` : (navne[0] || "");
+        const staarFor = [this.svar.why, liste ? boble.staarForVaerdier.replace("{liste}", liste) : ""].filter(Boolean).join("\n\n");
+
+        const felter = { begyndte: this.svar.whySvar?.startede || "", staarFor, erfaringer: "", klienterSkalVide: "" };
+        const med = {};
+        boble.fields.forEach((f) => { med[f.id] = f.med; });
+        return { felter, med };
+    }
+
+    /*---- 7.6 "Tilbage til Branding": gemmer rummets endelige resultat (det giver "✓ Gennemført" på vælg rum-siden), rydder den gemte plads (som Logo) og sender til Brandings vælg rum-side.
+     *
+     * HVAD ANDRE RUM KAN LÆSE FRA HVEM ER DU (fx "Sådan lyder din praksis"):
+     *   const resultat = (await getSideOutput("hvem-er-du"))?.data;
+     *   resultat.personlighed  - [{ traek, saadan, ikkeSaadan }] (brandpersonligheden)
+     *   resultat.arenaNotat    - { lytterTil, ikkeStyre, spoergerMig } (kun til hende selv)
+     *   + why, drivkraefter, vaerdier, markeringer, ikkeForbindes m.fl.
+     * Resultatet findes først, når rummet er gennemført. RESERVE: har hun holdt
+     * pause efter Modul 4 og er ikke færdig, kan et andet rum læse den gemte
+     * plads i stedet: (await getSidePosition("hvem-er-du"))?.svar.personlighed
+     * og ?.svar.arenaNotat. Det gøres i det andet rum, ikke her.
+     * Brandguidens del 01 ligger desuden i js/storage/brandingBrandguide.js. ----*/
+    async saveAndFinish() {
+        const s = this.svar;
+        const resultat = {
+            erfaring: s.erfaring ?? null,
+            why: s.why || "",
+            drivkraefter: s.drivkraefter || [],
+            vaerdier: s.vaerdier || [],
+            personlighed: s.personlighed || [],
+            markeringer: { why: s.whyMarkering || null, vaerdier: s.vaerdiMarkering || null, personlighed: s.personlighedMarkering || null },
+            ikkeForbindes: s.ikkeForbindes || [],
+            kritikForhold: s.kritikForhold ?? null,
+            lytTil: s.lytTil || {},
+            arenaNotat: s.arenaNotat || {},
+            arenaIBrandguide: s.arenaIBrandguide ?? null,
+            beslutning: s.beslutning ?? null,
+            afproevning: s.afproevning ?? null,
+            hjalpDet: s.hjalpDet ?? null,
+            biografi: s.biografi ?? null,
+            rumFaerdigt: new Date().toISOString()
+        };
+        const dokumentation = [
+            s.why ? `Hvorfor: ${s.why}` : "",
+            (s.vaerdier || []).length ? `Værdier: ${s.vaerdier.map((v) => v.navn).join(", ")}` : "",
+            (s.personlighed || []).length ? `Brandpersonlighed: ${s.personlighed.map((p) => p.traek).join(", ")}` : ""
+        ].filter(Boolean).join("\n");
+
+        try {
+            await saveSideOutput(HVEM_ER_DU_ID, resultat, dokumentation);
+            await clearSidePosition(HVEM_ER_DU_ID);
+        } catch {
+            /* Kan det ikke gemmes (fx fravalgt browserlagring), sendes hun alligevel videre */
+        }
+        window.location.href = BRANDING_HUB;
     }
 
     exitRoom() {
