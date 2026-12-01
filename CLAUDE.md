@@ -99,10 +99,23 @@ En forklaring, der kun står i en chat, tæller ikke. Den skal ligge i repoet.
 
 ### Branches og opgaver
 
-- Alle opgaver, også kodeopgaver, ligger som kort i teamets Trello-board. Repoet har ingen egen to-do-liste.
-- Arbejd aldrig direkte på `main`. Opret en ny branch fra `main` for hvert Trello-kort, navngivet `kort-<nr>-<kort-navn>` (fx `kort-23-navigation`), så kode og kort kan spores til hinanden.
+*Opdateret 2026-12-01 (Heidi): teamet bruger ikke længere Trello. Branchnavne og noter andre steder i dette dokument, der nævner Trello-kort (fx `kort-109-…` eller "Trello #36"), er historiske.*
+
+- Alle opgaver, også kodeopgaver, ligger i teamets egen to-do-liste på `din-uf.dk/plan/`. Opgaverne står i `plan/opgaver.js`.
+- Arbejd aldrig direkte på `main`. Opret en ny branch for hver opgave:
+  - **Et rum** navngives efter rummets kode (fra rummets Context) med små bogstaver plus et kort navn, fx `bra-tone-001-saadan-lyder` for "Sådan lyder din praksis" (BRA-TONE-001).
+  - **Andre opgaver** får et kort, beskrivende navn, fx `header-navigation`.
+- **Undtagelse: et område, der bygges over flere rum** (besluttet af Heidi og Sophia 2026-11-29). Når et helt område bygges (fx Branding med flere rum), har området sin egen samlebranch fra `main`, navngivet `<omraade>-setup` (fx `branding-setup`). Rummenes branches oprettes fra samlebranchen i stedet for fra `main` (fx `bra-tone-001-saadan-lyder` fra `branding-setup`) og merges tilbage til samlebranchen. Samlebranchen merges først til `main`, når alle områdets rum er færdige.
 - **Undtagelse: praktikplanen** (besluttet af Heidi 2026-11-30). Rettelser, der *kun* ændrer `plan/opgaver.js` (opgaver, datoer, status, noter), må committes direkte på `main`, så planen på `din-uf.dk/plan/` opdateres med det samme. Ændringer i `plan/index.html`, `plan/plan.js` eller `plan/plan.css` følger de almindelige regler med branch og Review.
-- Kortet må først flyttes til Review, når ændringen er testet på mobil og desktop, og forklaringen er skrevet i alle tre lag. Heidi godkender i Review, og først derefter merges der til `main`. På sigt overtager Sophia godkendelsen af kode.
+- En opgave er først klar til Review, når ændringen er testet på mobil og desktop, og forklaringen er skrevet i alle tre lag. Først derefter merges der videre (til `main`, eller til områdets samlebranch).
+
+### Hvem koder og godkender
+
+*Aftalt mellem Heidi og Sophia, skrevet ind 2026-12-01. Gælder, indtil andet aftales.*
+
+- **Heidi står indtil videre for kodningen af rummene og godkender selv i Review.** Sophia har på forhånd sagt ja til det.
+- Det gælder også ændringer i delte komponenter (fx `js/components/tjekliste.js`) og forslag, der ellers skulle forbi Sophia: Heidi kan godkende dem. Nævn dem tydeligt i commit-beskeden, så Sophia kan se dem bagefter.
+- Sophia har stadig det sidste ord om dette afsnit og om "Arbejdsgang med Claude", hvis arbejdsgangen skal ændres.
 
 ## Known open questions (as of 2026-09-03)
 
