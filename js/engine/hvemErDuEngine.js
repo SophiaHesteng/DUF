@@ -1,12 +1,34 @@
 import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation } from "./hvemErDuUi.js";
 import { velkomst, udgang, moduler, BOBLER, RECAP, RUM_NAVN, VAERDI_EKSEMPLER, SMAA_TEKSTER } from "../data/hvemErDu.js";
-import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, saveSideOutput } from "../storage/storage.js";
+import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, saveSideOutput, getSideOutput } from "../storage/storage.js";
 import { gemBrandguideDel } from "../storage/brandingBrandguide.js";
 import { hentBrandingUdgangspunkt, gemErfaring, ERFARING, VELKOMMEN_BRANDING_ID } from "../storage/brandingUdgangspunkt.js";
 import { BRANDING_HUB } from "./brandingExit.js";
 import { RumHistorik } from "./rumHistorik.js";
 
 const HVEM_ER_DU_ID = "hvem-er-du";
+
+/*---- Side-id'et på "Sådan lyder din praksis" (kommer). Hvem er du læser hendes ord (`toneOrd`) fra det rums endelige resultat - se hentToneOrd() ----*/
+const SAADAN_LYDER_ID = "saadan-lyder-din-praksis";
+
+/*---- Hendes ord fra "Sådan lyder din praksis", hvis hun har været der først: [{ ord, saadan, ikkeSaadan }]. Læses fra det rums endelige resultat (getSideOutput(SAADAN_LYDER_ID).data.toneOrd). Rummet findes ikke endnu, så som regel er listen tom - og så ser 4.2 og 4.4 ud som før. Alt, der ikke ligner et ord, sorteres fra, så forkerte data aldrig får rummet til at fejle ----*/
+async function hentToneOrd() {
+    try {
+        const liste = (await getSideOutput(SAADAN_LYDER_ID))?.data?.toneOrd;
+        if (!Array.isArray(liste)) return [];
+        return liste
+            .map((t) => (typeof t === "string" ? { ord: t } : t))
+            .filter((t) => t && typeof t.ord === "string" && t.ord.trim())
+            .map((t) => ({ ord: t.ord.trim(), saadan: String(t.saadan ?? "").trim(), ikkeSaadan: String(t.ikkeSaadan ?? "").trim() }));
+    } catch {
+        return [];
+    }
+}
+
+/*---- Ord sammenlignes uden forskel på store og små bogstaver ----*/
+function sammeOrd(a, b) {
+    return String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
+}
 
 /*---- Den boble, hun sendes til, når hun vil rette en del (6.4b "Der mangler noget" og "Ret" i 7.1). 6.3 kalder brandpersonligheden "traek", 7.1 kalder den "personlighed" ----*/
 const DEL_BOBLE = { why: "2.5", vaerdier: "3.6", traek: "4.6", personlighed: "4.6" };
@@ -84,12 +106,15 @@ export class HvemErDuEngine {
     fraBranding = false;
     /*---- true, når `erfaring` er besvaret i Brandings åbningsrum. Kun så springes 1.6 over. Er svaret givet her i rummet før, vises 1.6 igen med svaret forvalgt, så hun kan ændre det (Heidi 2026-11-29: rummet spørger selv, indtil åbningsrummet findes) ----*/
     erfaringKendtFoer = false;
+    /*---- Hendes ord fra "Sådan lyder din praksis" (kun som forslag i 4.2 og 4.4). Læses frisk ved start, ikke gemt i svarene ----*/
+    toneOrd = [];
 
     async start() {
         setRumNavigation(() => this.historik.navigation(RUM_NAVN, moduler));
 
         const params = new URLSearchParams(window.location.search);
         this.fraBranding = params.get("fra") === "velkommen-branding";
+        this.toneOrd = await hentToneOrd();
 
         let gemt = null;
         try {
@@ -353,6 +378,25 @@ export class HvemErDuEngine {
             ctx.kort = this.samlingsKort(boble.samler || "personlighed");
         }
         if (boble.type === "rolleTjek") ctx.faerre = BOBLER["4.2"].faerre;
+
+        /*---- 4.2 og 4.4: hendes ord fra "Sådan lyder din praksis", hvis hun har været der først ----*/
+        if (boble.id === "4.2" && this.toneOrd.length) {
+            ctx.fraStemme = {
+                intro: boble.fraStemme.intro,
+                linje: boble.fraStemme.linje.replace("{ord}", this.toneOrd.map((t) => t.ord).join(" · ")),
+                forslag: this.toneOrd.map((t) => t.ord.toLowerCase())
+            };
+        }
+        if (grundId(boble.id) === "4.4") {
+            const traek = this.listeFor("personlighed")[nummerI(boble.id)]?.navn;
+            const tone = this.toneOrd.find((t) => sammeOrd(t.ord, traek));
+            if (tone && (tone.saadan || tone.ikkeSaadan)) {
+                ctx.fraStemme = [
+                    tone.saadan ? `${boble.fraStemme.saadan} ${tone.saadan}` : "",
+                    tone.ikkeSaadan ? `${boble.fraStemme.ikkeSaadan} ${tone.ikkeSaadan}` : ""
+                ].filter(Boolean);
+            }
+        }
 
         /*---- Modul 5-7 ----*/
         if (boble.postIt) ctx.postItLinjer = this.arenaLinjer();

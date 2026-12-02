@@ -43,6 +43,7 @@ Alt gemmes lokalt på brugerens enhed (samme princip som resten af DUF).
 - Uddybninger kan mangle (eftersyn med "Gem bare navnene/trækkene", eller en værdi, hun sprang over). Brandguiden skal vise det som "kan skrives ind senere", ikke som et tomt felt eller en fejl.
 - Modul 3: `vaerdiEftersyn` ({ betydning, klientOplever, hjulpetValg }), `vaerdiKort[]` (valgte ord i 3.2, inkl. egne), `vaerdier[]` ({ navn, betydning, handling, valg, markering }), `vaerdiMarkering` (afklaret / hypotese), `ikkeForbindes[]` (valgfri, til pejlemærkerne)
 - Modul 4: `personlighedEftersyn` ({ passer, ikkeSaadan, udenRolle }), `personlighedTraek[]` (valgte træk i 4.2), `personlighed[]` ({ traek, saadan, ikkeSaadan }), `personlighedMarkering` (afklaret / hypotese)
+- **Læses fra andre rum (kun som forslag, kræves aldrig; tilføjet 2026-12-01):** `toneOrd[]` ({ ord, saadan, ikkeSaadan }) fra "Sådan lyder din praksis" – læses fra det rums endelige resultat (side-id `saadan-lyder-din-praksis`). Bruges i 4.2 og 4.4. Mangler det, ser 4.2 og 4.4 ud som før.
 
 ## Modul 1 — Hvorfor din praksis findes *(alle)*
 
@@ -364,6 +365,7 @@ Hver boble har et fritekstfelt og en grå startsætning i feltet, som brugeren k
   - **Ligetil og robust** – den praksis uden dikkedarer, hvor man ved, hvad man får. *Træk:* ligetil · praktisk · direkte · naturnær · stærk
 
   Plus et felt: "Mit eget ord".
+- **Hvis brugeren har været i "Sådan lyder din praksis" først** (der findes `toneOrd[]`; tilføjet 2026-12-01): over de fem kort står *"Du har fundet ud af, hvordan din praksis lyder. Nu ser vi på, hvordan den opleves som helhed."* Hendes ord vises som en lille linje: *"Sådan lyder din praksis: [ord] · [ord] · [ord]"*. Træk på kortene med samme ord som et af hendes ord er markeret som forslag (hun vælger stadig selv).
 - **Eventuel respons eller feedback:** En lille, grå linje under kortene: *Vælg det, der passer til din praksis – ikke det, der lyder mest attraktivt.*
 - **Eventuel respons eller feedback (færre end tre træk):** Du har valgt [antal]. Vi anbefaler tre, men to ærlige træk er bedre end tre, hvor det sidste er valgt for at nå antallet. Vil du kigge lidt mere, eller fortsætte med dem, du har? To knapper: "Jeg kigger lidt mere" (bliver i 4.2) / "Jeg fortsætter med dem, jeg har" → 4.4. *(Gemmes som `faerreEndAnbefalet`.)*
 - **Hvad der leder videre:** Knappen "Videre". 3–4 træk → 4.4 (4.3 springes over). Flere end fire → 4.3. Færre end tre → svaret ovenfor.
@@ -381,6 +383,7 @@ Hver boble har et fritekstfelt og en grå startsætning i feltet, som brugeren k
 
 - **Hvad brugeren møder på denne skærm:** *(Trækket står som overskrift.)* Ethvert træk kan skride lidt, hvis man ikke passer på. Rolig kan blive kedelig. Ligetil kan blive kort for hovedet. Derfor beskriver du både, hvordan det skal være – og hvordan det ikke skal være.
   - *Kun i den første af boblerne, som et lille eksempel, der kan foldes ud:* Ahmed, massør, har valgt **ligetil**. *Sådan:* "Klare priser, korte beskeder og ingen fremmedord." *Ikke sådan:* "Kort for hovedet eller ligeglad."
+- **Hvis brugeren har været i "Sådan lyder din praksis" først** (tilføjet 2026-12-01): findes der et ord i `toneOrd[]`, der er det samme som trækket, vises dets "sådan / ikke sådan" om sprog i lille, grå skrift under felterne: *"Sådan lyder det: … / Sådan lyder det ikke: …"*.
 - **Eventuel interaktion:** To felter: "Sådan" og "Ikke sådan". Plus et lille link: "Jeg springer dette over for nu" (trækket gemmes uden "sådan / ikke sådan"). *"Videre" er grå, indtil hun har skrevet i mindst ét af felterne – samme regel som i 3.4 (Heidi 2026-11-30).*
 - **Hvad der leder videre:** "Videre" til næste træk, eller 4.5 efter det sidste.
 - **Gemmes/får betydning senere:** `personlighed[]` ({ traek, saadan, ikkeSaadan }).
@@ -401,7 +404,7 @@ Hver boble har et fritekstfelt og en grå startsætning i feltet, som brugeren k
 - **Eventuel respons eller feedback:**
   - *Nystartet:* Det her er den praksis, du er ved at bygge. Når klienterne kommer, kan du mærke efter, om den opleves sådan – og justere, hvis den ikke gør.
   - 💬 *Guide (avatar: Heidi):* Du skal ikke være en anden. Din praksis skal bare kunne mærkes.
-  - **Se også:** Tone of voice (Branding). *Hvordan din brandpersonlighed bliver til ord, der lyder som din praksis.*
+  - **Se også:** Sådan lyder din praksis (Branding). *Hvordan din brandpersonlighed bliver til ord, der lyder som din praksis.* *(Navnet rettet fra "Tone of voice" 2026-12-01.)*
 - **Idé-bank-hint:** "Er der et af dine træk, du gerne vil kunne se i et navn eller et slogan? Læg det i idé-banken."
 - **Hvad der leder videre:** Knappen "Videre" → Modul 5 (Selektiv med kritik).
 - **Gemmes/får betydning senere:** `personlighedMarkering`. Skrives ind i brandguidens del 01 · Identitet; kan vises som forslag i Farver og Billeder.
@@ -473,7 +476,7 @@ Ingen eftersyns-vej her: modulet er for alle. Forgreningen sker i 5.2, hvor brug
   Prøv det på noget, du selv har hørt. *(Nystartet: "Prøv det på noget, du har hørt – eller noget, du er bange for at høre.")*
 - **Eventuel interaktion (valgfri):** *(Hendes hvorfor og værdier vises i en lille boks i siden.)*
   - "Hvad blev der sagt?" (fritekst)
-  - "Hvem kom det fra?" (vælg: kan hjælpe mig med at udvikle / klientens oplevelse / har ikke reel betydning)
+  - "Hvad slags feedback var det?" (vælg: "Kritik, der kan hjælpe mig med at udvikle min praksis" / "Feedback om klientens oplevelse" / "En mening, jeg ikke behøver lade styre mine valg") *(Rettet 2026-12-02 efter test: overskriften var "Hvem kom det fra?", som ikke passede til svarene. Svarene bruger nu de samme ord som de tre kategorier i 5.4.)*
   - "Hvad kan jeg lære af det?" (fritekst)
   - "Hvad gør jeg?" (vælg: "Jeg ændrer noget" / "Jeg tager det med mig, men ændrer ikke noget lige nu" / "Det har ikke betydning for mine valg")
 
@@ -609,7 +612,7 @@ Samler rummets resultater i brandguidens del 01 · Identitet – uden at presse 
 ### Boble 7.6 — Hvor går du hen nu?
 
 - **Hvad brugeren møder på denne skærm:** Det, du har lavet her, hænger sammen med de andre rum om branding:
-  - **Tone of voice** – din brandpersonlighed er det naturlige udgangspunkt for, hvordan din praksis skal lyde.
+  - **Sådan lyder din praksis** – din brandpersonlighed er det naturlige udgangspunkt for, hvordan din praksis skal lyde. *(Navnet rettet fra "Tone of voice" 2026-12-01.)*
   - **Din værdi og plads på markedet** – dit hvorfor kan hjælpe dig med at formulere den metode og det budskab, der gør det tydeligere, hvad din praksis står for.
   - **Hvem kan du bedst hjælpe?** – dine værdier kan vise, hvem du helst vil arbejde med.
 
@@ -631,7 +634,7 @@ Samler rummets resultater i brandguidens del 01 · Identitet – uden at presse 
 - **Brandguiden findes ikke endnu:** del 01 · Identitet, arena-tillægget og biografiens byggesten gemmes lokalt (samme princip som Visuel style guide) og samles i Brandings fælles samling, når den bygges. Manglende uddybninger og færre værdier/træk end anbefalet skal vises roligt ("kan skrives ind senere"), aldrig som fejl eller tomme felter.
 - **Idé-banken** (Heidi 2026-11-29, efter test): en lille, delt idé-bank (`js/components/ideBank.js`, lokal lagring). Når hun gemmer fra et hint (2.4, 2.6, 3.4, 4.6), får hun en kort bekræftelse: *"Lagt i din idé-bank."* Rummets ramme har et lille link, *"Din idé-bank ([antal])"*, der åbner et panel, hvor hun kan se og slette det, hun har gemt. Komponenten skal kunne bruges i alle rum og blive grundlaget for idé-bankens egen side senere.
 - **Afslutning (7.6):** `saveAndFinish()` sender til Brandings "vælg rum"-side (jf. `duf-vaekstrum-motor.md`). Heidi 2026-11-29: hubben skal give et overblik over, hvilke rum hun har været igennem, og hvilke hun mangler – som ✓-markeringen på Visuelt udtryks hub. Brandings hub og exit-konstant findes ikke endnu.
-- **Se også-skilte** peger på rum, der ikke er bygget endnu (Din værdi og plads på markedet, Hvem kan du bedst hjælpe?, Tone of voice, Velkommen til Branding, Produktudvikling). De er kun informative, så det er ikke et problem.
+- **Se også-skilte** peger på rum, der ikke er bygget endnu (Din værdi og plads på markedet, Hvem kan du bedst hjælpe?, Sådan lyder din praksis, Velkommen til Branding, Produktudvikling). De er kun informative, så det er ikke et problem.
 - **Juridisk:** eksemplerne (fiktive behandlere i 2.5, 3.4 og 4.4) er skrevet uden helbredsløfter, men skal gennemgås, når DUF's interne juridiske guideline findes.
 - **"Smuk og forfinet" (4.2)** testes på brugerne; alternativet er "Sanselig og omhyggelig".
 - **Mobil:** mange bobler har flere felter (3.4: tre felter pr. værdi, 5.4, 5.5, 7.5). Test på smal skærm, og sørg for, at hun kan holde pause og vende tilbage uden at miste noget.

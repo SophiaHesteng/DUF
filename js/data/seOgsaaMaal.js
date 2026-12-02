@@ -36,8 +36,9 @@ export const SE_OGSAA_MAAL = {
         emne: "Branding",
         farveKlasse: "branding"
     },
-    "tone-of-voice": {
-        navn: "Tone of voice",
+    /*---- Nøglen er det kommende rums side-id (filnavnet uden .html). Hed "tone-of-voice" før 2026-12-01 ----*/
+    "saadan-lyder-din-praksis": {
+        navn: "Sådan lyder din praksis",
         emne: "Branding",
         farveKlasse: "branding"
     },

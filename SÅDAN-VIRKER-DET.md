@@ -137,6 +137,15 @@ Brandguiden er Brandings fælles samling. Siden findes ikke endnu, men rummene g
 - **Reserve**, hvis hun har holdt pause efter Modul 4 og ikke er færdig: `(await getSidePosition("hvem-er-du"))?.svar.personlighed` og `?.svar.arenaNotat`. Det læses i det andet rum, ikke i Hvem er du.
 - **`erfaring`** ligger fælles i `js/storage/brandingUdgangspunkt.js`, og brandguidens dele i `js/storage/brandingBrandguide.js`.
 
+## Hvad Hvem er du læser fra "Sådan lyder din praksis"
+
+Har hun været i "Sådan lyder din praksis" først, viser Hvem er du hendes ord som forslag (aldrig som krav). `hentToneOrd()` i `js/engine/hvemErDuEngine.js` læser `toneOrd` (`[{ ord, saadan, ikkeSaadan }]`) fra det rums endelige resultat: `(await getSideOutput("saadan-lyder-din-praksis"))?.data.toneOrd`. **Det næste rum skal altså gemme `toneOrd` øverst i sit endelige resultat** under side-id'et `saadan-lyder-din-praksis` (= filnavnet uden `.html`).
+
+- **4.2:** over de fem kort står en linje om, at hun allerede har fundet ud af, hvordan praksissen lyder, plus hendes ord ("Sådan lyder din praksis: rolig · varm"). Træk med samme ord får en stiplet kant (`.ord-chip--forslag`) og "(forslag)" til skærmlæsere. De er ikke valgt på forhånd.
+- **4.4:** er trækket det samme som et af hendes ord, står ordets "sådan / ikke sådan" om sprog i grå skrift under felterne.
+- Ord sammenlignes uden forskel på store og små bogstaver. Mangler data, eller ligner noget ikke et ord, ser 4.2 og 4.4 ud som før. Teksterne står som `fraStemme` på 4.2 og 4.4 i `js/data/hvemErDu.js`.
+- Kortet på vælg rum-siden og Se også-målet hedder `saadan-lyder-din-praksis` (før 2026-12-01: `tone-of-voice`), så "✓ Gennemført" virker af sig selv, når rummet gemmer sit resultat.
+
 ## Testtilstand: manuskriptets boblenummer (?test=1)
 
 Boblelinjen ("Boble 6 af 8") tæller de skærme, brugeren faktisk ser, og passer derfor ikke med manuskriptets numre: hver værdi i 3.4 er sin egen skærm, så 3.5 kan stå som "Boble 6". Når I tester, kan I se manuskriptets nummer sådan:

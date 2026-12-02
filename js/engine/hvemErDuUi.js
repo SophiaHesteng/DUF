@@ -344,6 +344,7 @@ function showSkrivBoble(boble, ctx, onNext, onExit) {
         ${headerHtml(boble, ctx)}
         ${eksempelHtml(boble)}
         <div class="hvem-felter">${boble.fields.map(feltHtml).join("")}</div>
+        ${ctx.fraStemme?.length ? `<div class="hvem-fra-stemme-hint">${ctx.fraStemme.map((l) => `<p class="hvem-hjaelpelinje">${escapeHtml(l)}</p>`).join("")}</div>` : ""}
         ${startKnapperHtml}
         ${boble.hjaelpelinje ? `<p class="hvem-hjaelpelinje">${boble.hjaelpelinje}</p>` : ""}
         ${springLink}
@@ -465,9 +466,10 @@ function bindMarkering(boble, ctx, start, onValg) {
     if (forvalgt) visMarkering(forvalgt);
 }
 
-/*---- En lille chip (ord eller træk), der kan vælges til og fra. Brugerens egne ord escapes ----*/
-function chipHtml(ord, valgt) {
-    return `<button type="button" class="keyword-chip ord-chip" data-ord="${escapeHtml(ord)}" aria-pressed="${valgt ? "true" : "false"}">${escapeHtml(ord)}</button>`;
+/*---- En lille chip (ord eller træk), der kan vælges til og fra. Brugerens egne ord escapes. `forslag` (4.2): trækket er det samme som et af hendes ord fra "Sådan lyder din praksis" - stiplet kant, og skærmlæsere hører "(forslag)". Det er ikke valgt på forhånd ----*/
+function chipHtml(ord, valgt, forslag = false) {
+    const forslagHtml = forslag ? ` <span class="hvem-skjult">${SMAA_TEKSTER.forslag}</span>` : "";
+    return `<button type="button" class="keyword-chip ord-chip${forslag ? " ord-chip--forslag" : ""}" data-ord="${escapeHtml(ord)}" aria-pressed="${valgt ? "true" : "false"}">${escapeHtml(ord)}${forslagHtml}</button>`;
 }
 
 /*---- Svaret med to knapper, når hun har valgt færre end anbefalet (3.2, 4.2 og "Fjern det" i 4.5) ----*/
@@ -487,18 +489,25 @@ function showOrdKortBoble(boble, ctx, onNext, onExit) {
     const kendte = boble.grupper ? boble.grupper.flatMap((g) => g.ord) : boble.ord;
     const valgte = new Set(ctx.prefill?.valgte || []);
     const egne = [...valgte].filter((ord) => !kendte.includes(ord));
+    /*---- 4.2: har hun været i "Sådan lyder din praksis" først, står hendes ord over kortene, og træk med samme ord er forslag (ctx.fraStemme fra motoren) ----*/
+    const fraStemme = ctx.fraStemme;
+    const erForslag = (ord) => Boolean(fraStemme?.forslag.includes(ord.toLowerCase()));
+    const stemmeHtml = fraStemme
+        ? `<div class="hvem-fra-stemme"><p>${fraStemme.intro}</p><p class="hvem-hjaelpelinje">${escapeHtml(fraStemme.linje)}</p></div>`
+        : "";
 
     const listeHtml = boble.grupper
         ? boble.grupper.map((g) => `
             <div class="hvem-ordgruppe">
                 <h3 class="section-subheading">${g.titel}</h3>
                 <p>${g.tekst}</p>
-                <div class="keyword-list">${g.ord.map((ord) => chipHtml(ord, valgte.has(ord))).join("")}</div>
+                <div class="keyword-list">${g.ord.map((ord) => chipHtml(ord, valgte.has(ord), erForslag(ord))).join("")}</div>
             </div>`).join("")
         : `<div class="keyword-list">${boble.ord.map((ord) => chipHtml(ord, valgte.has(ord))).join("")}</div>`;
 
     const bodyHtml = `
         ${headerHtml(boble, ctx)}
+        ${stemmeHtml}
         ${listeHtml}
         <div class="keyword-list" id="egne-ord">${egne.map((ord) => chipHtml(ord, true)).join("")}</div>
         <label class="section-subheading hvem-felt-label" for="eget-ord">${boble.egetOrd}</label>
@@ -760,7 +769,7 @@ function showOevelseBoble(boble, ctx, onNext, onExit) {
         return `
             <fieldset class="eftersyn-spoergsmaal">
                 <legend>${del.label}</legend>
-                <div class="keyword-list">${del.options.map((o) => `<button type="button" class="keyword-chip ord-chip" data-oevelse-valg="${del.id}" data-vaerdi="${o.id}" aria-pressed="${svar[del.id] === o.id}">${o.text}</button>`).join("")}</div>
+                <div class="keyword-list${del.lodret ? " hvem-valg-lodret" : ""}">${del.options.map((o) => `<button type="button" class="keyword-chip ord-chip" data-oevelse-valg="${del.id}" data-vaerdi="${o.id}" aria-pressed="${svar[del.id] === o.id}">${o.text}</button>`).join("")}</div>
                 <div data-respons-for="${del.id}" role="status"></div>
             </fieldset>`;
     };

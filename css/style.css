@@ -3371,6 +3371,35 @@ h3.contrast-level--stor {
   }
 }
 
+/*---- 5.5: lange valg står under hinanden, og teksten må brydes over flere linjer (vigtigt på mobil) ----*/
+.hvem-valg-lodret {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.hvem-valg-lodret .keyword-chip {
+  white-space: normal;
+  text-align: left;
+  border-radius: 16px;
+}
+
+/*---- 4.2 og 4.4: det, der kommer fra "Sådan lyder din praksis" ----*/
+.hvem-fra-stemme {
+  margin: 12px 0;
+}
+.hvem-fra-stemme p {
+  margin: 0 0 4px;
+}
+
+.hvem-fra-stemme-hint p {
+  margin: 0 0 4px;
+}
+
+/*---- 4.2: et træk, der er foreslået ud fra hendes ord (ikke valgt - hun vælger selv) ----*/
+.ord-chip--forslag {
+  border-style: dashed;
+  border-width: 2px;
+}
+
 #site-header {
   position: relative;
   z-index: 100;

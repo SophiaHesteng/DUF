@@ -52,8 +52,9 @@ export const grupper = [
                 href: "hvem-er-du.html"
             },
             {
-                id: "tone-of-voice",
-                titel: "Tone of voice",
+                /*---- id = det kommende rums side-id (saadan-lyder-din-praksis.html), så "✓ Gennemført" virker, når rummet er bygget. Hed "tone-of-voice" før 2026-12-01 ----*/
+                id: "saadan-lyder-din-praksis",
+                titel: "Sådan lyder din praksis",
                 beskrivelse: "Hvordan din praksis skal lyde, når du skriver og taler om den.",
                 href: null
             },

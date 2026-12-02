@@ -724,6 +724,11 @@ export const BOBLER = {
         ],
         egetOrd: "Mit eget ord",
         hjaelpelinje: "Vælg det, der passer til din praksis – ikke det, der lyder mest attraktivt.",
+        /*---- Vises kun, når hun har været i "Sådan lyder din praksis" først (der findes `toneOrd`, se hentToneOrd() i motoren). {ord} = hendes ord med " · " imellem. Træk med samme ord som et af hendes er markeret som forslag ----*/
+        fraStemme: {
+            intro: "Du har fundet ud af, hvordan din praksis lyder. Nu ser vi på, hvordan den opleves som helhed.",
+            linje: "Sådan lyder din praksis: {ord}"
+        },
         anbefaletMin: 3,
         faerre: {
             tekst: "Du har valgt {antal}. Vi anbefaler tre, men to ærlige træk er bedre end tre, hvor det sidste er valgt for at nå antallet. Vil du kigge lidt mere, eller fortsætte med dem, du har?",
@@ -761,6 +766,8 @@ export const BOBLER = {
             { id: "saadan", rows: 2, label: "Sådan" },
             { id: "ikkeSaadan", rows: 2, label: "Ikke sådan" }
         ],
+        /*---- Vises kun, når et af hendes ord fra "Sådan lyder din praksis" er det samme som trækket: dets "sådan / ikke sådan" om sprog, i lille, grå skrift under felterne ----*/
+        fraStemme: { saadan: "Sådan lyder det:", ikkeSaadan: "Sådan lyder det ikke:" },
         /*---- Samme regel som 3.4 (Heidi 2026-11-30): "Videre" kræver mindst ét felt. Springer hun over, gemmes trækket uden "sådan / ikke sådan", og 4.6 viser `manglerTekst` ----*/
         kraeverTekst: true,
         springOver: { tekst: "Jeg springer dette over for nu" },
@@ -798,7 +805,7 @@ export const BOBLER = {
         },
         guideLine: "Du skal ikke være en anden. Din praksis skal bare kunne mærkes.",
         guideAvatar: "Heidi",
-        seOgsaa: { maal: "tone-of-voice", tekst: "Hvordan din brandpersonlighed bliver til ord, der lyder som din praksis." },
+        seOgsaa: { maal: "saadan-lyder-din-praksis", tekst: "Hvordan din brandpersonlighed bliver til ord, der lyder som din praksis." },
         ideBank: { tekst: "Er der et af dine træk, du gerne vil kunne se i et navn eller et slogan? Læg det i idé-banken." },
         nextButtonText: "Videre",
         next: "5.1" /* Modul 5 (Selektiv med kritik) - eller tilbage til 6.5/7.1, hvis hun er hoppet hertil for at rette */
@@ -926,17 +933,18 @@ export const BOBLER = {
         /*---- Øvelsens dele i rækkefølge. `tekst` = fritekstfelt, `valg` = ét valg blandt `options` (et valg kan have et `response`). Id'erne er felterne i `feedbackOevelse` ----*/
         dele: [
             { id: "sagt", type: "tekst", label: "Hvad blev der sagt?" },
+            /*---- Rettet 2026-12-02 efter test: samme ord som de tre kategorier i 5.4. Id'erne er uændrede. `lodret`: valgene står under hinanden, fordi teksterne er lange ----*/
             {
-                id: "hvem", type: "valg", label: "Hvem kom det fra?",
+                id: "hvem", type: "valg", label: "Hvad slags feedback var det?", lodret: true,
                 options: [
-                    { id: "udvikle", text: "Kan hjælpe mig med at udvikle" },
-                    { id: "klientOplevelse", text: "Klientens oplevelse" },
-                    { id: "ikkeBetydning", text: "Har ikke reel betydning" }
+                    { id: "udvikle", text: "Kritik, der kan hjælpe mig med at udvikle min praksis" },
+                    { id: "klientOplevelse", text: "Feedback om klientens oplevelse" },
+                    { id: "ikkeBetydning", text: "En mening, jeg ikke behøver lade styre mine valg" }
                 ]
             },
             { id: "laere", type: "tekst", label: "Hvad kan jeg lære af det?" },
             {
-                id: "goer", type: "valg", label: "Hvad gør jeg?",
+                id: "goer", type: "valg", label: "Hvad gør jeg?", lodret: true,
                 options: [
                     { id: "aendrer", text: "Jeg ændrer noget" },
                     { id: "tagMed", text: "Jeg tager det med mig, men ændrer ikke noget lige nu", response: "Det er et helt gyldigt valg. Du har lyttet. Det er nok." },
@@ -1198,7 +1206,7 @@ export const BOBLER = {
         heading: "Hvor går du hen nu?",
         paragraphs: ["Det, du har lavet her, hænger sammen med de andre rum om branding:"],
         list: [
-            "<strong>Tone of voice</strong> – din brandpersonlighed er det naturlige udgangspunkt for, hvordan din praksis skal lyde.",
+            "<strong>Sådan lyder din praksis</strong> – din brandpersonlighed er det naturlige udgangspunkt for, hvordan din praksis skal lyde.",
             "<strong>Din værdi og plads på markedet</strong> – dit hvorfor kan hjælpe dig med at formulere den metode og det budskab, der gør det tydeligere, hvad din praksis står for.",
             "<strong>Hvem kan du bedst hjælpe?</strong> – dine værdier kan vise, hvem du helst vil arbejde med."
         ],
@@ -1261,6 +1269,8 @@ export const SMAA_TEKSTER = {
     videreKraeverTekst: "Skriv i mindst ét af felterne for at gå videre.",
     /*---- 6.2: når "Hold den op" er grå ----*/
     beslutningKraever: "Vælg en beslutning, og skriv kort om den, for at gå videre.",
+    /*---- Skærmlæser-tekst ved et træk i 4.2, der er foreslået ud fra hendes ord fra "Sådan lyder din praksis" ----*/
+    forslag: "(forslag)",
     /*---- 6.3: når "Hvad viser det?" er grå ----*/
     afproevningKraever: "Svar ved alle kortene for at gå videre.",
     /*---- Status-mærket på delene i 7.1 og 7.4 ----*/
