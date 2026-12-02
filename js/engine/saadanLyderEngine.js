@@ -1,5 +1,5 @@
 import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation, setRumNavn } from "./saadanLyderUi.js";
-import { velkomst, udgang, moduler, BOBLER, RUM_NAVN, RECAP, ORDLISTE, TEKSTPROEVER } from "../data/saadanLyder.js";
+import { velkomst, udgang, moduler, BOBLER, RUM_NAVN, RECAP, ORDLISTE, TEKSTPROEVER, INVITATIONER, SAELGER_UDTRYK, LOEFTE_ORD, SITUATIONER, ARENA_NOTAT } from "../data/saadanLyder.js";
 import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, getSideOutput } from "../storage/storage.js";
 import { hentBrandingUdgangspunkt, gemErfaring, ERFARING } from "../storage/brandingUdgangspunkt.js";
 import { BRANDING_HUB } from "./brandingExit.js";
@@ -65,7 +65,30 @@ async function hentBilleder() {
     }
 }
 
-/*---- Gentagne bobler (2.3, 2.6) har id'er som "2.3-1": grund-boblen + nummeret på trækket/ordet. Andre id'er med bindestreg ("1.3-formelt") findes direkte i BOBLER ----*/
+/*---- Arena-notatet fra Hvem er du (vises i 4.3 ved "kritisk kommentar"): det endelige resultat, ellers den gemte plads. Kun linjer med tekst ----*/
+async function hentArenaNotat() {
+    const rens = (notat) => ARENA_NOTAT.linjer
+        .map((l) => ({ label: l.label, tekst: String(notat?.[l.id] ?? "").trim() }))
+        .filter((l) => l.tekst);
+    try {
+        const fraResultat = rens((await getSideOutput(HVEM_ER_DU_ID))?.data?.arenaNotat);
+        if (fraResultat.length) return fraResultat;
+    } catch {
+        /* prøv den gemte plads */
+    }
+    try {
+        return rens((await getSidePosition(HVEM_ER_DU_ID))?.position?.svar?.arenaNotat);
+    } catch {
+        return [];
+    }
+}
+
+/*---- PLADS TIL SENERE: målgruppens egne ord fra "Hvem kan du bedst hjælpe?" (3.2). Rummet findes ikke endnu, så listen er altid tom, og 3.2 viser felterne. Når rummet er bygget, så læs dets ord her (fx getSideOutput("hvem-kan-du-hjaelpe")?.data.<feltnavn>) og returnér en liste af ord - så skifter 3.2 selv til at vise dem som valg ----*/
+async function hentMaalgruppeOrd() {
+    return [];
+}
+
+/*---- Gentagne bobler (2.3, 2.6, 4.3) har id'er som "2.3-1": grund-boblen + nummeret på trækket/ordet. Andre id'er med bindestreg ("1.3-formelt") findes direkte i BOBLER ----*/
 function grundId(id) {
     return BOBLER[id] ? id : String(id).replace(/-\d+$/, "");
 }
@@ -86,6 +109,21 @@ function smaa(ord) {
     return String(ord ?? "").trim().toLowerCase();
 }
 
+/*---- Findes ordet i listen (uden forskel på store og små bogstaver)? ----*/
+function harOrd(liste, ord) {
+    return (liste || []).some((o) => smaa(o) === smaa(ord));
+}
+
+/*---- Fjerner tomme ord og dubletter (det første beholdes, med sin stavemåde) ----*/
+function unikkeOrd(liste) {
+    const ud = [];
+    (liste || []).forEach((o) => {
+        const ren = String(o ?? "").trim();
+        if (ren && !harOrd(ud, ren)) ud.push(ren);
+    });
+    return ud;
+}
+
 /*----------------------------------------------------------------------------
  * Motor for det uddybende rum "Sådan lyder din praksis" (Branding, BRA-TONE-001).
  *
@@ -101,7 +139,10 @@ function smaa(ord) {
  *     der igen, når hun går frem.
  *   - Svarene gemmes efter hver boble (gemPosition()), så hun kan holde pause.
  *   - Hop med retur: `this.svar.retur` er en stak af { til, fra }. "Justér et
- *     ord" i 2.7 sender til ordets boble (2.3 eller 2.6) og tilbage til 2.7.
+ *     ord" i 2.7 sender til ordets boble (2.3 eller 2.6) og tilbage til 2.7,
+ *     og "Skriv den om" i 4.4 til situationens 4.3 og tilbage til 4.4.
+ *   - Ordene i Modul 3 (`ordPasser[]`, `ordUndgaa[]`) samles af opdaterOrd()
+ *     fra flere bobler (3.1, 3.2, 3.4, 3.5) plus hendes rettelser i 3.6.
  *
  * HVAD STYRER HVAD:
  *   - Eftersyn eller hele vejen: `harStemme` (1.4). "beskrevet"/"ufaerdig" →
@@ -127,6 +168,8 @@ export class SaadanLyderEngine {
     /*---- Fra andre rum, læst frisk ved start (kun til visning, ikke gemt i svarene) ----*/
     billeder = { ord: [], stil: "" };
     vaeretIHvemErDu = false;
+    arenaNotat = [];
+    maalgruppeOrd = [];
 
     async start() {
         setRumNavn(RUM_NAVN);
@@ -136,6 +179,8 @@ export class SaadanLyderEngine {
         this.fraBranding = params.get("fra") === "velkommen-branding";
         this.billeder = await hentBilleder();
         this.vaeretIHvemErDu = await harVaeretIHvemErDu();
+        this.arenaNotat = await hentArenaNotat();
+        this.maalgruppeOrd = await hentMaalgruppeOrd();
 
         let gemt = null;
         try {
@@ -281,6 +326,39 @@ export class SaadanLyderEngine {
         return this.svar.valgteOrd || [];
     }
 
+    /*---- Situationerne i 4.2: nystartede får "spørger, hvad du tilbyder" og "starter din praksis" i stedet for sms og aflysning ----*/
+    situationerTilValg() {
+        const nystartet = this.erNystartet();
+        return SITUATIONER.filter((s) => (nystartet ? !s.ikkeNystartet : !s.nystartet));
+    }
+
+    /*---- De situationer, hun har valgt i 4.2, i den rækkefølge de står i listen ----*/
+    valgteSituationer() {
+        const valgte = this.svar.situationer || [];
+        return SITUATIONER.filter((s) => valgte.includes(s.id));
+    }
+
+    /*---- Ordene i Modul 3, før hendes rettelser i 3.6: hendes egne fra 3.1, klienternes ord (3.2), de sælger-agtige udtryk (3.4) og løfte-ordene (3.5) ----*/
+    ordKilder() {
+        const s = this.svar;
+        const passer = [...(s.ordPasserEgne || []), ...(s.klientOrd || []).map((o) => o.ord)];
+        const undgaa = [
+            ...(s.ordUndgaaEgne || []),
+            ...(s.invitation?.saelgerUdtryk || []),
+            ...(s.loefteOrdTilfoejet ? LOEFTE_ORD : [])
+        ];
+        return { passer: unikkeOrd(passer), undgaa: unikkeOrd(undgaa) };
+    }
+
+    /*---- `ordPasser[]` og `ordUndgaa[]` (navnene fra manuskriptet): kilderne + det, hun har tilføjet i 3.6, minus det, hun har slettet dér. Bygges igen efter hver boble, så en ændring i fx 3.4 slår igennem, uden at hendes rettelser i 3.6 forsvinder ----*/
+    opdaterOrd() {
+        const kilder = this.ordKilder();
+        const r = this.svar.ordRettelser || {};
+        const ret = (liste, tilfoejet = [], fjernet = []) => unikkeOrd([...liste, ...tilfoejet]).filter((o) => !harOrd(fjernet, o));
+        this.svar.ordPasser = ret(kilder.passer, r.tilfoejetPasser, r.fjernetPasser);
+        this.svar.ordUndgaa = ret(kilder.undgaa, r.tilfoejetUndgaa, r.fjernetUndgaa);
+    }
+
     /*---- Indholdet, som det skal vises lige nu: nystartet-udgaver lagt oven på, og bobler, hvis tekst afhænger af tidligere svar ----*/
     resolveContent(id) {
         const base = BOBLER[grundId(id)];
@@ -304,6 +382,22 @@ export class SaadanLyderEngine {
                 if (this.vaeretIHvemErDu) delete boble.seOgsaa;
                 break;
 
+            /*---- 3.2: findes målgruppens ord, vælger hun blandt dem (og skiltet om "Hvem kan du bedst hjælpe?" forsvinder). Ellers skriver hun selv ----*/
+            case "3.2":
+                if (this.maalgruppeOrd.length) {
+                    Object.assign(boble, structuredClone(base.medMaalgruppe));
+                    delete boble.seOgsaa;
+                }
+                break;
+
+            /*---- 3.3: "Det ved jeg ikke endnu" står øverst for nystartede ----*/
+            case "3.3":
+                if (nystartet) {
+                    const foerst = boble.options.find((o) => o.id === base.foersteForNystartet);
+                    boble.options = [foerst, ...boble.options.filter((o) => o !== foerst)];
+                }
+                break;
+
             default:
                 break;
         }
@@ -316,16 +410,19 @@ export class SaadanLyderEngine {
     /*---- Trækkene (2.3) eller de nye ord (2.6), som de gentagne bobler hører til - altid med `navn` ----*/
     listeFor(gentages) {
         if (gentages === "traek") return this.personlighed().map((p) => ({ ...p, navn: p.traek }));
+        if (gentages === "situation") return this.valgteSituationer().map((s) => ({ ...s, navn: s.titel }));
         return this.nyeOrd().map((o) => ({ ...o, navn: o.ord }));
     }
 
     /*---- Sætter navnet ind i én gentaget boble. Eksemplet står kun i den første - og ikke, når hun hopper ind fra 2.7 for at rette et ord (så er hun ikke i en kø) ----*/
     tilpasGentaget(boble, nummer) {
-        const navn = this.listeFor(boble.gentages)[nummer]?.navn ?? "";
+        const emne = this.listeFor(boble.gentages)[nummer] || {};
+        const navn = emne.navn ?? "";
         const erFoerste = Boolean(this.sequenceQueue) && nummer === 0;
 
         boble.heading = boble.heading.replace(/\{navn\}/g, escapeHtml(navn));
-        boble.paragraphs = boble.paragraphs.map((p) => p.replace(/\{navn\}/g, escapeHtml(navn)));
+        /*---- {hjaelp} (4.3) er situationens hjælpelinje fra datafilen - ikke brugertekst, så den sættes ind, som den er ----*/
+        boble.paragraphs = boble.paragraphs.map((p) => p.replace(/\{navn\}/g, escapeHtml(navn)).replace(/\{hjaelp\}/g, emne.hjaelp ?? ""));
         if (boble.eksempel?.kunFoerste && !erFoerste) delete boble.eksempel;
     }
 
@@ -377,6 +474,38 @@ export class SaadanLyderEngine {
             ctx.ord = this.ordMedBoble();
         }
 
+        /*---- Modul 3 ----*/
+        if (grund === "3.2" && boble.type === "ordValg") ctx.kort = this.maalgruppeOrd;
+
+        if (grund === "3.4") {
+            ctx.invitationer = INVITATIONER;
+            ctx.tjeklistePunkter = SAELGER_UDTRYK;
+        }
+
+        /*---- 3.6: hendes invitation og hendes valg om fagsprog som linjer under listerne ----*/
+        if (grund === "3.6") {
+            const fagsprog = BOBLER["3.3"].options.find((o) => o.id === this.svar.fagsprog);
+            const forklaring = this.svar.fagordForklaring;
+            ctx.ekstraLinjer = [
+                this.svar.invitation?.egenSaetning ? { label: boble.invitationLabel, tekst: this.svar.invitation.egenSaetning } : null,
+                fagsprog ? { label: BOBLER["3.3"].fagsprogLabel, tekst: fagsprog.kort } : null,
+                forklaring ? { label: BOBLER["3.3"].feltLabel, tekst: forklaring } : null
+            ].filter(Boolean);
+        }
+
+        /*---- Modul 4 ----*/
+        if (grund === "4.2") ctx.situationer = this.situationerTilValg();
+
+        /*---- 4.3: hendes ord fra Modul 2 i lille skrift. Hvem er du's arena-notat står øverst ved "kritisk kommentar", hvis det findes ----*/
+        if (grund === "4.3") {
+            const ord = (this.svar.toneOrd || []).map((t) => t.ord);
+            if (ord.length) ctx.fraStemme = [`${RECAP.dineOrd}: ${ord.join(" · ")}`];
+        }
+
+        if (grund === "4.4") {
+            ctx.tekster = this.valgteSituationer().map((s, i) => ({ id: s.id, nummer: i, titel: s.titel, tekst: this.svar.situationTekster?.[s.id] || "" }));
+        }
+
         return ctx;
     }
 
@@ -418,6 +547,23 @@ export class SaadanLyderEngine {
             const ord = this.nyeOrd()[nummerI(boble.id)]?.ord;
             return { felter: { ...(this.husk.ordTekster?.[ord] || {}) } };
         }
+        if (boble.gentages === "situation") {
+            const id = this.valgteSituationer()[nummerI(boble.id)]?.id;
+            return { felter: { tekst: this.husk.situationTekster?.[id] ?? "" } };
+        }
+
+        switch (grundId(boble.id)) {
+            case "3.1":
+                return { passer: this.husk.ordPasserEgne || [], undgaa: this.husk.ordUndgaaEgne || [] };
+            case "3.2":
+                if (boble.type === "ordValg") return { valgte: this.husk.klientOrdValgte || [] };
+                return { felter: { ...(this.husk.klientOrdFelter || {}) } };
+            /*---- 3.6 viser de samlede ord, som de står nu (kilder + hendes rettelser) ----*/
+            case "3.6":
+                return { passer: this.svar.ordPasser || [], undgaa: this.svar.ordUndgaa || [] };
+            default:
+                break;
+        }
 
         switch (boble.type) {
             case "choice":
@@ -438,6 +584,14 @@ export class SaadanLyderEngine {
                 return { valgte: this.husk.treOrd || [] };
             case "haengerSammen":
                 return { valgt: this.husk.retningOgOrd ?? null };
+            case "fagsprog":
+                return { valgt: this.husk.fagsprog ?? null, forklaring: this.husk.fagordForklaring ?? "" };
+            case "invitation":
+                return this.husk.invitation || {};
+            case "situationer":
+                return { valgte: this.husk.situationer || [], nojesMedEn: Boolean(this.husk.nojesMedEn) };
+            case "kunneDuHoere":
+                return this.husk.kunneDuHoere || {};
             default:
                 return {};
         }
@@ -456,6 +610,17 @@ export class SaadanLyderEngine {
             const harAllerede = this.beholdteTraek().map((o) => o.ord);
             if (harAllerede.length) recap.push({ label: RECAP.harAllerede, values: harAllerede });
         }
+
+        /*---- 3.1: hendes sætninger fra 1.6 - eller hendes tekst fra eftersynet ----*/
+        if (grundId(boble.id) === "3.1") {
+            const tekst = s.klientSaetninger || s.stemmeEftersyn?.tekstproeve || s.stemmeEftersyn?.beskrivelse;
+            if (tekst) recap.push({ label: RECAP.dinTekst, value: tekst });
+        }
+
+        /*---- 4.3 "kritisk kommentar": Hvem er du's arena-notat i en lille boks øverst ----*/
+        if (grundId(boble.id) === "4.3" && this.valgteSituationer()[nummerI(boble.id)]?.id === "kritik") {
+            recap.push(...this.arenaNotat.map((l) => ({ label: `${ARENA_NOTAT.overskrift} · ${l.label}`, value: l.tekst })));
+        }
         return recap;
     }
 
@@ -473,6 +638,51 @@ export class SaadanLyderEngine {
             const ord = this.nyeOrd()[nummerI(boble.id)]?.ord;
             if (ord) this.husk.ordTekster = { ...(this.husk.ordTekster || {}), [ord]: { ...raw.felter } };
             return;
+        }
+        /*---- 4.3: teksten gemmes pr. situations-id, så den følger situationen, også hvis hun vælger om i 4.2 ----*/
+        if (boble.gentages === "situation") {
+            const id = this.valgteSituationer()[nummerI(boble.id)]?.id;
+            if (!id) return;
+            this.svar.situationTekster = { ...(this.svar.situationTekster || {}), [id]: raw.felter.tekst };
+            this.husk.situationTekster = { ...(this.husk.situationTekster || {}), [id]: raw.felter.tekst };
+            return;
+        }
+
+        switch (grundId(boble.id)) {
+            /*---- 3.1: hendes egne ord i de to lister ----*/
+            case "3.1":
+                this.svar.ordPasserEgne = raw.lister.passer;
+                this.svar.ordUndgaaEgne = raw.lister.undgaa;
+                this.husk.ordPasserEgne = raw.lister.passer;
+                this.husk.ordUndgaaEgne = raw.lister.undgaa;
+                return;
+
+            /*---- 3.2: `klientOrd[]` ({ ord, kilde }). Nystartedes ord er et første bud ("foreloebigt") og står for sig i tone-briefen. "Spring over" gemmer ingen ord, men det, hun nåede at skrive, huskes ----*/
+            case "3.2": {
+                const kilde = this.erNystartet() ? "foreloebigt" : "hoert";
+                const ord = boble.type === "ordValg" ? raw.valgte : Object.values(raw.felter || {});
+                if (boble.type === "ordValg") this.husk.klientOrdValgte = raw.valgte;
+                else this.husk.klientOrdFelter = { ...raw.felter };
+                this.svar.klientOrd = raw.sprungetOver ? [] : unikkeOrd(ord).map((o) => ({ ord: o, kilde }));
+                this.svar.klientOrdSprunget = Boolean(raw.sprungetOver);
+                return;
+            }
+
+            /*---- 3.6: det, hun har slettet og tilføjet, gemmes som rettelser i forhold til kilderne (se opdaterOrd()) ----*/
+            case "3.6": {
+                const kilder = this.ordKilder();
+                const { passer, undgaa } = raw.lister;
+                this.svar.ordRettelser = {
+                    fjernetPasser: kilder.passer.filter((o) => !harOrd(passer, o)),
+                    tilfoejetPasser: passer.filter((o) => !harOrd(kilder.passer, o)),
+                    fjernetUndgaa: kilder.undgaa.filter((o) => !harOrd(undgaa, o)),
+                    tilfoejetUndgaa: undgaa.filter((o) => !harOrd(kilder.undgaa, o))
+                };
+                return;
+            }
+
+            default:
+                break;
         }
 
         switch (boble.type) {
@@ -519,6 +729,34 @@ export class SaadanLyderEngine {
             case "haengerSammen":
                 this.svar.retningOgOrd = raw.valg;
                 this.husk.retningOgOrd = raw.valg;
+                break;
+            /*---- 3.3: "Spring over" gemmer intet (delen står så som "ikke arbejdet med" i 6.3), men det, hun valgte og skrev, huskes ----*/
+            case "fagsprog":
+                this.husk.fagsprog = raw.optionId ?? null;
+                this.husk.fagordForklaring = raw.forklaring || "";
+                this.svar.fagsprog = raw.sprungetOver ? null : raw.optionId;
+                this.svar.fagordForklaring = raw.sprungetOver ? "" : (raw.forklaring || "");
+                break;
+            /*---- 3.4: `invitation` ({ valgtEksempel, egenSaetning, saelgerUdtryk[] }). Udtrykkene gemmes som tekst, så de kan stå på listen over ord, hun hellere vil undgå. De afkrydsede tæller også, hvis hun springer sætningen over ----*/
+            case "invitation": {
+                const udtryk = SAELGER_UDTRYK.filter((u) => raw.saelgerUdtryk.includes(u.id)).map((u) => u.tekst);
+                this.husk.invitation = { valgtEksempel: raw.valgtEksempel, egenSaetning: raw.egenSaetning };
+                this.svar.invitation = raw.sprungetOver
+                    ? { valgtEksempel: null, egenSaetning: "", saelgerUdtryk: udtryk, sprungetOver: true }
+                    : { valgtEksempel: raw.valgtEksempel, egenSaetning: raw.egenSaetning, saelgerUdtryk: udtryk };
+                break;
+            }
+            case "situationer":
+                this.svar.situationer = raw.valgte;
+                this.svar.nojesMedEn = raw.nojesMedEn;
+                this.husk.situationer = raw.valgte;
+                this.husk.nojesMedEn = raw.nojesMedEn;
+                break;
+            /*---- 4.4: `situationerLyderSomMig` (ja / enIkke) og evt. `situationTilHoejtlaesning` (situations-id), som bliver forslaget øverst i 5.2 ----*/
+            case "kunneDuHoere":
+                this.svar.situationerLyderSomMig = raw.valg === "ja" ? "ja" : "enIkke";
+                this.svar.situationTilHoejtlaesning = raw.handling === "tagMed" ? raw.situation : null;
+                this.husk.kunneDuHoere = { valg: raw.valg, situation: raw.situation ?? null };
                 break;
             default:
                 break;
@@ -580,10 +818,21 @@ export class SaadanLyderEngine {
                 if (raw.juster) this.hopMedRetur("2.7", grundId(raw.juster));
                 break;
 
+            /*---- 3.5: "Ja" lægger løfte-ordene på listen over ord, hun hellere vil undgå (via opdaterOrd()) ----*/
+            case "3.5":
+                this.svar.loefteOrdTilfoejet = raw.optionId === "ja";
+                break;
+
+            /*---- "Skriv den om": hun kommer tilbage til 4.4 bagefter ----*/
+            case "4.4":
+                if (raw.handling === "skrivOm") this.hopMedRetur("4.4", "4.3");
+                break;
+
             default:
                 break;
         }
         this.opdaterToneOrd();
+        this.opdaterOrd();
     }
 
     /*---- Hvor eftersynet eller hele vejen begynder efter 1.4/1.5 ----*/
@@ -618,6 +867,17 @@ export class SaadanLyderEngine {
 
             case "2.7":
                 return raw.juster || "3.1";
+
+            case "4.2": {
+                const ids = this.valgteSituationer().map((_, i) => `4.3-${i}`);
+                return { sekvens: ids, efter: "4.4" };
+            }
+
+            case "4.4": {
+                if (raw.handling !== "skrivOm") return "5.1";
+                const nummer = this.valgteSituationer().findIndex((s) => s.id === raw.situation);
+                return `4.3-${Math.max(nummer, 0)}`;
+            }
 
             default:
                 return null;

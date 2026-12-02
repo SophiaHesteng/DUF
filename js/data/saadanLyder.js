@@ -26,10 +26,17 @@
  *   tekstproever  - 2.4: tre knapper pr. tekstprøve
  *   treOrd        - 2.5: ordliste med forslag, højst tre ord i alt
  *   haengerSammen - 2.7: retning og ord side om side, med "Justér et ord"
+ *   ordLister     - 3.1, 3.6: to lister med egne ord-kort, der kan slettes og tilføjes
+ *   ordValg       - 3.2, når målgruppens ord findes (ikke endnu): vælg blandt ord-chips
+ *   fagsprog      - 3.3: ét valg med svar + et valgfrit felt + "Spring over"
+ *   invitation    - 3.4: vælg et eksempel, ret sætningen, tjekliste med sælger-udtryk
+ *   situationer   - 4.2: vælg to (eller én, efter "Jeg vil hellere nøjes med én")
+ *   kunneDuHoere  - 4.4: hendes tekster side om side og "Skriv den om" / "Jeg tager den med"
  *
- * GENTAGNE BOBLER: en boble med `gentages: "traek"` (2.3) eller
- * `gentages: "ord"` (2.6) vises én gang pr. træk/ord. Motoren giver dem
- * id'erne "2.3-0", "2.3-1" ... og sætter navnet ind, hvor der står {navn}.
+ * GENTAGNE BOBLER: en boble med `gentages: "traek"` (2.3), `gentages: "ord"`
+ * (2.6) eller `gentages: "situation"` (4.3) vises én gang pr. træk/ord/
+ * situation. Motoren giver dem id'erne "2.3-0", "2.3-1" ... og sætter navnet
+ * ind, hvor der står {navn} (og situationens hjælpelinje ved {hjaelp}).
  *
  * MANUSKRIPTETS NUMRE: boble-id'et er som regel det samme som i manuskriptet.
  * Hvor de er forskellige, står `manuskriptId` (fx "1.3-formelt" er "1.3a").
@@ -106,11 +113,54 @@ export const TEKSTPROEVER = [
     { id: "E", tekst: "Bare rolig – du skal ikke kunne noget som helst. Det er mig, der har øvet mig. Du skal bare møde op og ligge godt.", ord: ["humoristisk", "afslappet", "ligetil"] }
 ];
 
+/*---- 3.4: de tre måder at invitere på. Id'erne gemmes i `invitation.valgtEksempel` - ret kun teksterne ----*/
+export const INVITATIONER = [
+    { id: "glaeder", text: "Jeg glæder mig til at se dig. Find en tid, der passer dig, her." },
+    { id: "book", text: "Book din tid her. Første behandling varer 75 minutter." },
+    { id: "skriv", text: "Har du lyst til at prøve? Skriv til mig, så finder vi en tid sammen." }
+];
+
+/*---- 3.4: tjeklisten "Udtryk, der kan lyde sælger-agtige". Afkrydsede udtryk lægges på listen over ord, hun hellere vil undgå. Id'erne gemmes i browseren - ret kun teksterne ----*/
+export const SAELGER_UDTRYK = [
+    { id: "ledigeTider", tekst: "Kun 3 ledige tider tilbage!" },
+    { id: "bookNu", tekst: "Book nu, før det er for sent" },
+    { id: "kunIDag", tekst: "Tilbuddet gælder kun i dag" },
+    { id: "fortjener", tekst: "Du fortjener det!" },
+    { id: "livsforandrende", tekst: "Livsforandrende" }
+];
+
+/*---- 3.5: ordene, der lover for meget. Lægges på listen over ord, hun hellere vil undgå, hvis hun siger ja ----*/
+export const LOEFTE_ORD = ["helbrede", "kurere", "garanti", "virker altid"];
+
+/*---- 4.2-4.3: situationerne. `titel` er valget i 4.2 og overskriften i 4.3, `hjaelp` linjen, der hjælper hende i gang. `nystartet: true` = kun for nystartede; `ikkeNystartet: true` = erstattes af de to nystartede. Id'erne gemmes i `situationer[]` og `situationTekster` - ret kun teksterne ----*/
+export const SITUATIONER = [
+    { id: "forside", titel: "Teksten på forsiden af min hjemmeside", hjaelp: "Det er tit det første, en ny klient læser. Skriv et par linjer, der byder hende velkommen og fortæller, hvad hun kan finde hos dig." },
+    { id: "opslag", titel: "Et opslag på sociale medier", hjaelp: "Vælg noget, du kunne finde på at dele – en tanke, en lille hverdagsting fra din praksis, en ledig tid. Skriv det, som du ville skrive det." },
+    { id: "sms", titel: "En sms til en klient om hendes næste tid", hjaelp: "Kort og venligt. Hvordan ville du skrive det, så det lyder som dig – og ikke som en automatisk besked?", ikkeNystartet: true },
+    { id: "aflysning", titel: "En aflysning eller en ændring", hjaelp: "Det sker for alle. Hvordan kan du være ærlig og venlig på samme tid?", ikkeNystartet: true },
+    { id: "spoergerTilbud", titel: "En besked til en, der spørger, hvad du tilbyder", hjaelp: "Forestil dig, at en skriver til dig og spørger. Hvad svarer du – med dine egne ord?", nystartet: true },
+    { id: "starter", titel: "Et opslag om, at du starter din praksis", hjaelp: "Du åbner din praksis. Hvordan fortæller du det, så det lyder som dig?", nystartet: true },
+    { id: "kritik", titel: "Et svar på en kritisk kommentar", hjaelp: "Du behøver ikke være enig, og du behøver ikke forsvare dig. Hvordan svarer du roligt, så det stadig lyder som dig?" },
+    { id: "svaert", titel: "En besked til en klient, der har det svært", hjaelp: "Du ved, hvad du skal gøre – du gør det i dit rum. Skriv det, som du ville sige det, hvis hun sad over for dig." }
+];
+
+/*---- Arena-notatet fra Hvem er du (vises i 4.3 ved "kritisk kommentar"). Overskrifterne er de samme som i Hvem er du's 5.6 ----*/
+export const ARENA_NOTAT = {
+    overskrift: "Dit arena-notat",
+    linjer: [
+        { id: "lytterTil", label: "Jeg lytter til" },
+        { id: "ikkeStyre", label: "Jeg behøver ikke lade mig styre af" },
+        { id: "spoergerMig", label: "Når der kommer feedback, spørger jeg mig selv" }
+    ]
+};
+
 /*---- Overskrifterne på opsamlinger, der vises øverst på en skærm ----*/
 export const RECAP = {
     beskrivelse: "Din beskrivelse",
     retning: "Klienten skal sidde tilbage med",
-    harAllerede: "Du har allerede"
+    harAllerede: "Du har allerede",
+    dinTekst: "Det, du skrev",
+    dineOrd: "Dine ord"
 };
 
 /*---- Små tekster, der ikke står i manuskriptet ----*/
@@ -124,7 +174,14 @@ export const SMAA_TEKSTER = {
     /*---- Hendes "sådan / ikke sådan" fra Hvem er du i 2.2 og 2.3 ----*/
     saadan: "Sådan",
     ikkeSaadan: "Ikke sådan",
-    tilfoejOrd: "Tilføj"
+    tilfoejOrd: "Tilføj",
+    /*---- 3.1 og 3.6: skærmlæser-tekst på et ord-kort, der kan slettes ("Slet: lande") ----*/
+    sletOrd: "Slet",
+    ordListerKraever: "Skriv mindst ét ord i en af listerne for at gå videre.",
+    fagsprogKraever: "Vælg et svar for at gå videre.",
+    situationerKraever: "Vælg to situationer for at gå videre - eller tryk på \"Jeg vil hellere nøjes med én\".",
+    situationKraever: "Skriv mindst én linje for at gå videre.",
+    kunneDuHoereKraever: "Vælg et svar for at gå videre."
 };
 
 export const BOBLER = {
@@ -480,6 +537,208 @@ export const BOBLER = {
         answerKey: "retningOgOrd",
         nextButtonText: "Videre til dine ord",
         next: null /* motoren: 3.1 - eller ordets boble (2.3/2.6) og tilbage hertil ved "Justér et ord" */
+    },
+
+    /*---- Modul 3 — Dine ord (hele vejen) ----*/
+
+    "3.1": {
+        id: "3.1", modul: 3, type: "ordLister",
+        heading: "Ord med en ladning",
+        paragraphs: [
+            "Alle ord bærer en ladning. De giver en bestemt energi videre til den, der læser. Nogle ord åbner og løfter, så klienten slapper af og får lyst til at læse videre. Andre ord presser, tynger eller skaber afstand – også selvom de er pænt ment.",
+            "Det handler ikke om gode og dårlige ord. Det handler om, hvilken energi du gerne vil give videre fra din praksis. Kig på det, du skrev, og på de tekster, du selv møder hos andre. Hvilke ord har en ladning, der passer til dig – og hvilke vil du hellere undgå?",
+            "Der er ingen regler her. Skriver du langt, poetisk eller gentager du bestemte ord, er det en del af din stemme."
+        ],
+        /*---- De to lister med egne ord-kort. Id'erne "passer" og "undgaa" bruges af motoren - ret kun teksterne. `fold` = lille link, der kan foldes ud under listen ----*/
+        lister: [
+            { id: "passer", titel: "Ord med en ladning, der passer til min praksis", hjaelp: "Fx \"lande\", \"tag dig god tid\", \"nysgerrig\", \"sammen\"" },
+            {
+                id: "undgaa", titel: "Ord med en ladning, jeg hellere vil undgå", hjaelp: "Fx \"kæmpe med\", \"lider af\", \"du skal\", \"problem\", \"fastlåst\", \"desværre\"",
+                fold: {
+                    link: "Hvad kan en negativ ladning være?",
+                    tekst: "Det er ofte ord, der gør klienten mindre, end hun er (\"lider af\", \"kan ikke\"), ord, der presser (\"du skal\", \"nu\"), eller ord, der får det hele til at lyde tungere (\"kæmpe med\", \"problem\"). Mange bruger dem uden at tænke over det. Du må gerne bruge dem, hvis de passer til dig – men det er godt at vælge dem bevidst."
+                }
+            }
+        ],
+        feltLabel: "Skriv et ord eller en vending",
+        /*---- Mindst ét ord i én af listerne for at gå videre ----*/
+        kraeverOrd: true,
+        nextButtonText: "Videre",
+        next: "3.2"
+    },
+    "3.2": {
+        id: "3.2", modul: 3, type: "skriv",
+        heading: "Dine klienters ord",
+        paragraphs: [
+            "Når dine klienter fortæller, hvorfor de kommer, hvilke ord bruger de så? Ikke dine ord for det – deres. Det er gode ord at have med i dine tekster, for så kan en ny klient genkende sig selv, når hun læser."
+        ],
+        nystartet: {
+            paragraphs: [
+                "Tænk på de mennesker, du gerne vil hjælpe. Når de fortæller, hvad de slås med, hvilke ord tror du så, de bruger? Ikke fagets ord – deres. Det er et første bud, og det bliver skarpere, når du begynder at lytte til dem."
+            ]
+        },
+        /*---- Findes målgruppens egne ord (fra "Hvem kan du bedst hjælpe?", ikke bygget endnu), skifter motoren til denne udgave: hun vælger blandt ordene i stedet for at skrive dem. Se hentMaalgruppeOrd() i motoren ----*/
+        medMaalgruppe: {
+            type: "ordValg",
+            paragraphs: [
+                "Det her er de ord, du har hørt dine klienter bruge om det, de kommer med. Det er gode ord at have med i dine tekster – for så kan en ny klient genkende sig selv, når hun læser. Tryk på dem, du gerne vil bruge."
+            ]
+        },
+        fields: [
+            { id: "k1", kort: true, label: "Ord eller vending" },
+            { id: "k2", kort: true },
+            { id: "k3", kort: true },
+            { id: "k4", kort: true },
+            { id: "k5", kort: true }
+        ],
+        hjaelpelinje: "Klienternes egne ord kan godt have en tung ladning – fx \"stresset\" eller \"presset\". Det er helt i orden at bruge dem, når det er hendes beskrivelse af sig selv. Så føler hun sig forstået.",
+        kraeverTekst: true,
+        springOver: { tekst: "Spring over", somKnap: true },
+        /*---- Kun hvis målgruppens ord ikke findes (motoren fjerner skiltet ellers) ----*/
+        seOgsaa: { maal: "hvem-kan-du-hjaelpe", tekst: "Hvordan du finder ud af, hvem du bedst kan hjælpe – og lytter til, hvordan de selv taler." },
+        nextButtonText: "Videre",
+        next: "3.3"
+    },
+    "3.3": {
+        id: "3.3", modul: 3, type: "fagsprog",
+        heading: "Fagsprog",
+        paragraphs: [
+            "Fagsprog er hverken godt eller skidt. Det kommer an på, hvem du skriver til. Nogle klienter forventer fagets ord – de viser, at du ved, hvad du taler om. Andre falder fra, hvis de ikke forstår dem. Hvordan er det med dine klienter?"
+        ],
+        /*---- Id'erne gemmes i `fagsprog` - ret kun teksterne. `kort` er den korte udgave til opsamlingen i 3.6 og tone-briefen ----*/
+        options: [
+            { id: "ja", text: "De kender fagets ord og forventer dem", kort: "Jeg bruger fagets ord aktivt.", response: "Så brug dem aktivt. Det er en del af din stemme, og det skaber tillid hos dem, der ved, hvad de leder efter." },
+            { id: "afhaenger", text: "Det er forskelligt", kort: "Jeg bruger fagordet og forklarer det kort første gang.", response: "Så kan du bruge fagordet og forklare det kort første gang – fx \"zoneterapi, hvor jeg arbejder med punkter under fødderne\". Så føler ingen sig udenfor, og dem, der kender ordet, genkender det." },
+            { id: "nej", text: "De fleste kender dem ikke", kort: "Jeg siger det, som klienten selv ville sige det.", response: "Så sig det, som klienten selv ville sige det. Du må gerne nævne fagordet – men lad det ikke stå alene." },
+            { id: "vedIkke", text: "Det ved jeg ikke endnu", kort: "Jeg forklarer fagordene kort, indtil jeg ved, hvad mine klienter foretrækker.", response: "Det er helt fint. Start med at forklare kort, så er du dækket ind begge veje. Du finder hurtigt ud af, hvad dine klienter foretrækker." }
+        ],
+        /*---- For nystartede står "Det ved jeg ikke endnu" øverst ----*/
+        foersteForNystartet: "vedIkke",
+        feltLabel: "Et fagord, jeg bruger – og sådan forklarer jeg det",
+        feltValgfri: "Valgfrit",
+        springOver: { tekst: "Spring over" },
+        fagsprogLabel: "Fagsprog",
+        nextButtonText: "Videre",
+        next: "3.4"
+    },
+    "3.4": {
+        id: "3.4", modul: 3, type: "invitation",
+        heading: "Sådan inviterer din praksis",
+        paragraphs: [
+            "Det er helt i orden at sælge. Det er det, der gør, at klienten kan finde dig og få booket en tid. Spørgsmålet er ikke, <em>om</em> du inviterer – men hvordan det lyder, når din praksis gør det.",
+            "Her er den samme invitation på tre måder. Hvilken lyder mest som dig?"
+        ],
+        /*---- Selve eksemplerne står i INVITATIONER øverst i filen ----*/
+        ingenAfDem: "Ingen af dem",
+        feltLabel: "Sådan inviterer jeg",
+        feltHjaelp: "Én sætning med dine egne ord. Ret gerne i den.",
+        tjekliste: {
+            gemNoegle: "saadan-lyder-saelger-udtryk",
+            titel: "Udtryk, der kan lyde sælger-agtige",
+            intro: "Nogle udtryk bruger mange, når de sælger – men de kan give en klang af at være sælger, og den passer ikke til alle praksisser. Sæt kryds ved dem, der ikke passer til din. Så kommer de med på din liste over ord, du hellere vil undgå."
+        },
+        efterLinje: "At være tydelig om, hvordan man booker, er ikke pres. Det er service.",
+        springOver: { tekst: "Spring over" },
+        nextButtonText: "Videre",
+        next: "3.5"
+    },
+    "3.5": {
+        id: "3.5", modul: 3, type: "choice",
+        heading: "Ord, der lover for meget",
+        paragraphs: [
+            "En sidste ting om ord – og den er vigtig, men ikke farlig. Når man skriver om alternativ behandling, må man ikke love, at en behandling helbreder sygdom. Det gælder alle behandlere, og det er nemt at holde sig til, når man ved det.",
+            "Det handler om at beskrive, hvad du gør, og hvordan det er at komme hos dig – ikke om at love en virkning."
+        ],
+        list: [
+            "<em>Sådan:</em> \"Mange kommer hos mig for at finde ro i en travl hverdag.\"",
+            "<em>Ikke sådan:</em> \"Jeg kurerer stress.\""
+        ],
+        afterList: "Vil du lægge de ord, der lover for meget, på din liste over ord, du hellere vil undgå?",
+        /*---- "ja" lægger LOEFTE_ORD (øverst i filen) på listen. Ret kun teksterne ----*/
+        options: [
+            { id: "ja", text: "Ja, læg dem på min liste" },
+            { id: "nej", text: "Nej tak" }
+        ],
+        guideLine: "Du behøver ikke love store livsforandringer. Det er nok, at din klient kan mærke, hvem der er behandleren, hun kommer til.",
+        guideAvatar: "Marcus",
+        seOgsaa: { maal: "den-gode-praksis", tekst: "Det, du skal vide om regler og jura, når du driver din praksis." },
+        answerKey: "loefteOrd",
+        nextButtonText: "Videre",
+        next: "3.6"
+    },
+    "3.6": {
+        id: "3.6", modul: 3, type: "ordLister",
+        heading: "Dine ord samlet",
+        paragraphs: [
+            "Det her er dine ord. Ikke regler, du skal følge – men en lille ordbog over din stemme og den energi, du gerne vil give videre. Når du skriver, kan du kigge på den og mærke efter: lyder det her som mig?"
+        ],
+        /*---- To kolonner (under hinanden på smal skærm). Klienternes ord står med under "passer". Hendes invitation og hendes valg om fagsprog står som linjer under (motoren giver dem) ----*/
+        toKolonner: true,
+        lister: [
+            { id: "passer", titel: "Ord, der passer til min praksis" },
+            { id: "undgaa", titel: "Ord, jeg hellere vil undgå" }
+        ],
+        feltLabel: "Skriv et nyt ord",
+        invitationLabel: "Sådan inviterer jeg",
+        ideBank: { tekst: "Er der et ord her, der kunne blive til en overskrift eller en del af et navn? Læg det i idé-banken." },
+        nextButtonText: "Videre",
+        next: "4.1"
+    },
+
+    /*---- Modul 4 — Mød klienten, hvor hun er (hele vejen) ----*/
+
+    "4.1": {
+        id: "4.1", modul: 4, type: "text",
+        heading: "Samme stemme, forskellige rum",
+        paragraphs: [
+            "Du lyder ikke ens, når du skriver et glad opslag, og når du svarer en klient, der har det svært. Det skal du heller ikke. Det gør du allerede hver dag i dit rum: du møder hver klient, hvor hun er – og du er stadig dig.",
+            "Det er det samme, når du skriver. Din stemme er den samme. Det er bare lyden, der tilpasser sig situationen. Og du behøver ikke overveje hvert ord. Du ved godt, hvordan man møder et menneske."
+        ],
+        guideLine: "Stol på det, du allerede kan i rummet. Det virker også på skrift.",
+        guideAvatar: "Heidi",
+        nextButtonText: "Lad mig prøve",
+        next: "4.2"
+    },
+    "4.2": {
+        id: "4.2", modul: 4, type: "situationer",
+        heading: "Vælg to situationer",
+        paragraphs: ["Vælg to situationer, du gerne vil prøve din stemme af i. Tag gerne nogle, der er forskellige – eller dem, du synes er sværest."],
+        /*---- Selve situationerne står i SITUATIONER øverst i filen ----*/
+        antal: 2,
+        nojesLink: "Jeg vil hellere nøjes med én",
+        nextButtonText: "Videre",
+        next: null /* motoren viser én 4.3 pr. valgt situation og går så til 4.4 */
+    },
+    "4.3": {
+        id: "4.3", modul: 4, type: "skriv",
+        gentages: "situation",
+        /*---- Overskrift og første linje kommer fra situationen (SITUATIONER øverst i filen) ----*/
+        heading: "{navn}",
+        paragraphs: ["{hjaelp}"],
+        fields: [{ id: "tekst", rows: 5 }],
+        hjaelpelinje: "Det er helt fint at skrive bare én linje.",
+        /*---- "Videre" er aktiv, så snart der står noget i feltet ----*/
+        kraeverTekst: true,
+        nextButtonText: "Videre",
+        next: null /* styret af situations-køen; efter den sidste 4.4 */
+    },
+    "4.4": {
+        id: "4.4", modul: 4, type: "kunneDuHoere",
+        heading: "Kunne du høre dig selv?",
+        paragraphs: ["Du behøver ikke have skrevet perfekte tekster. Det vigtigste er, at du har prøvet din stemme af."],
+        spoergsmaalTo: "De lyder forskelligt – og det skal de. Kan du høre dig selv i begge?",
+        spoergsmaalEn: "Kan du høre dig selv i den?",
+        /*---- Id'erne "ja" og "ikkeHelt" bruges af motoren - ret kun teksterne. `textTo` bruges, når hun har skrevet to tekster ----*/
+        options: [
+            { id: "ja", text: "Ja, det er mig", response: "Så kan din stemme følge med, uanset hvor du skriver. Det er præcis det, det handler om." },
+            { id: "ikkeHelt", text: "Den lyder ikke helt som mig", textTo: "Den ene lyder ikke helt som mig", response: "Godt, du kan høre det." }
+        ],
+        hvilkenSpoergsmaal: "Hvilken?",
+        ikkeHeltSpoergsmaal: "Vil du skrive den om, eller tage den med og læse den højt om lidt – så kan du høre, hvor den skurrer?",
+        skrivOmKnap: "Skriv den om",
+        tagMedKnap: "Jeg tager den med",
+        nextButtonText: "Lad os læse højt",
+        next: null /* motoren: "Skriv den om" → situationens 4.3 og tilbage hertil; ellers 5.1 */
     },
 
     /*---- MIDLERTIDIG (fase 1 og 2 af byggeriet): vises i stedet for de bobler, der ikke er bygget endnu (Modul 3-6). Fjernes, når hele rummet er bygget. Knappen sender til Brandings vælg rum-side uden at markere rummet som gennemført ----*/

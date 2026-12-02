@@ -1,6 +1,7 @@
 import { activateFocusTrap } from "./accessibility.js";
 import { guideHtml } from "../components/guide.js";
 import { ideBankHintHtml } from "../components/ideBank.js";
+import { renderTjekliste } from "../components/tjekliste.js";
 import { SMAA_TEKSTER } from "../data/saadanLyder.js";
 /*---- Fælles med Hvem er du: rammen, de fælles skærme (tekst, valg, eftersyn, tekstfelter) og små hjælpere. De ligger i hvemErDuUi.js, så de to Branding-rum ikke har den samme kode to gange. Ret i dem dér, og tjek begge rum ----*/
 import {
@@ -481,6 +482,354 @@ function showHaengerSammenBoble(boble, ctx, onNext, onExit) {
     });
 }
 
+/*---- Modul 3 ----*/
+
+/*---- Et ord-kort, hun selv har skrevet. Et tryk sletter det (skærmlæsere hører "Slet: <ord>") ----*/
+function egetOrdKortHtml(ord) {
+    return `<button type="button" class="keyword-chip ord-chip lyder-ord-kort" data-slet-ord="${escapeHtml(ord)}" aria-label="${escapeHtml(`${SMAA_TEKSTER.sletOrd}: ${ord}`)}">${escapeHtml(ord)} <span aria-hidden="true">×</span></button>`;
+}
+
+/*---- type: "ordLister" - 3.1 og 3.6. To lister med egne ord-kort (`boble.lister`), hver med et felt og "Tilføj". Et tryk på et kort sletter det. `fold` på en liste giver et lille link, der kan foldes ud (<details>, samme stil som "Se et eksempel"). `toKolonner` (3.6) stiller listerne side om side. `kraeverOrd` (3.1): mindst ét ord i én af listerne. ctx.ekstraLinjer (3.6): invitation og fagsprog som linjer under.
+ * Svaret: { lister: { <liste.id>: [ord] } } ----*/
+function showOrdListerBoble(boble, ctx, onNext, onExit) {
+    const ord = {};
+    boble.lister.forEach((l) => { ord[l.id] = [...(ctx.prefill?.[l.id] || [])]; });
+
+    const listeHtml = (l) => `
+        <section class="lyder-ordliste" data-liste="${l.id}">
+            <h3 class="section-subheading">${l.titel}</h3>
+            ${l.hjaelp ? `<p class="hvem-hjaelpelinje">${l.hjaelp}</p>` : ""}
+            <div class="keyword-list" data-kort-for="${l.id}">${ord[l.id].map(egetOrdKortHtml).join("")}</div>
+            <label class="hvem-skjult" for="nyt-ord-${l.id}">${boble.feltLabel}: ${l.titel}</label>
+            <div class="idebank-raekke">
+                <input type="text" id="nyt-ord-${l.id}" class="text-input" placeholder="${escapeHtml(boble.feltLabel)}">
+                <button type="button" class="btn btn--slim btn--outline-green" data-tilfoej="${l.id}">${SMAA_TEKSTER.tilfoejOrd}</button>
+            </div>
+            ${l.fold ? `
+                <details class="hvem-eksempel">
+                    <summary>${l.fold.link}</summary>
+                    <div class="hvem-eksempel-indhold"><p>${l.fold.tekst}</p></div>
+                </details>` : ""}
+        </section>`;
+
+    const ekstra = (ctx.ekstraLinjer || []).map((l) => `<p><strong>${l.label}:</strong> ${brugerTekstHtml(l.tekst)}</p>`).join("");
+    const lister = boble.lister.map(listeHtml).join("");
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        ${boble.toKolonner ? `<div class="lyder-side-om-side">${lister}</div>` : lister}
+        ${ekstra ? `<div class="lyder-ekstra-linjer">${ekstra}</div>` : ""}
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: videreKnapHtml(boble.nextButtonText, "ordlister-forklaring", SMAA_TEKSTER.ordListerKraever) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const opdater = () => laasKnap(next, Boolean(boble.kraeverOrd) && !boble.lister.some((l) => ord[l.id].length), "ordlister-forklaring");
+
+    const bindSlet = (kort, listeId) => kort.addEventListener("click", () => {
+        const liste = kort.closest("[data-kort-for]");
+        ord[listeId] = ord[listeId].filter((o) => o !== kort.dataset.sletOrd);
+        kort.remove();
+        /*---- Fokus flyttes til feltet, så tastatur-brugere ikke mister deres plads, når kortet forsvinder ----*/
+        (liste.querySelector("[data-slet-ord]") || document.querySelector(`#nyt-ord-${listeId}`)).focus();
+        opdater();
+    });
+
+    boble.lister.forEach((l) => {
+        const felt = document.querySelector(`#nyt-ord-${l.id}`);
+        const kortListe = document.querySelector(`[data-kort-for="${l.id}"]`);
+        kortListe.querySelectorAll("[data-slet-ord]").forEach((k) => bindSlet(k, l.id));
+
+        const tilfoej = () => {
+            const nyt = felt.value.trim();
+            if (!nyt) return;
+            if (!ord[l.id].some((o) => o.toLowerCase() === nyt.toLowerCase())) {
+                ord[l.id].push(nyt);
+                kortListe.insertAdjacentHTML("beforeend", egetOrdKortHtml(nyt));
+                bindSlet(kortListe.lastElementChild, l.id);
+            }
+            felt.value = "";
+            felt.focus();
+            opdater();
+        };
+        document.querySelector(`[data-tilfoej="${l.id}"]`).addEventListener("click", tilfoej);
+        felt.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                tilfoej();
+            }
+        });
+    });
+    opdater();
+
+    next.addEventListener("click", () => {
+        if (erLaast(next)) return;
+        /*---- Et ord, hun har skrevet i feltet uden at trykke "Tilføj", kommer også med ----*/
+        boble.lister.forEach((l) => {
+            const rest = document.querySelector(`#nyt-ord-${l.id}`).value.trim();
+            if (rest && !ord[l.id].some((o) => o.toLowerCase() === rest.toLowerCase())) ord[l.id].push(rest);
+        });
+        onNext({ lister: { ...ord } });
+    });
+}
+
+/*---- type: "ordValg" - 3.2, når målgruppens egne ord findes (fra "Hvem kan du bedst hjælpe?", ikke bygget endnu). Hun trykker på de ord, hun vil bruge. "Spring over" går videre uden ord.
+ * Svaret: { valgte: [ord], sprungetOver } ----*/
+function showOrdValgBoble(boble, ctx, onNext, onExit) {
+    const foer = new Set(ctx.prefill?.valgte || []);
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="keyword-list">${(ctx.kort || []).map((o) => chipHtml(o, foer.has(o))).join("")}</div>
+        ${boble.hjaelpelinje ? `<p class="hvem-hjaelpelinje">${boble.hjaelpelinje}</p>` : ""}
+        ${footerHtml(boble)}
+    `;
+    const spring = `<button type="button" class="btn btn--regular btn--outline-green" data-spring-over>${boble.springOver.tekst}</button>`;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: spring + nextButtonHtml(boble) }, onExit);
+
+    const chips = [...document.querySelectorAll("[data-ord]")];
+    const valgte = () => chips.filter((c) => c.getAttribute("aria-pressed") === "true").map((c) => c.dataset.ord);
+    const next = document.querySelector("#next-button");
+    const opdater = () => { next.disabled = valgte().length === 0; };
+    chips.forEach((c) => c.addEventListener("click", () => {
+        c.setAttribute("aria-pressed", String(c.getAttribute("aria-pressed") !== "true"));
+        opdater();
+    }));
+    opdater();
+
+    next.addEventListener("click", () => onNext({ valgte: valgte() }));
+    document.querySelector("[data-spring-over]").addEventListener("click", () => onNext({ valgte: valgte(), sprungetOver: true }));
+}
+
+/*---- type: "fagsprog" - 3.3. Ét valg; svaret står lige under det kort, hun trykkede på. Under valgene et valgfrit felt. "Videre" kræver et valg; "Spring over" går videre uden at gemme noget.
+ * Svaret: { optionId, forklaring, sprungetOver } ----*/
+function showFagsprogBoble(boble, ctx, onNext, onExit) {
+    let valgt = boble.options.find((o) => o.id === ctx.prefill?.valgt) || null;
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="choice-list">${boble.options.map((o) => kortHtml(o, o === valgt)).join("")}</div>
+        <div id="fagsprog-respons"></div>
+        <label class="section-subheading hvem-felt-label" for="fagord-felt">${boble.feltLabel}</label>
+        <p class="hvem-hjaelpelinje hvem-felt-hjaelp">${boble.feltValgfri}</p>
+        <textarea id="fagord-felt" class="text-input" rows="2">${escapeHtml(ctx.prefill?.forklaring || "")}</textarea>
+        ${footerHtml(boble)}
+    `;
+    const spring = `<button type="button" class="btn btn--regular btn--outline-green" data-spring-over>${boble.springOver.tekst}</button>`;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: spring + videreKnapHtml(boble.nextButtonText, "fagsprog-forklaring", SMAA_TEKSTER.fagsprogKraever) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const respons = document.querySelector("#fagsprog-respons");
+    const felt = document.querySelector("#fagord-felt");
+    const kort = [...document.querySelectorAll("[data-option-id]")];
+
+    const vaelg = (knap) => {
+        valgt = boble.options.find((o) => o.id === knap.dataset.optionId);
+        kort.forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+        knap.after(respons);
+        respons.innerHTML = `<div class="panel" role="status"><p>${valgt.response}</p></div>`;
+        laasKnap(next, false);
+    };
+    kort.forEach((knap) => knap.addEventListener("click", () => vaelg(knap)));
+    laasKnap(next, !valgt, "fagsprog-forklaring");
+    if (valgt) vaelg(kort.find((k) => k.dataset.optionId === valgt.id));
+
+    next.addEventListener("click", () => {
+        if (erLaast(next)) return;
+        onNext({ optionId: valgt.id, forklaring: felt.value.trim() });
+    });
+    document.querySelector("[data-spring-over]").addEventListener("click", () => onNext({ optionId: valgt?.id ?? null, forklaring: felt.value.trim(), sprungetOver: true }));
+}
+
+/*---- type: "invitation" - 3.4. Tre eksempler (eller "Ingen af dem"); det valgte sættes ind i feltet "Sådan inviterer jeg", så hun kan rette i det - men kun hvis feltet er tomt eller stadig er et uændret eksempel, så hendes egen tekst aldrig overskrives. Derefter tjeklisten med sælger-agtige udtryk (js/components/tjekliste.js, uden mail-knap).
+ * Svaret: { valgtEksempel, egenSaetning, saelgerUdtryk: [punkt-id], sprungetOver } ----*/
+function showInvitationBoble(boble, ctx, onNext, onExit) {
+    const eksempler = [...(ctx.invitationer || []), { id: "ingen", text: boble.ingenAfDem }];
+    let valgt = ctx.prefill?.valgtEksempel ?? null;
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="choice-list">${eksempler.map((e) => kortHtml(e, e.id === valgt)).join("")}</div>
+        <label class="section-subheading hvem-felt-label" for="invitation-felt">${boble.feltLabel}</label>
+        <p class="hvem-hjaelpelinje hvem-felt-hjaelp" id="invitation-hjaelp">${boble.feltHjaelp}</p>
+        <textarea id="invitation-felt" class="text-input" rows="2" aria-describedby="invitation-hjaelp">${escapeHtml(ctx.prefill?.egenSaetning || "")}</textarea>
+        <div id="tjekliste-container" class="lyder-tjekliste"></div>
+        <p class="hvem-hjaelpelinje">${boble.efterLinje}</p>
+        ${footerHtml(boble)}
+    `;
+    const spring = `<button type="button" class="btn btn--regular btn--outline-green" data-spring-over>${boble.springOver.tekst}</button>`;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: spring + nextButtonHtml(boble) }, onExit);
+
+    const felt = document.querySelector("#invitation-felt");
+    const kort = [...document.querySelectorAll("[data-option-id]")];
+    const eksempelTekster = (ctx.invitationer || []).map((e) => e.text);
+
+    kort.forEach((knap) => knap.addEventListener("click", () => {
+        valgt = knap.dataset.optionId;
+        kort.forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+        const eksempel = ctx.invitationer.find((e) => e.id === valgt);
+        const uroert = !felt.value.trim() || eksempelTekster.includes(felt.value.trim());
+        if (eksempel && uroert) felt.value = eksempel.text;
+        if (eksempel) felt.focus();
+    }));
+
+    const tjekliste = renderTjekliste(document.querySelector("#tjekliste-container"), {
+        gemNoegle: boble.tjekliste.gemNoegle,
+        punkter: ctx.tjeklistePunkter || [],
+        titel: boble.tjekliste.titel,
+        intro: boble.tjekliste.intro,
+        mailKnap: false
+    });
+
+    const svar = (sprungetOver) => ({ valgtEksempel: valgt, egenSaetning: felt.value.trim(), saelgerUdtryk: tjekliste.afkrydsede(), sprungetOver });
+    document.querySelector("#next-button").addEventListener("click", () => onNext(svar(false)));
+    document.querySelector("[data-spring-over]").addEventListener("click", () => onNext(svar(true)));
+}
+
+/*---- Modul 4 ----*/
+
+/*---- type: "situationer" - 4.2. Vælg `antal` (to) situationer. Linket "Jeg vil hellere nøjes med én" gør, at én er nok (og højst én kan vælges). Prøver hun at vælge flere end tilladt, sker der ikke noget.
+ * Svaret: { valgte: [situation-id], nojesMedEn } ----*/
+function showSituationerBoble(boble, ctx, onNext, onExit) {
+    const situationer = ctx.situationer || [];
+    const valgte = new Set((ctx.prefill?.valgte || []).filter((id) => situationer.some((s) => s.id === id)));
+    let nojes = Boolean(ctx.prefill?.nojesMedEn);
+    const maks = () => (nojes ? 1 : boble.antal);
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="choice-list">${situationer.map((s) => kortHtml({ id: s.id, text: s.titel }, valgte.has(s.id))).join("")}</div>
+        <p><button type="button" class="hvem-spring-over" id="nojes-link" aria-pressed="${nojes}">${boble.nojesLink}</button></p>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: videreKnapHtml(boble.nextButtonText, "situationer-forklaring", SMAA_TEKSTER.situationerKraever) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const kort = [...document.querySelectorAll("[data-option-id]")];
+    const opdater = () => {
+        kort.forEach((k) => k.setAttribute("aria-pressed", String(valgte.has(k.dataset.optionId))));
+        laasKnap(next, valgte.size !== maks(), "situationer-forklaring");
+    };
+
+    kort.forEach((knap) => knap.addEventListener("click", () => {
+        const id = knap.dataset.optionId;
+        if (valgte.has(id)) valgte.delete(id);
+        else if (valgte.size < maks()) valgte.add(id);
+        /*---- Efter "nøjes med én" skifter et nyt valg den valgte ud, så hun ikke skal fravælge først ----*/
+        else if (maks() === 1) {
+            valgte.clear();
+            valgte.add(id);
+        }
+        opdater();
+    }));
+
+    /*---- Linket kan slås til og fra. Slås det til med to valgt, beholdes kun det første ----*/
+    const nojesLink = document.querySelector("#nojes-link");
+    nojesLink.addEventListener("click", () => {
+        nojes = !nojes;
+        nojesLink.setAttribute("aria-pressed", String(nojes));
+        if (nojes && valgte.size > 1) {
+            const foerste = [...valgte][0];
+            valgte.clear();
+            valgte.add(foerste);
+        }
+        opdater();
+    });
+    opdater();
+
+    next.addEventListener("click", () => {
+        if (erLaast(next)) return;
+        onNext({ valgte: situationer.filter((s) => valgte.has(s.id)).map((s) => s.id), nojesMedEn: nojes });
+    });
+}
+
+/*---- type: "kunneDuHoere" - 4.4. Hendes tekster side om side (én eller to). "Ja, det er mig" → "Lad os læse højt". "Den lyder ikke helt som mig" → (ved to tekster: hvilken?) og så "Skriv den om" (til situationens 4.3 og tilbage hertil) eller "Jeg tager den med" (bliver forslaget øverst i 5.2).
+ * Svaret: { valg: "ja" | "ikkeHelt", situation, handling: "skrivOm" | "tagMed" } ----*/
+function showKunneDuHoereBoble(boble, ctx, onNext, onExit) {
+    const tekster = ctx.tekster || [];
+    const to = tekster.length > 1;
+    let valg = ctx.prefill?.valg ?? null;
+    let situation = to ? (ctx.prefill?.situation ?? null) : (tekster[0]?.id ?? null);
+
+    const teksterHtml = `
+        <div class="${to ? "lyder-side-om-side" : ""}">
+            ${tekster.map((t) => `
+                <article class="hvem-samlingskort">
+                    <h3 class="section-subheading">${t.titel}</h3>
+                    <p>${brugerTekstHtml(t.tekst)}</p>
+                </article>`).join("")}
+        </div>`;
+    const options = boble.options.map((o) => ({ ...o, text: to && o.textTo ? o.textTo : o.text }));
+
+    const bodyHtml = `
+        ${headerHtml({ ...boble, paragraphs: [...boble.paragraphs, to ? boble.spoergsmaalTo : boble.spoergsmaalEn] }, { ...ctx, foerTekst: teksterHtml })}
+        <div class="choice-list">${options.map((o) => kortHtml(o, o.id === valg)).join("")}</div>
+        <div id="hoere-respons"></div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: videreKnapHtml(boble.nextButtonText, "hoere-forklaring", SMAA_TEKSTER.kunneDuHoereKraever) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const respons = document.querySelector("#hoere-respons");
+    const kort = [...document.querySelectorAll("[data-option-id]")];
+
+    /*---- De to knapper, når hun ved, hvilken tekst det gælder ----*/
+    const handlingHtml = () => `
+        <p>${boble.ikkeHeltSpoergsmaal}</p>
+        <div class="section-cta section-cta--column">
+            <button type="button" class="btn btn--regular btn--outline-green" data-hoere="skrivOm">${boble.skrivOmKnap}</button>
+            <button type="button" class="btn btn--regular btn--solid-omraade" data-hoere="tagMed">${boble.tagMedKnap}</button>
+        </div>`;
+    const bindHandling = (slot) => slot.querySelectorAll("[data-hoere]").forEach((knap) => {
+        knap.addEventListener("click", () => onNext({ valg: "ikkeHelt", situation, handling: knap.dataset.hoere }));
+    });
+
+    const vis = (knap) => {
+        valg = knap.dataset.optionId;
+        const option = options.find((o) => o.id === valg);
+        kort.forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+        knap.after(respons);
+
+        if (valg === "ja") {
+            respons.innerHTML = `<div class="panel" role="status"><p>${option.response}</p></div>`;
+            next.hidden = false;
+            laasKnap(next, false);
+            return;
+        }
+
+        /*---- "Ikke helt": de to valg står i svaret, så hovedknappen skjules ----*/
+        next.hidden = true;
+        const hvilken = to
+            ? `<p>${boble.hvilkenSpoergsmaal}</p>
+               <div class="keyword-list">${tekster.map((t) => `<button type="button" class="keyword-chip ord-chip" data-hvilken="${t.id}" aria-pressed="${t.id === situation}">${t.titel}</button>`).join("")}</div>`
+            : "";
+        respons.innerHTML = `
+            <div class="panel" role="status"><p>${option.response}</p></div>
+            ${hvilken}
+            <div id="hoere-handling"></div>`;
+
+        const handling = respons.querySelector("#hoere-handling");
+        if (!to || situation) {
+            handling.innerHTML = handlingHtml();
+            bindHandling(handling);
+        }
+        respons.querySelectorAll("[data-hvilken]").forEach((chip) => chip.addEventListener("click", () => {
+            situation = chip.dataset.hvilken;
+            respons.querySelectorAll("[data-hvilken]").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+            handling.innerHTML = handlingHtml();
+            bindHandling(handling);
+        }));
+    };
+
+    kort.forEach((knap) => knap.addEventListener("click", () => vis(knap)));
+    laasKnap(next, true, "hoere-forklaring");
+    if (valg) vis(kort.find((k) => k.dataset.optionId === valg));
+
+    next.addEventListener("click", () => {
+        if (erLaast(next)) return;
+        onNext({ valg: "ja", situation: null });
+    });
+}
+
 export const RENDERERS = {
     text: showTextBoble,
     choice: showChoiceBoble,
@@ -493,7 +842,13 @@ export const RENDERERS = {
     oversaet: showOversaetBoble,
     tekstproever: showTekstproeverBoble,
     treOrd: showTreOrdBoble,
-    haengerSammen: showHaengerSammenBoble
+    haengerSammen: showHaengerSammenBoble,
+    ordLister: showOrdListerBoble,
+    ordValg: showOrdValgBoble,
+    fagsprog: showFagsprogBoble,
+    invitation: showInvitationBoble,
+    situationer: showSituationerBoble,
+    kunneDuHoere: showKunneDuHoereBoble
 };
 
 export { showWelcome, showExitConfirmation, setRumNavigation, setRumNavn };
