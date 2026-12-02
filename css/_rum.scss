@@ -940,3 +940,116 @@
 .lyder-tjekliste {
     margin-top: 8px;
 }
+
+/*---- 5.2: kort uddrag af teksten under valget, og "Det, rummet foreslår" over det første ----*/
+.lyder-uddrag {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--rum-daempet-tekst);
+}
+
+.lyder-forslag-label {
+    margin: 0 0 -4px;
+}
+
+/*---- 5.3: teksten, hun læser højt, står stort ----*/
+.lyder-hoejt-tekst {
+    margin: 12px 0 20px;
+    padding: 14px 16px;
+    border-left: 4px solid colors.$coreBgColor;
+    border-radius: 0 12px 12px 0;
+    background-color: colors.$contactBgColor;
+    font-size: 19px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.lyder-hoejt-tekst--udefra {
+    font-size: 17px;
+    font-style: italic;
+}
+
+/*---- 5.3: hendes ord i lille skrift ved justeringen ----*/
+.lyder-stemme-linjer p {
+    margin: 0 0 4px;
+}
+
+/*---- 6.2: huskesedlen er altid synlig, hele briefen foldes ud ----*/
+.lyder-huskeseddel {
+    margin: 16px 0;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background-color: colors.$contactBgColor;
+
+    h3 {
+        margin: 0;
+        font-size: 18px;
+    }
+
+    .hvem-felter {
+        margin: 8px 0 0;
+    }
+}
+
+.lyder-husk-label {
+    margin: 4px 0 0;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.lyder-husk-linje p {
+    margin: 0;
+}
+
+/*---- "Hele briefen": samme fold-ud-link som "Se et eksempel", men med fed tekst ----*/
+.lyder-brief {
+    margin: 12px 0;
+
+    summary {
+        cursor: pointer;
+        font-family: colors.$regularFont, sans-serif;
+        font-weight: 700;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+
+        &:focus-visible {
+            outline: 3px solid colors.$navCTAColor;
+            outline-offset: 2px;
+        }
+    }
+}
+
+/*---- 6.2: kopiér- og gem-knapperne står ved siden af hinanden og brydes på smal skærm ----*/
+.lyder-brief-knapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0;
+}
+
+/*---- 6.3: "Det har du ikke arbejdet med endnu" og 6.5's rolige markeringer ----*/
+.lyder-ikke-arbejdet,
+.lyder-markering {
+    margin: 16px 0;
+
+    h3 {
+        margin: 0 0 4px;
+        font-size: 16px;
+    }
+
+    ul {
+        margin: 4px 0 8px;
+        padding-left: 20px;
+    }
+}
+
+/*---- 6.6: de andre rum om branding ----*/
+.lyder-videre {
+    padding-left: 20px;
+
+    li {
+        margin-bottom: 8px;
+    }
+}

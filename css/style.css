@@ -3551,6 +3551,114 @@ h3.contrast-level--stor {
   margin-top: 8px;
 }
 
+/*---- 5.2: kort uddrag af teksten under valget, og "Det, rummet foreslår" over det første ----*/
+.lyder-uddrag {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--rum-daempet-tekst);
+}
+
+.lyder-forslag-label {
+  margin: 0 0 -4px;
+}
+
+/*---- 5.3: teksten, hun læser højt, står stort ----*/
+.lyder-hoejt-tekst {
+  margin: 12px 0 20px;
+  padding: 14px 16px;
+  border-left: 4px solid #B1BCA0;
+  border-radius: 0 12px 12px 0;
+  background-color: #E8ECD1;
+  font-size: 19px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lyder-hoejt-tekst--udefra {
+  font-size: 17px;
+  font-style: italic;
+}
+
+/*---- 5.3: hendes ord i lille skrift ved justeringen ----*/
+.lyder-stemme-linjer p {
+  margin: 0 0 4px;
+}
+
+/*---- 6.2: huskesedlen er altid synlig, hele briefen foldes ud ----*/
+.lyder-huskeseddel {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: #E8ECD1;
+}
+.lyder-huskeseddel h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.lyder-huskeseddel .hvem-felter {
+  margin: 8px 0 0;
+}
+
+.lyder-husk-label {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.lyder-husk-linje p {
+  margin: 0;
+}
+
+/*---- "Hele briefen": samme fold-ud-link som "Se et eksempel", men med fed tekst ----*/
+.lyder-brief {
+  margin: 12px 0;
+}
+.lyder-brief summary {
+  cursor: pointer;
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lyder-brief summary:focus-visible {
+  outline: 3px solid #0C3A2D;
+  outline-offset: 2px;
+}
+
+/*---- 6.2: kopiér- og gem-knapperne står ved siden af hinanden og brydes på smal skærm ----*/
+.lyder-brief-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+/*---- 6.3: "Det har du ikke arbejdet med endnu" og 6.5's rolige markeringer ----*/
+.lyder-ikke-arbejdet,
+.lyder-markering {
+  margin: 16px 0;
+}
+.lyder-ikke-arbejdet h3,
+.lyder-markering h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.lyder-ikke-arbejdet ul,
+.lyder-markering ul {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+
+/*---- 6.6: de andre rum om branding ----*/
+.lyder-videre {
+  padding-left: 20px;
+}
+.lyder-videre li {
+  margin-bottom: 8px;
+}
+
 #site-header {
   position: relative;
   z-index: 100;

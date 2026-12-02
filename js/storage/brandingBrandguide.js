@@ -16,9 +16,11 @@
  *                  { why, drivkraefter, vaerdier, personlighed, markeringer, dato, ... }
  *   arenaTillaeg - personligt tillæg fra Hvem er du (7.3/7.4), kun hvis hun
  *                  valgte at gemme det: { lytterTil, ikkeStyre, spoergerMig, dato }
- *   del04        - Stemme, fra "Sådan lyder din praksis" (kommer)
- *   toneBrief    - fra "Sådan lyder din praksis" (kommer)
- *   biografi     - { hvemErDu: {...} (7.5), stemme: {...} (kommer) }
+ *   del04        - Stemme, fra "Sådan lyder din praksis" (6.5):
+ *                  { toneBrief, tjekliste, markering, dato }
+ *   toneBrief    - fra "Sådan lyder din praksis" (6.5):
+ *                  { huskeseddel, karakter, retning, sprog, saadanIkkeSaadan, tekstproeve, dato }
+ *   biografi     - { hvemErDu: {...} (Hvem er du 7.5), stemme: {...} (Sådan lyder din praksis 6.4) }
  *
  * Brug:
  *   await gemBrandguideDel("del01", data);

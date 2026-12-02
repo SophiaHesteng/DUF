@@ -18,7 +18,7 @@ Indholdsregler, tone og strukturen bag rummene står i `docs/` (start med `docs/
 | Emnesider (en dør hver) | `visuelt-udtryk.html`, `branding.html`, `markedsfoering.html`, `den-gode-praksis.html`, `produktudvikling.html`, `hjemmeside.html`, `det-gode-indhold.html`, `sociale-medier.html`, `ai.html` |
 | Dørvalget | `vaelg-din-dor.html`: viser alle emnesider som døre |
 | Inde i Visuelt udtryk | `vaelg-rum-visuelt-udtryk.html` (vælg rum), `velkommen-visuelt-udtryk.html` (første rum), `farver.html`, `logo.html`, `billeder.html`, `byggesten.html`, `visuel-style-guide.html` (samler det hele til sidst) |
-| Inde i Branding | `vaelg-rum-branding.html` (vælg rum, med overblik over gennemførte og påbegyndte rum), `hvem-er-du.html` (Hvem er du som behandler?), `saadan-lyder-din-praksis.html` (Sådan lyder din praksis, under opbygning: Modul 1-4 er bygget, resten viser en midlertidig "her slutter det"-skærm). Åbningsrummet, de to andre rum og brandguiden er ikke bygget endnu og står som "Kommer snart" |
+| Inde i Branding | `vaelg-rum-branding.html` (vælg rum, med overblik over gennemførte og påbegyndte rum), `hvem-er-du.html` (Hvem er du som behandler?), `saadan-lyder-din-praksis.html` (Sådan lyder din praksis). Åbningsrummet, de to andre rum og brandguiden er ikke bygget endnu og står som "Kommer snart" |
 
 **Ny emneside?** Kopiér fx `ai.html`, og udfyld `href` i `js/data/doerkarrusel.js`, så døren kan klikkes.
 
@@ -130,13 +130,15 @@ Brandguiden er Brandings fælles samling. Siden findes ikke endnu, men rummene g
 | `del01` | Hvem er du (7.4) | hvorfor, drivkræfter, værdier, brandpersonlighed, status, dato |
 | `arenaTillaeg` | Hvem er du (7.4) | arena-notatet, kun hvis hun valgte det i 7.3 |
 | `biografi.hvemErDu` | Hvem er du (7.5) | felterne og `medIBiografi` |
-| `del04`, `toneBrief`, `biografi.stemme` | Sådan lyder din praksis (kommer) | |
+| `del04` | Sådan lyder din praksis (6.5) | `{ toneBrief, tjekliste, markering, dato }`. `markering` er "afklaret", når alt i tjeklisten er "brug nu", og intet er "ikke arbejdet med"; ellers "hypotese" |
+| `toneBrief` | Sådan lyder din praksis (6.5) | huskeseddel, karakter, retning, sprog, sådan / ikke sådan, tekstprøve, dato |
+| `biografi.stemme` | Sådan lyder din praksis (6.4) | `{ startsaetning, toLinjer, medIBiografi, dato }`, kun hvis hun har skrevet noget |
 
 ## Sådan lyder din praksis (Branding, BRA-TONE-001): veje og læsning fra andre rum
 
 Teksterne står i `js/data/saadanLyder.js`, logikken i `js/engine/saadanLyderEngine.js` og skærmene i `js/engine/saadanLyderUi.js`. Manuskriptet er `docs/duf-manuskript-saadan-lyder.md`. Rummet er bygget som en kopi af Hvem er du's motor (bobler keyet på id, `customNext()`, kø, `svar`/`husk`, gemning efter hver boble, hop med retur), så læs afsnittet om Hvem er du ovenfor for de fælles greb.
 
-**Under opbygning (2026-12-02):** Modul 1-4 er bygget. Bobler, der ikke findes endnu (5.1), vises som en midlertidig skærm (`midlertidig` i datafilen). Dens knap sender til vælg rum-siden uden at markere rummet som gennemført. Skærmen fjernes, når hele rummet er bygget.
+Hele rummet (Modul 1-6) er bygget 2026-12-02 i tre faser.
 
 - **Skærmene deles med Hvem er du**: de fælles typer (`text`, `choice`, `multiChoice`, `eftersyn`, `skriv`) og hjælperne (`escapeHtml`, kort, chips, eksempel-fold-ud, "færre end anbefalet") importeres fra `js/engine/hvemErDuUi.js`. Rummets navn i rammen sættes med `setRumNavn()`. Retter du i en af de delte funktioner, så tjek begge rum. Nye typer i dette rum: `sigDet` (1.6), `retning` (2.1), `traekOversigt` (2.2), `oversaet` (2.3), `tekstproever` (2.4), `treOrd` (2.5), `haengerSammen` (2.7), `ordLister` (3.1, 3.6), `ordValg` (3.2, kun når målgruppens ord findes), `fagsprog` (3.3), `invitation` (3.4), `situationer` (4.2) og `kunneDuHoere` (4.4).
 - **Eftersyn eller hele vejen**: `harStemme` (1.4). "beskrevet" og "ufaerdig" giver eftersynet (1E.1-1E.2). Tre ja → højtlæsning (5.1); et nej → "arbejd med det" (2.1, med hendes beskrivelse øverst i hele Modul 2, `svar.fraEftersyn`) eller "godt nok for nu" (5.1). "Ufærdig idé" + tre ja giver indledningen "Den er mere færdig, end du troede." (`eftersynRespons()`).
@@ -148,7 +150,11 @@ Teksterne står i `js/data/saadanLyder.js`, logikken i `js/engine/saadanLyderEng
 - **`toneOrd[]`** (`[{ ord, kilde, saadan, ikkeSaadan }]`) bygges igen efter hver boble af `opdaterToneOrd()`: træk fra 2.3 (kilde `personlighed`) + ord fra 2.5 (kilde `ordliste` eller `eget`) med deres "sådan / ikke sådan" fra 2.6.
 - **Ordene i Modul 3**: `ordPasser[]` og `ordUndgaa[]` samles af `opdaterOrd()` efter hver boble: hendes egne ord fra 3.1 (`ordPasserEgne`, `ordUndgaaEgne`), klienternes ord fra 3.2 (`klientOrd[]`, med kilde `hoert` eller `foreloebigt` for nystartede), de afkrydsede sælger-udtryk fra 3.4 og løfte-ordene fra 3.5 (`LOEFTE_ORD`). Det, hun sletter og tilføjer i 3.6, gemmes som `ordRettelser` i forhold til kilderne, så en senere ændring i fx 3.4 slår igennem, uden at hendes rettelser forsvinder. Ord sammenlignes uden forskel på store og små bogstaver.
 - **Lister, der kan redigeres** i datafilen: `INVITATIONER` og `SAELGER_UDTRYK` (3.4), `LOEFTE_ORD` (3.5), `SITUATIONER` (4.2-4.3, med `nystartet`/`ikkeNystartet`, så nystartede får to andre situationer i stedet for sms og aflysning). Eksemplerne på ladede ord og fold-ud-teksten (3.1) står ved boblen.
-- **Spring over** (3.2 klienternes ord, 3.3 fagsprog, 3.4 invitationen) gemmer ingenting i svaret, men husker det, hun nåede at skrive. Det bruges i 6.3 til "Det har du ikke arbejdet med endnu" (fase 3).
+- **Spring over** (3.2 klienternes ord, 3.3 fagsprog, 3.4 invitationen) gemmer ingenting i svaret, men husker det, hun nåede at skrive. Det bruges i 6.3 til "Det har du ikke arbejdet med endnu".
+- **Højtlæsning (Modul 5)**: `teksterTilHoejtlaesning()` vælger og sorterer teksterne i 5.2 (kun dem, der findes): forslaget (situationen fra 4.4 eller teksten fra eftersynet) → tekster fra rummet → "En tekst fra min hjemmeside eller et opslag" → "Jeg skriver en lille prøvetekst". På eftersynet uden nogen tekst står prøveteksten øverst. 5.3 har "Justér teksten" som `<details>` (fold-ud), der kun vises ved et "Ikke helt". En justeret tekst gemmes kun, hvis den er anderledes end den oprindelige (`justeretTekst`).
+- **Tone-briefen (6.2)**: `briefUdkast()` samler udkastet af hendes svar (foreløbige klientord på deres egen linje; uden ord bruges beskrivelsen fra eftersynet). Det, hun retter, huskes, så længe udkastet ikke har ændret sig (`briefTilSkaerm()`, samme greb som arena-notatet i Hvem er du). `tekstproeveValg()` giver de tekster, hun kan vælge som tekstprøve: en tekst, hun ikke kunne stå inde for i 5.3, er ikke med, men den justerede udgave er (og er forvalgt). Huskesedlens faste linje er `HUSK_LINJE` i datafilen. "Kopiér" bruger browserens udklipsholder; tomme dele står som "Kan skrives ind senere".
+- **Tjeklisten (6.3)**: delene og reglerne står i `TJEKLISTE_DELE` i datafilen, og `tjeklisteTilstand()` i motoren afgør de tre tilstande: "ikke arbejdet med" (står under tjeklisten), "vende tilbage til" (forvalgt uden kryds: nej i eftersynet, "Ikke rigtig" i 5.4, "Ikke helt" til at stå inde for teksten) og "brug nu" (forvalgt med kryds). Tjeklistens `gemNoegle` indeholder delene og forvalget, så et gammelt kryds i browseren ikke overtrumfer nye svar. Mailen siger "Sendt fra DUF, Branding."
+- **Afslutning (6.5-6.6)**: "Gem i min brandguide" gemmer `del04` og `toneBrief` (`gemBrandguide()`); 6.4 har allerede gemt `biografi.stemme`. "Tilbage til Branding" (`saveAndFinish()`) gemmer rummets endelige resultat (giver "✓ Gennemført"), rydder den gemte plads og sender til `BRANDING_HUB`.
 - **Modul 4**: 4.2 kræver to valg, eller ét efter "Jeg vil hellere nøjes med én" (`nojesMedEn`). Én 4.3 pr. valgt situation (`gentages: "situation"`, teksten gemmes pr. situations-id i `situationTekster`). "Skriv den om" i 4.4 er et hop med retur til situationens 4.3; "Jeg tager den med" gemmer `situationTilHoejtlaesning`, som bliver forslaget øverst i 5.2.
 
 **Læser fra andre rum (kun som forslag, rummet virker uden):**
@@ -158,7 +164,7 @@ Teksterne står i `js/data/saadanLyder.js`, logikken i `js/engine/saadanLyderEng
 - Arena-notatet fra Hvem er du (resultatet, ellers den gemte plads) står i en lille boks øverst i 4.3 ved "kritisk kommentar", hvis det findes. Se `hentArenaNotat()`.
 - **Plads til senere:** målgruppens egne ord fra "Hvem kan du bedst hjælpe?" (3.2). `hentMaalgruppeOrd()` returnerer i dag en tom liste. Når rummet findes, så læs ordene dér, så skifter 3.2 selv til udgaven `medMaalgruppe` (vælg blandt ordene i stedet for at skrive dem).
 
-**Hvad andre rum kan læse herfra** (når rummet er færdigt, fase 3): `toneOrd` øverst i det endelige resultat under `saadan-lyder-din-praksis`. Det læser Hvem er du allerede (se nedenfor).
+**Hvad andre rum kan læse herfra** (når rummet er gennemført): `(await getSideOutput("saadan-lyder-din-praksis"))?.data`, med `toneOrd` (`[{ ord, kilde, saadan, ikkeSaadan }]`) øverst, fordi Hvem er du læser det (se nedenfor). Desuden bl.a. `retning`, `ordPasser`, `ordUndgaa`, `klientOrd`, `fagsprog`, `invitation`, `situationTekster`, `toneBrief`, `stemmeTjekliste` og `biografi`. Se kommentaren ved `saveAndFinish()` i `js/engine/saadanLyderEngine.js`.
 
 ## Hvad andre rum kan læse fra Hvem er du
 
@@ -168,7 +174,7 @@ Teksterne står i `js/data/saadanLyder.js`, logikken i `js/engine/saadanLyderEng
 
 ## Hvad Hvem er du læser fra "Sådan lyder din praksis"
 
-Har hun været i "Sådan lyder din praksis" først, viser Hvem er du hendes ord som forslag (aldrig som krav). `hentToneOrd()` i `js/engine/hvemErDuEngine.js` læser `toneOrd` (`[{ ord, saadan, ikkeSaadan }]`) fra det rums endelige resultat: `(await getSideOutput("saadan-lyder-din-praksis"))?.data.toneOrd`. **Det næste rum skal altså gemme `toneOrd` øverst i sit endelige resultat** under side-id'et `saadan-lyder-din-praksis` (= filnavnet uden `.html`).
+Har hun været i "Sådan lyder din praksis" først, viser Hvem er du hendes ord som forslag (aldrig som krav). `hentToneOrd()` i `js/engine/hvemErDuEngine.js` læser `toneOrd` (`[{ ord, saadan, ikkeSaadan }]`) fra det rums endelige resultat: `(await getSideOutput("saadan-lyder-din-praksis"))?.data.toneOrd`. Det gør "Sådan lyder din praksis" i `saveAndFinish()` (6.6), under side-id'et `saadan-lyder-din-praksis` (= filnavnet uden `.html`).
 
 - **4.2:** over de fem kort står en linje om, at hun allerede har fundet ud af, hvordan praksissen lyder, plus hendes ord ("Sådan lyder din praksis: rolig · varm"). Træk med samme ord får en stiplet kant (`.ord-chip--forslag`) og "(forslag)" til skærmlæsere. De er ikke valgt på forhånd.
 - **4.4:** er trækket det samme som et af hendes ord, står ordets "sådan / ikke sådan" om sprog i grå skrift under felterne.

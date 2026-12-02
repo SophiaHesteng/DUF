@@ -2,6 +2,7 @@ import { activateFocusTrap } from "./accessibility.js";
 import { guideHtml } from "../components/guide.js";
 import { ideBankHintHtml } from "../components/ideBank.js";
 import { renderTjekliste } from "../components/tjekliste.js";
+import { hentIdeer } from "../storage/ideBank.js";
 import { SMAA_TEKSTER } from "../data/saadanLyder.js";
 /*---- Fælles med Hvem er du: rammen, de fælles skærme (tekst, valg, eftersyn, tekstfelter) og små hjælpere. De ligger i hvemErDuUi.js, så de to Branding-rum ikke har den samme kode to gange. Ret i dem dér, og tjek begge rum ----*/
 import {
@@ -10,6 +11,9 @@ import {
     setRumNavn,
     escapeHtml,
     brugerTekstHtml,
+    startsaetningTilFelt,
+    recapHtml,
+    formatDato,
     headerHtml,
     footerHtml,
     renderScreen,
@@ -830,6 +834,470 @@ function showKunneDuHoereBoble(boble, ctx, onNext, onExit) {
     });
 }
 
+/*---- Modul 5 ----*/
+
+/*---- Et kort uddrag af en tekst (til valgene i 5.2) ----*/
+function uddrag(tekst, laengde = 90) {
+    const ren = String(tekst || "").replace(/\s+/g, " ").trim();
+    return ren.length > laengde ? `${ren.slice(0, laengde).trim()} …` : ren;
+}
+
+/*---- type: "vaelgTekst" - 5.2. Kun de tekster, der findes (motoren har valgt og sorteret dem i ctx.valg). En tekst fra rummet viser et kort uddrag under navnet. "Jeg skriver en lille prøvetekst" folder et felt ud med startsætningen "Hos mig …".
+ * Svaret: { valgId, kilde, tekst, nyTekst } ----*/
+function showVaelgTekstBoble(boble, ctx, onNext, onExit) {
+    const valg = ctx.valg || [];
+    let valgt = valg.find((v) => v.id === ctx.prefill?.valgId)?.id ?? null;
+
+    const kortTekst = (v) => `${v.text}${v.tekst ? `<span class="lyder-uddrag">${escapeHtml(uddrag(v.tekst))}</span>` : ""}`;
+    const kort = valg.map((v) => `
+        ${v.forslag ? `<p class="hvem-hjaelpelinje lyder-forslag-label">${v.forslagLabel}</p>` : ""}
+        ${kortHtml({ id: v.id, text: kortTekst(v) }, v.id === valgt)}
+        ${v.linje ? `<p class="hvem-hjaelpelinje" data-linje-for="${v.id}" hidden>${v.linje}</p>` : ""}`).join("");
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="choice-list">${kort}</div>
+        <div id="ny-tekst" hidden>
+            <label class="section-subheading hvem-felt-label" for="ny-tekst-felt">${boble.nyFeltLabel}</label>
+            ${ctx.nystartet ? `<p class="hvem-hjaelpelinje hvem-felt-hjaelp">${boble.nyNystartetLinje}</p>` : ""}
+            <textarea id="ny-tekst-felt" class="text-input" rows="4" placeholder="${escapeHtml(boble.nyStartsaetning)}">${escapeHtml(ctx.prefill?.nyTekst || "")}</textarea>
+        </div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: videreKnapHtml(boble.nextButtonText, "vaelg-tekst-forklaring", SMAA_TEKSTER.vaelgTekstKraever) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const nyBlok = document.querySelector("#ny-tekst");
+    const nyFelt = document.querySelector("#ny-tekst-felt");
+    const knapper = [...document.querySelectorAll("[data-option-id]")];
+    const startTekst = startsaetningTilFelt(boble.nyStartsaetning);
+    const nyTekst = () => (nyFelt.value.trim() === startTekst.trim() ? "" : nyFelt.value.trim());
+
+    const opdater = () => {
+        nyBlok.hidden = valgt !== "ny";
+        document.querySelectorAll("[data-linje-for]").forEach((l) => { l.hidden = l.dataset.linjeFor !== valgt; });
+        laasKnap(next, !valgt || (valgt === "ny" && !nyTekst()), "vaelg-tekst-forklaring");
+    };
+
+    knapper.forEach((knap) => knap.addEventListener("click", () => {
+        valgt = knap.dataset.optionId;
+        knapper.forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+        opdater();
+        if (valgt === "ny") {
+            knap.after(nyBlok);
+            nyFelt.focus();
+        }
+    }));
+    /*---- Startsætningen sættes ind, når hun klikker i det tomme felt (som i Hvem er du) ----*/
+    nyFelt.addEventListener("focus", () => {
+        if (nyFelt.value.trim()) return;
+        nyFelt.value = startTekst;
+        nyFelt.setSelectionRange(nyFelt.value.length, nyFelt.value.length);
+    });
+    nyFelt.addEventListener("input", opdater);
+    if (valgt === "ny") knapper.find((k) => k.dataset.optionId === "ny")?.after(nyBlok);
+    opdater();
+
+    next.addEventListener("click", () => {
+        if (erLaast(next)) return;
+        const v = valg.find((x) => x.id === valgt);
+        onNext({ valgId: v.id, kilde: v.kilde, tekst: v.ny ? nyTekst() : v.tekst, nyTekst: nyTekst() });
+    });
+}
+
+/*---- type: "hoejtlaesning" - 5.3. Teksten stort (eller "Find din tekst frem"), tre spørgsmål med "Ja / Ikke helt" og et svar, når alle er besvaret. Ved et "Ikke helt" vises "Justér teksten" (<details>, samme fold-ud som "Se et eksempel"): et felt med teksten (eller tomt, hvis den står et andet sted), hendes ord i lille skrift og "Jeg har læst den højt igen" → "Lyder den mere som dig nu?".
+ * Svaret: { svar: { somMig, afslappet, staaInde }, justeretTekst, igen } ----*/
+function showHoejtlaesningBoble(boble, ctx, onNext, onExit) {
+    const foer = ctx.prefill || {};
+    const svar = { ...(foer.svar || {}) };
+    let igen = foer.igen || null;
+    const j = boble.juster;
+
+    const tekstHtml = ctx.tekst
+        ? `<blockquote class="lyder-hoejt-tekst">${brugerTekstHtml(ctx.tekst)}</blockquote>`
+        : `<p class="lyder-hoejt-tekst lyder-hoejt-tekst--udefra">${boble.udenTekst}</p>`;
+
+    const spoergsmaalHtml = boble.spoergsmaal.map((s) => `
+        <fieldset class="eftersyn-spoergsmaal">
+            <legend>${s.fremhaevet ? `<strong>${s.tekst}</strong>` : s.tekst}</legend>
+            <div class="eftersyn-knapper">${boble.svarMuligheder.map((m) => `<button type="button" class="keyword-chip ord-chip" data-sp="${s.id}" data-vaerdi="${m.id}" aria-pressed="${svar[s.id] === m.id}">${m.text}</button>`).join("")}</div>
+        </fieldset>`).join("");
+
+    const stemme = (ctx.stemmeLinjer || []).length
+        ? `<div class="lyder-stemme-linjer">${ctx.stemmeLinjer.map((l) => `<p class="hvem-hjaelpelinje">${escapeHtml(l)}</p>`).join("")}</div>`
+        : "";
+
+    const justerHtml = `
+        <details class="hvem-eksempel lyder-juster" id="juster" hidden${foer.justeretTekst ? " open" : ""}>
+            <summary>${j.link}</summary>
+            <div class="hvem-eksempel-indhold">
+                <p>${j.tekst}</p>
+                <label class="section-subheading hvem-felt-label" for="juster-felt">${ctx.fraRummet ? j.feltLabel : j.feltLabelUdefra}</label>
+                <textarea id="juster-felt" class="text-input" rows="5">${escapeHtml(foer.justeretTekst || ctx.tekst || "")}</textarea>
+                ${stemme}
+                <p><button type="button" class="btn btn--slim btn--outline-green" id="laest-igen">${j.igenKnap}</button></p>
+                <div id="igen-blok" ${igen ? "" : "hidden"}>
+                    <p>${j.igenSpoergsmaal}</p>
+                    <div class="eftersyn-knapper">${j.igenValg.map((v) => `<button type="button" class="keyword-chip ord-chip" data-igen="${v.id}" aria-pressed="${igen === v.id}">${v.text}</button>`).join("")}</div>
+                    <div id="igen-respons" role="status"></div>
+                </div>
+            </div>
+        </details>`;
+
+    const bodyHtml = `
+        ${headerHtml(boble, { ...ctx, foerTekst: tekstHtml })}
+        ${spoergsmaalHtml}
+        <div id="hoejt-respons" role="status"></div>
+        ${justerHtml}
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: videreKnapHtml(boble.nextButtonText, "hoejt-forklaring", SMAA_TEKSTER.hoejtlaesningKraever) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const respons = document.querySelector("#hoejt-respons");
+    const juster = document.querySelector("#juster");
+    const r = boble.responser;
+
+    const opdater = () => {
+        const alle = boble.spoergsmaal.every((s) => svar[s.id]);
+        laasKnap(next, !alle, "hoejt-forklaring");
+        const nogetIkkeHelt = Object.values(svar).includes("ikkeHelt");
+        juster.hidden = !nogetIkkeHelt;
+        if (!alle) {
+            respons.innerHTML = "";
+            return;
+        }
+        const tekst = svar.staaInde === "ikkeHelt" ? r.staaIkkeInde : (nogetIkkeHelt ? r.noget : r.alleJa);
+        respons.innerHTML = `<div class="panel"><p>${tekst}</p></div>`;
+    };
+
+    document.querySelectorAll("[data-sp]").forEach((knap) => knap.addEventListener("click", () => {
+        svar[knap.dataset.sp] = knap.dataset.vaerdi;
+        document.querySelectorAll(`[data-sp="${knap.dataset.sp}"]`).forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+        opdater();
+    }));
+
+    const visIgen = () => {
+        const v = j.igenValg.find((x) => x.id === igen);
+        document.querySelector("#igen-respons").innerHTML = v ? `<div class="panel"><p>${v.response}</p></div>` : "";
+    };
+    document.querySelector("#laest-igen").addEventListener("click", () => {
+        document.querySelector("#igen-blok").hidden = false;
+        document.querySelector("[data-igen]").focus();
+    });
+    document.querySelectorAll("[data-igen]").forEach((knap) => knap.addEventListener("click", () => {
+        igen = knap.dataset.igen;
+        document.querySelectorAll("[data-igen]").forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+        visIgen();
+    }));
+    visIgen();
+    opdater();
+
+    next.addEventListener("click", () => {
+        if (erLaast(next)) return;
+        const justeret = juster.hidden ? "" : document.querySelector("#juster-felt").value.trim();
+        onNext({ svar: { ...svar }, justeretTekst: justeret, igen: justeret ? igen : null });
+    });
+}
+
+/*---- type: "lyderSomStemmen" - 5.4. Teksten og hendes stemme side om side (under hinanden på smal skærm) og så et almindeligt valg (Hvem er du's choice-skærm). Uden ord fra Modul 2 står hendes beskrivelse fra eftersynet ----*/
+function showLyderSomStemmenBoble(boble, ctx, onNext, onExit) {
+    const stemme = (ctx.stemmeLinjer || []).length
+        ? `<ul>${ctx.stemmeLinjer.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`
+        : (ctx.beskrivelse ? `<p>${brugerTekstHtml(ctx.beskrivelse)}</p>` : "");
+    const stemmeLabel = (ctx.stemmeLinjer || []).length ? boble.stemmeLabel : boble.beskrivelseLabel;
+
+    const kort = [
+        ctx.tekst ? `<article class="hvem-samlingskort"><p>${brugerTekstHtml(ctx.tekst)}</p></article>` : "",
+        stemme ? `<article class="hvem-samlingskort"><h3 class="section-subheading">${stemmeLabel}</h3>${stemme}</article>` : ""
+    ].filter(Boolean);
+    const foerTekst = kort.length ? `<div class="${kort.length > 1 ? "lyder-side-om-side" : ""}">${kort.join("")}</div>` : "";
+
+    showChoiceBoble(boble, { ...ctx, foerTekst }, onNext, onExit);
+}
+
+/*---- Modul 6 ----*/
+
+/*---- type: "opsamling" - 6.1. Første afsnit, hendes arbejde i en lille boks (ctx.recap fra motoren) og så resten af teksten ----*/
+function showOpsamlingBoble(boble, ctx, onNext, onExit) {
+    const boks = ctx.recap?.length ? `<div class="panel hvem-recap-boks">${recapHtml(ctx.recap)}</div>` : "";
+    const bodyHtml = `
+        ${headerHtml(boble, { ...ctx, recap: [] })}
+        ${boks}
+        <div class="section-body">${boble.efterOpsamling.map((p) => `<p>${p}</p>`).join("")}</div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+    document.querySelector("#next-button").addEventListener("click", () => onNext({}));
+}
+
+/*---- Kopierer en tekst til udklipsholderen. Returnerer true, hvis det lykkedes ----*/
+async function kopier(tekst) {
+    try {
+        await navigator.clipboard.writeText(tekst);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/*---- type: "toneBrief" - 6.2. Huskesedlen øverst (fire felter + den faste "Husk"-linje), hele briefen i en fold-ud (fem felter; i "Sådan lyder jeg" vælger hun tekstprøven). Alt kan rettes. Tomme felter viser "Kan skrives ind senere" i gråt, ikke en fejl. "Kopiér huskesedlen", "Kopiér hele briefen" og "Gem" står under briefen.
+ * Svaret: { huskeseddel: { lyder, retning, bruger, undgaar }, karakter, retning, sprog, saadanIkkeSaadan, tekstproeve, tekstproeveId } ----*/
+function showToneBriefBoble(boble, ctx, onNext, onExit) {
+    const brief = ctx.brief || {};
+    const valg = brief.tekstproeveValg || [];
+    let tekstproeveId = brief.tekstproeveId ?? null;
+    const tom = escapeHtml(boble.tom);
+    const raekker = (tekst) => Math.min(Math.max(String(tekst || "").split("\n").length + 1, 2), 8);
+
+    const huskeseddel = boble.huskeseddel.map((h) => (h.id === "husk"
+        ? `<div class="lyder-husk-linje"><p class="lyder-husk-label">${h.label}</p><p>${brugerTekstHtml(ctx.huskLinje)}</p></div>`
+        : `<label class="hvem-felt-label lyder-husk-label" for="husk-${h.id}">${h.label}</label>
+           <input type="text" id="husk-${h.id}" class="text-input" placeholder="${tom}" value="${escapeHtml(brief.huskeseddel?.[h.id] || "")}">`)).join("");
+
+    const tekstproeveVaelger = valg.length > 1
+        ? `<p class="hvem-hjaelpelinje">${boble.tekstproeveValg}</p>
+           <div class="keyword-list">${valg.map((v) => `<button type="button" class="keyword-chip ord-chip" data-proeve-valg="${v.id}" aria-pressed="${v.id === tekstproeveId}">${escapeHtml(v.label)}</button>`).join("")}</div>`
+        : "";
+
+    const dele = boble.dele.map((d) => `
+        <label class="section-subheading hvem-felt-label" for="brief-${d.id}">${d.label}</label>
+        ${d.id === "tekstproeve" ? tekstproeveVaelger : ""}
+        <textarea id="brief-${d.id}" class="text-input" rows="${raekker(brief[d.id])}" placeholder="${tom}">${escapeHtml(brief[d.id] || "")}</textarea>`).join("");
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <section class="lyder-huskeseddel" aria-labelledby="huskeseddel-titel">
+            <h3 class="section-subheading" id="huskeseddel-titel">${boble.huskeseddelTitel}</h3>
+            <div class="hvem-felter">${huskeseddel}</div>
+        </section>
+        <details class="lyder-brief">
+            <summary>${boble.heleBriefen}</summary>
+            <div class="hvem-felter">${dele}</div>
+        </details>
+        <p class="hvem-hjaelpelinje">${boble.efterLinje}</p>
+        <div class="lyder-brief-knapper">
+            <button type="button" class="btn btn--slim btn--outline-green" data-kopier="huskeseddel">${boble.kopierHuskeseddel}</button>
+            <button type="button" class="btn btn--slim btn--outline-green" data-kopier="brief">${boble.kopierBrief}</button>
+            <button type="button" class="btn btn--slim btn--outline-green" id="gem-brief">${boble.gemKnap}</button>
+        </div>
+        <p class="hvem-hjaelpelinje lyder-besked" id="brief-status" role="status"></p>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+
+    const status = document.querySelector("#brief-status");
+    const vaerdi = (id) => document.querySelector(`#${id}`).value.trim();
+    const svarNu = () => ({
+        huskeseddel: { lyder: vaerdi("husk-lyder"), retning: vaerdi("husk-retning"), bruger: vaerdi("husk-bruger"), undgaar: vaerdi("husk-undgaar") },
+        karakter: vaerdi("brief-karakter"),
+        retning: vaerdi("brief-retning"),
+        sprog: vaerdi("brief-sprog"),
+        saadanIkkeSaadan: vaerdi("brief-saadanIkkeSaadan"),
+        tekstproeve: vaerdi("brief-tekstproeve"),
+        tekstproeveId
+    });
+
+    /*---- Valget af tekstprøve skriver teksten ind i feltet (hun kan stadig rette i den) ----*/
+    document.querySelectorAll("[data-proeve-valg]").forEach((chip) => chip.addEventListener("click", () => {
+        tekstproeveId = chip.dataset.proeveValg;
+        document.querySelectorAll("[data-proeve-valg]").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+        const felt = document.querySelector("#brief-tekstproeve");
+        felt.value = valg.find((v) => v.id === tekstproeveId)?.tekst || "";
+        felt.rows = raekker(felt.value);
+    }));
+
+    /*---- Den kopierede tekst er ren tekst med overskrifter. Tomme dele står som "Kan skrives ind senere" ----*/
+    const huskeseddelTekst = () => {
+        const s = svarNu();
+        const linjer = boble.huskeseddel.map((h) => `${h.label}: ${h.id === "husk" ? ctx.huskLinje.replace(/\n/g, " ") : (s.huskeseddel[h.id] || boble.tom)}`);
+        return [boble.huskeseddelTitel, ...linjer].join("\n");
+    };
+    const briefTekst = () => {
+        const s = svarNu();
+        const dele = boble.dele.map((d) => `${d.label}:\n${s[d.id] || boble.tom}`);
+        return [boble.heading, "", huskeseddelTekst(), "", ...dele.flatMap((d) => [d, ""])].join("\n").trim();
+    };
+    document.querySelectorAll("[data-kopier]").forEach((knap) => knap.addEventListener("click", async () => {
+        const ok = await kopier(knap.dataset.kopier === "huskeseddel" ? huskeseddelTekst() : briefTekst());
+        status.textContent = ok ? boble.kopieret : boble.ikkeKopieret;
+    }));
+
+    document.querySelector("#gem-brief").addEventListener("click", async () => {
+        await ctx.gemBrief(svarNu());
+        status.textContent = boble.gemt;
+    });
+
+    document.querySelector("#next-button").addEventListener("click", () => onNext(svarNu()));
+}
+
+/*---- type: "stemmeTjekliste" - 6.3. Tjeklisten "Det kan jeg bruge nu" (js/components/tjekliste.js) med kun de dele, hun har arbejdet med, afkrydset på forhånd ud fra hendes svar (ctx.forvalgt). Under den: "Det har du ikke arbejdet med endnu" (ikke afkrydsbar). Svaret under skifter, mens hun krydser af.
+ * Svaret: { afkrydsede: [del-id] } ----*/
+function showStemmeTjeklisteBoble(boble, ctx, onNext, onExit) {
+    const ikke = ctx.ikkeArbejdet || [];
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div id="tjekliste-container" class="lyder-tjekliste"></div>
+        ${ikke.length ? `
+            <section class="lyder-ikke-arbejdet">
+                <h3 class="section-subheading">${boble.ikkeArbejdetTitel}</h3>
+                <ul>${ikke.map((t) => `<li>${t}</li>`).join("")}</ul>
+                <p class="hvem-hjaelpelinje">${boble.ikkeArbejdetLinje}</p>
+            </section>` : ""}
+        <div id="tjekliste-respons" role="status"></div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+
+    const punkter = ctx.punkter || [];
+    const respons = document.querySelector("#tjekliste-respons");
+    const visRespons = (afkrydsede) => {
+        const klar = afkrydsede.length === punkter.length && !ikke.length;
+        const tekster = [klar ? boble.responser.klar : boble.responser.vendeTilbage, ctx.nystartet ? boble.responser.nystartet : ""].filter(Boolean);
+        respons.innerHTML = `<div class="panel">${tekster.map((t) => `<p>${t}</p>`).join("")}</div>`;
+    };
+
+    const liste = renderTjekliste(document.querySelector("#tjekliste-container"), {
+        gemNoegle: ctx.gemNoegle,
+        punkter,
+        titel: boble.tjeklisteTitel,
+        forvalgt: ctx.forvalgt || [],
+        onAendring: visRespons,
+        mailAfsender: boble.mailAfsender,
+        mailKnap: true
+    });
+    visRespons(liste.afkrydsede());
+
+    document.querySelector("#next-button").addEventListener("click", () => onNext({ afkrydsede: liste.afkrydsede() }));
+}
+
+/*---- type: "biografi" - 6.4. Hun vælger en startsætning (eller "Jeg skriver selv min start"), og den sættes ind i feltet - men kun hvis feltet er tomt eller kun indeholder en anden startsætning, så hendes egen tekst aldrig overskrives. "Med i min biografi" slås til, første gang hun skriver noget. Hele øvelsen er valgfri ("Spring over").
+ * Svaret: { startsaetning, toLinjer, medIBiografi, sprungetOver } ----*/
+function showBiografiBoble(boble, ctx, onNext, onExit) {
+    const foer = ctx.prefill || {};
+    const starter = ctx.startsaetninger || [];
+    let start = foer.startsaetning ?? null;
+    let med = foer.medIBiografi ?? null;
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="keyword-list" aria-label="Startsætninger">${starter.map((s) => `<button type="button" class="keyword-chip ord-chip" data-start="${s.id}" aria-pressed="${s.id === start}">${s.tekst}</button>`).join("")}</div>
+        <label class="section-subheading hvem-felt-label" for="bio-felt">${boble.feltLabel}</label>
+        <textarea id="bio-felt" class="text-input" rows="2">${escapeHtml(foer.toLinjer || "")}</textarea>
+        <p><button type="button" class="keyword-chip ord-chip" id="med-knap" aria-pressed="${Boolean(med)}">${boble.medKnap}</button></p>
+        ${ctx.ordLinje ? `<p class="hvem-hjaelpelinje">${escapeHtml(ctx.ordLinje)}</p>` : ""}
+        ${footerHtml(boble)}
+    `;
+    const spring = `<button type="button" class="btn btn--regular btn--outline-green" data-spring-over>${boble.springOver.tekst}</button>`;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: spring + nextButtonHtml(boble) }, onExit);
+
+    const felt = document.querySelector("#bio-felt");
+    const medKnap = document.querySelector("#med-knap");
+    const startTekster = starter.filter((s) => !s.egen).map((s) => startsaetningTilFelt(s.tekst).trim());
+    const kunStart = () => !felt.value.trim() || startTekster.includes(felt.value.trim());
+    const tekstNu = () => (kunStart() ? "" : felt.value.trim());
+
+    document.querySelectorAll("[data-start]").forEach((chip) => chip.addEventListener("click", () => {
+        start = chip.dataset.start;
+        document.querySelectorAll("[data-start]").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+        const valgt = starter.find((s) => s.id === start);
+        if (kunStart()) felt.value = valgt.egen ? "" : startsaetningTilFelt(valgt.tekst);
+        felt.focus();
+        felt.setSelectionRange(felt.value.length, felt.value.length);
+    }));
+
+    medKnap.addEventListener("click", () => {
+        med = medKnap.getAttribute("aria-pressed") !== "true";
+        medKnap.setAttribute("aria-pressed", String(med));
+    });
+    /*---- Første gang hun skriver noget, slås "Med i min biografi" til - medmindre hun selv har slået den fra ----*/
+    felt.addEventListener("input", () => {
+        if (med === null && tekstNu()) {
+            med = true;
+            medKnap.setAttribute("aria-pressed", "true");
+        }
+    });
+
+    const svar = (sprungetOver) => ({ startsaetning: start, toLinjer: tekstNu(), medIBiografi: Boolean(med), sprungetOver });
+    document.querySelector("#next-button").addEventListener("click", () => onNext(svar(false)));
+    document.querySelector("[data-spring-over]").addEventListener("click", () => onNext(svar(true)));
+}
+
+/*---- type: "brandguide" - 6.5. Forhåndsvisning af del 04 · Stemme (huskeseddel, hele briefen, dato og en rolig markering af de dele, hun vil vende tilbage til eller ikke har arbejdet med), hvordan den bruges, og "Gem i min brandguide". "Videre" kommer frem, når hun har gemt (eller hvis den er gemt før) - som i Hvem er du ----*/
+function showBrandguideBoble(boble, ctx, onNext, onExit) {
+    const d = boble.del;
+    const del04 = ctx.del04 || { huskeseddel: [], dele: [], vendeTilbage: [], ikkeArbejdet: [] };
+    const tom = `<span class="hvem-daempet">${boble.tom}</span>`;
+    const linje = (l) => `<p><strong>${l.label}:</strong> ${l.tekst ? brugerTekstHtml(l.tekst) : tom}</p>`;
+    const markering = (titel, liste) => (liste.length
+        ? `<div class="lyder-markering"><p class="hvem-status">${titel}</p><ul>${liste.map((t) => `<li>${t}</li>`).join("")}</ul></div>`
+        : "");
+    const punkter = ctx.nystartet ? boble.brug.punkterNystartet : boble.brug.punkter;
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <section class="hvem-brandguide" aria-label="${d.titel}">
+            <h3 class="section-subheading hvem-brandguide-titel">${d.titel}</h3>
+            <article class="hvem-samlingskort">${del04.huskeseddel.map(linje).join("")}</article>
+            <div class="hvem-samling">${del04.dele.map((l) => `
+                <article class="hvem-samlingskort">
+                    <h3 class="section-subheading">${l.label}</h3>
+                    <p>${l.tekst ? brugerTekstHtml(l.tekst) : tom}</p>
+                </article>`).join("")}</div>
+            ${markering(d.vendeTilbage, del04.vendeTilbage)}
+            ${markering(d.ikkeArbejdet, del04.ikkeArbejdet)}
+            <p class="hvem-hjaelpelinje" id="brandguide-dato">${d.dato}: ${formatDato(ctx.dato || new Date().toISOString())}</p>
+        </section>
+        <div class="section-body">
+            <p>${boble.brug.intro}</p>
+            <ul>${punkter.map((p) => `<li>${p}</li>`).join("")}</ul>
+        </div>
+        <p><button type="button" id="gem-brandguide" class="btn btn--regular btn--solid-omraade">${boble.gemKnap}</button></p>
+        <div id="brandguide-status" role="status"></div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    next.hidden = !ctx.dato;
+
+    const gemKnap = document.querySelector("#gem-brandguide");
+    gemKnap.addEventListener("click", async () => {
+        gemKnap.disabled = true;
+        const { ok, dato } = await ctx.gemBrandguide();
+        document.querySelector("#brandguide-status").innerHTML = `<div class="panel"><p>${ok ? boble.gemt : boble.ikkeGemt}</p></div>`;
+        document.querySelector("#brandguide-dato").textContent = `${d.dato}: ${formatDato(dato)}`;
+        gemKnap.disabled = false;
+        next.hidden = false;
+        next.focus();
+    });
+
+    next.addEventListener("click", () => onNext({}));
+}
+
+/*---- type: "videre" - 6.6. De andre rum om branding (Hvem er du kun, hvis hun ikke har været der), hvor meget der ligger i idé-banken (kun når der ligger noget) og "Tilbage til Branding" ----*/
+function showVidereBoble(boble, ctx, onNext, onExit) {
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <ul class="lyder-videre">${(ctx.rum || []).map((r) => `<li><strong>${r.navn}</strong> – ${r.tekst}</li>`).join("")}</ul>
+        <div class="section-body">
+            <p>${boble.efterRum}</p>
+            <p id="videre-idebank" hidden></p>
+        </div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: nextButtonHtml(boble) }, onExit);
+
+    hentIdeer().then((ideer) => {
+        if (!ideer.length) return;
+        const linje = document.querySelector("#videre-idebank");
+        linje.textContent = boble.ideBankLinje.replace("{antal}", ideer.length);
+        linje.hidden = false;
+    });
+
+    document.querySelector("#next-button").addEventListener("click", () => onNext({}));
+}
+
 export const RENDERERS = {
     text: showTextBoble,
     choice: showChoiceBoble,
@@ -848,7 +1316,16 @@ export const RENDERERS = {
     fagsprog: showFagsprogBoble,
     invitation: showInvitationBoble,
     situationer: showSituationerBoble,
-    kunneDuHoere: showKunneDuHoereBoble
+    kunneDuHoere: showKunneDuHoereBoble,
+    vaelgTekst: showVaelgTekstBoble,
+    hoejtlaesning: showHoejtlaesningBoble,
+    lyderSomStemmen: showLyderSomStemmenBoble,
+    opsamling: showOpsamlingBoble,
+    toneBrief: showToneBriefBoble,
+    stemmeTjekliste: showStemmeTjeklisteBoble,
+    biografi: showBiografiBoble,
+    brandguide: showBrandguideBoble,
+    videre: showVidereBoble
 };
 
 export { showWelcome, showExitConfirmation, setRumNavigation, setRumNavn };

@@ -1,11 +1,12 @@
 import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation, setRumNavn } from "./saadanLyderUi.js";
-import { velkomst, udgang, moduler, BOBLER, RUM_NAVN, RECAP, ORDLISTE, TEKSTPROEVER, INVITATIONER, SAELGER_UDTRYK, LOEFTE_ORD, SITUATIONER, ARENA_NOTAT } from "../data/saadanLyder.js";
-import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, getSideOutput } from "../storage/storage.js";
+import { velkomst, udgang, moduler, BOBLER, RUM_NAVN, RECAP, ORDLISTE, TEKSTPROEVER, INVITATIONER, SAELGER_UDTRYK, LOEFTE_ORD, SITUATIONER, ARENA_NOTAT, HUSK_LINJE, STARTSAETNINGER, TJEKLISTE_DELE } from "../data/saadanLyder.js";
+import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, getSideOutput, saveSideOutput } from "../storage/storage.js";
+import { gemBrandguideDel } from "../storage/brandingBrandguide.js";
 import { hentBrandingUdgangspunkt, gemErfaring, ERFARING } from "../storage/brandingUdgangspunkt.js";
 import { BRANDING_HUB } from "./brandingExit.js";
 import { RumHistorik } from "./rumHistorik.js";
 
-/*---- Rummets side-id = filnavnet uden .html. Bruges i <body data-side>, i sideStart i js/app.js og som id i lageret. Hvem er du læser `toneOrd` herfra (se saveAndFinish(), kommer i fase 3) ----*/
+/*---- Rummets side-id = filnavnet uden .html. Bruges i <body data-side>, i sideStart i js/app.js og som id i lageret. Hvem er du læser `toneOrd` herfra (se saveAndFinish()) ----*/
 const SAADAN_LYDER_ID = "saadan-lyder-din-praksis";
 const HVEM_ER_DU_ID = "hvem-er-du";
 const BILLEDER_ID = "billeder";
@@ -86,6 +87,18 @@ async function hentArenaNotat() {
 /*---- PLADS TIL SENERE: målgruppens egne ord fra "Hvem kan du bedst hjælpe?" (3.2). Rummet findes ikke endnu, så listen er altid tom, og 3.2 viser felterne. Når rummet er bygget, så læs dets ord her (fx getSideOutput("hvem-kan-du-hjaelpe")?.data.<feltnavn>) og returnér en liste af ord - så skifter 3.2 selv til at vise dem som valg ----*/
 async function hentMaalgruppeOrd() {
     return [];
+}
+
+/*---- PLADS TIL SENERE: formuleringen af, hvad der gør praksissen til noget særligt, fra "Din værdi og plads på markedet" (5.2). Rummet findes ikke endnu, så teksten er altid tom, og valget vises ikke. Når rummet er bygget, så returnér formuleringen her ----*/
+async function hentVaerdiFormulering() {
+    return "";
+}
+
+/*---- "varm, ligetil og rolig" ----*/
+function opremsning(liste) {
+    const ord = (liste || []).filter(Boolean);
+    if (ord.length <= 1) return ord[0] || "";
+    return `${ord.slice(0, -1).join(", ")} og ${ord.at(-1)}`;
 }
 
 /*---- Gentagne bobler (2.3, 2.6, 4.3) har id'er som "2.3-1": grund-boblen + nummeret på trækket/ordet. Andre id'er med bindestreg ("1.3-formelt") findes direkte i BOBLER ----*/
@@ -170,6 +183,7 @@ export class SaadanLyderEngine {
     vaeretIHvemErDu = false;
     arenaNotat = [];
     maalgruppeOrd = [];
+    vaerdiFormulering = "";
 
     async start() {
         setRumNavn(RUM_NAVN);
@@ -181,6 +195,7 @@ export class SaadanLyderEngine {
         this.vaeretIHvemErDu = await harVaeretIHvemErDu();
         this.arenaNotat = await hentArenaNotat();
         this.maalgruppeOrd = await hentMaalgruppeOrd();
+        this.vaerdiFormulering = await hentVaerdiFormulering();
 
         let gemt = null;
         try {
@@ -267,9 +282,6 @@ export class SaadanLyderEngine {
 
     /*---- Modulet er tallet foran boble-id'et ("1E.2" ligger i Modul 1, "2.3-1" i Modul 2) ----*/
     async showBoble(id) {
-        /*---- MIDLERTIDIG (fjernes, når hele rummet er bygget): bobler, der ikke findes endnu, vises som én "her slutter det"-skærm ----*/
-        if (!BOBLER[grundId(id)]) id = "midlertidig";
-
         const tilstand = { svar: structuredClone(this.svar), sequenceQueue: structuredClone(this.sequenceQueue), bobleId: id };
         /*---- Hopper hun ind for at rette et ord (fra 2.7), ligger boblen allerede tidligere i ruten. Historikken ville så se det som et hop tilbage og skære resten af ruten væk. Derfor får besøget sit eget navn i ruten ("2.3-1-ret-2.7"), som i Hvem er du ----*/
         const retur = this.aktivRetur(id);
@@ -506,6 +518,57 @@ export class SaadanLyderEngine {
             ctx.tekster = this.valgteSituationer().map((s, i) => ({ id: s.id, nummer: i, titel: s.titel, tekst: this.svar.situationTekster?.[s.id] || "" }));
         }
 
+        /*---- Modul 5 ----*/
+        if (grund === "5.2") {
+            const { valg, nyFoerst } = this.teksterTilHoejtlaesning(boble);
+            ctx.valg = valg;
+            ctx.nyFoerst = nyFoerst;
+        }
+
+        if (grund === "5.3") {
+            const t = this.svar.hoejtlaesningTekst || {};
+            ctx.tekst = t.tekst || "";
+            ctx.fraRummet = Boolean(t.tekst);
+            ctx.stemmeLinjer = this.stemmeLinjer();
+        }
+
+        /*---- 5.4: teksten (den justerede, hvis hun har rettet i den) og hendes stemme. Uden ord: hendes beskrivelse fra eftersynet ----*/
+        if (grund === "5.4") {
+            ctx.tekst = this.svar.justeretTekst || this.svar.hoejtlaesningTekst?.tekst || "";
+            ctx.stemmeLinjer = this.stemmeLinjer();
+            ctx.beskrivelse = ctx.stemmeLinjer.length ? "" : (this.svar.stemmeEftersyn?.beskrivelse || "");
+        }
+
+        /*---- Modul 6 ----*/
+        if (grund === "6.2") {
+            ctx.brief = this.briefTilSkaerm(boble);
+            ctx.huskLinje = this.huskLinje();
+            ctx.gemBrief = (raw) => this.gemBrief(raw);
+        }
+
+        if (grund === "6.3") {
+            const t = this.tjeklisteTilstand();
+            ctx.punkter = t.arbejdet.map((d) => ({ id: d.id, tekst: d.tekst }));
+            ctx.forvalgt = t.forvalgt;
+            ctx.ikkeArbejdet = t.ikkeArbejdet.map((d) => d.tekst);
+            /*---- Nøglen skifter, når hendes svar ændrer sig (andre dele, andre forvalg), så et gammelt kryds i browseren ikke overtrumfer nye svar ----*/
+            ctx.gemNoegle = `saadan-lyder-tjekliste-${t.arbejdet.map((d) => d.id).join(".")}-${t.forvalgt.join(".")}`;
+        }
+
+        if (grund === "6.4") {
+            ctx.startsaetninger = STARTSAETNINGER;
+            const ord = (this.svar.toneOrd || []).map((t) => t.ord);
+            ctx.ordLinje = ord.length ? `${boble.ordLinje}: ${ord.join(" · ")}` : "";
+        }
+
+        if (grund === "6.5") {
+            ctx.del04 = this.del04Visning();
+            ctx.dato = this.svar.brandguideGemt || null;
+            ctx.gemBrandguide = () => this.gemBrandguide();
+        }
+
+        if (grund === "6.6") ctx.rum = boble.rum.filter((r) => !(r.kunHvisIkkeBesoegt && this.vaeretIHvemErDu));
+
         return ctx;
     }
 
@@ -592,6 +655,14 @@ export class SaadanLyderEngine {
                 return { valgte: this.husk.situationer || [], nojesMedEn: Boolean(this.husk.nojesMedEn) };
             case "kunneDuHoere":
                 return this.husk.kunneDuHoere || {};
+            case "lyderSomStemmen":
+                return { valgt: this.husk.lyderSomStemmen ?? null };
+            case "vaelgTekst":
+                return this.husk.hoejtlaesning || {};
+            case "hoejtlaesning":
+                return this.husk.hoejtlaesningSvar || {};
+            case "biografi":
+                return this.husk.biografi || {};
             default:
                 return {};
         }
@@ -617,11 +688,233 @@ export class SaadanLyderEngine {
             if (tekst) recap.push({ label: RECAP.dinTekst, value: tekst });
         }
 
+        /*---- 6.1: hendes arbejde kort - retning, ord, ladede ord, invitation og tekster. Eftersyn: beskrivelse og tekst ----*/
+        if (boble.id === "6.1") {
+            const tilfoej = (label, vaerdi) => {
+                if (Array.isArray(vaerdi) ? vaerdi.length : vaerdi) recap.push(Array.isArray(vaerdi) ? { label, values: vaerdi } : { label, value: vaerdi });
+            };
+            tilfoej(RECAP.beskrivelse, s.stemmeEftersyn?.beskrivelse || "");
+            tilfoej(RECAP.retning, s.retning || []);
+            tilfoej(RECAP.dineOrd, (s.toneOrd || []).map((t) => t.ord));
+            tilfoej(RECAP.ordPasser, s.ordPasser || []);
+            tilfoej(RECAP.ordUndgaa, s.ordUndgaa || []);
+            tilfoej(RECAP.invitation, s.invitation?.egenSaetning || "");
+            tilfoej(RECAP.tekster, this.valgteSituationer().map((x) => s.situationTekster?.[x.id]).filter(Boolean));
+            tilfoej(RECAP.eftersynTekst, s.stemmeEftersyn?.tekstproeve || "");
+        }
+
         /*---- 4.3 "kritisk kommentar": Hvem er du's arena-notat i en lille boks øverst ----*/
         if (grundId(boble.id) === "4.3" && this.valgteSituationer()[nummerI(boble.id)]?.id === "kritik") {
             recap.push(...this.arenaNotat.map((l) => ({ label: `${ARENA_NOTAT.overskrift} · ${l.label}`, value: l.tekst })));
         }
         return recap;
+    }
+
+    /*---- Modul 5-6: hjælpere ----*/
+
+    /*---- Hendes ord med "sådan / ikke sådan" som korte linjer (5.3, 5.4 og tone-briefen) ----*/
+    stemmeLinjer() {
+        const b = BOBLER["6.2"];
+        return (this.svar.toneOrd || []).map((t) => {
+            const dele = [t.saadan && `${b.saadan}: ${t.saadan}`, t.ikkeSaadan && `${b.ikkeSaadan}: ${t.ikkeSaadan}`].filter(Boolean);
+            return dele.length ? `${t.ord} – ${dele.join(". ")}` : t.ord;
+        });
+    }
+
+    /*---- 5.2: de tekster, hun kan læse højt. Kun dem, der findes, i rækkefølgen (Heidi, runde 5): det, rummet foreslår → tekster fra rummet → en tekst, hun allerede har → en ny prøvetekst.
+     * Forslaget er den situation, hun tog med fra 4.4, eller hendes tekst fra eftersynet. Eftersyn uden nogen tekst: "Jeg skriver en lille prøvetekst" står øverst, så hun altid har noget at læse højt ----*/
+    teksterTilHoejtlaesning(boble) {
+        const s = this.svar;
+        const v = boble.valg;
+        const situationer = this.valgteSituationer()
+            .filter((x) => s.situationTekster?.[x.id])
+            .map((x) => ({ id: `situation-${x.id}`, kilde: "situation", text: v.situation.replace("{titel}", x.titel), tekst: s.situationTekster[x.id] }));
+        const saetninger = s.klientSaetninger ? [{ id: "saetninger", kilde: "saetninger", text: v.saetninger, tekst: s.klientSaetninger }] : [];
+        const eftersyn = s.stemmeEftersyn?.tekstproeve ? [{ id: "eftersyn", kilde: "eftersyn", text: v.eftersyn, tekst: s.stemmeEftersyn.tekstproeve }] : [];
+        const vaerdi = this.vaerdiFormulering ? [{ id: "vaerdi", kilde: "vaerdi", text: v.vaerdi, tekst: this.vaerdiFormulering, linje: boble.vaerdiLinje }] : [];
+        const eksisterende = { id: "eksisterende", kilde: "eksisterende", text: v.eksisterende, tekst: "" };
+        const ny = { id: "ny", kilde: "ny", text: v.ny, tekst: "", ny: true };
+
+        const alle = [...eftersyn, ...situationer, ...saetninger, ...vaerdi];
+        const forslagId = s.situationTilHoejtlaesning && s.situationTekster?.[s.situationTilHoejtlaesning]
+            ? `situation-${s.situationTilHoejtlaesning}`
+            : (eftersyn.length ? "eftersyn" : null);
+        const forslag = alle.find((t) => t.id === forslagId);
+        const nyFoerst = this.erEftersyn() && !alle.length;
+
+        const valg = nyFoerst
+            ? [ny, eksisterende]
+            : [
+                ...(forslag ? [{ ...forslag, forslag: true, forslagLabel: v.forslag }] : []),
+                ...alle.filter((t) => t !== forslag),
+                eksisterende,
+                ny
+            ];
+        return { valg, nyFoerst };
+    }
+
+    /*---- Huskesedlens faste "Husk"-linje + hendes egen invitationssætning under ----*/
+    huskLinje() {
+        return [HUSK_LINJE, this.svar.invitation?.egenSaetning || ""].filter(Boolean).join("\n");
+    }
+
+    /*---- De tekster, hun kan vælge som tekstprøve i briefen (6.2). En tekst, hun ikke kunne stå inde for (5.3), er ikke med - men den justerede udgave af den er (og er forslaget). Samme tekst kommer kun med én gang ----*/
+    tekstproeveValg(boble) {
+        const s = this.svar;
+        const k = boble.tekstproeveKilder;
+        const kanIkkeStaaInde = s.hoejtlaesningSvar?.staaInde === "ikkeHelt" ? (s.hoejtlaesningTekst?.tekst || "").trim() : "";
+        const kandidater = [
+            { id: "justeret", label: k.justeret, tekst: s.justeretTekst },
+            { id: "hoejtlaest", label: k.hoejtlaest, tekst: s.hoejtlaesningTekst?.tekst },
+            { id: "saetninger", label: k.saetninger, tekst: s.klientSaetninger },
+            ...this.valgteSituationer().map((x) => ({ id: `situation-${x.id}`, label: k.situation.replace("{titel}", x.titel), tekst: s.situationTekster?.[x.id] })),
+            { id: "eftersyn", label: k.eftersyn, tekst: s.stemmeEftersyn?.tekstproeve }
+        ];
+        const sete = [];
+        return kandidater
+            .map((c) => ({ ...c, tekst: String(c.tekst || "").trim() }))
+            .filter((c) => {
+                if (!c.tekst || c.tekst === kanIkkeStaaInde || sete.includes(c.tekst)) return false;
+                sete.push(c.tekst);
+                return true;
+            });
+    }
+
+    /*---- Udkastet til tone-briefen (6.2), samlet af det, hun allerede har lavet. Tomme dele er tomme tekster - skærmen viser dem som "Kan skrives ind senere". Har hun ingen ord (eftersyn), bruges hendes beskrivelse som "Sådan skal min praksis lyde". Foreløbige klientord (nystartet) står på deres egen linje ----*/
+    briefUdkast(boble) {
+        const s = this.svar;
+        const l = boble.sprogLinjer;
+        const ord = (s.toneOrd || []).map((t) => t.ord);
+        const karakter = ord.length ? opremsning(ord) : (s.stemmeEftersyn?.beskrivelse || "");
+        const fagsprog = BOBLER["3.3"].options.find((o) => o.id === s.fagsprog)?.kort || "";
+        const klientOrd = s.klientOrd || [];
+        const hoert = klientOrd.filter((o) => o.kilde !== "foreloebigt").map((o) => o.ord);
+        const foreloebige = klientOrd.filter((o) => o.kilde === "foreloebigt").map((o) => o.ord);
+        const passerUdenKlient = (s.ordPasser || []).filter((o) => !harOrd(klientOrd.map((k) => k.ord), o));
+        const linje = (label, tekst) => (tekst ? `${label}: ${tekst}` : "");
+
+        const valg = this.tekstproeveValg(boble);
+        const forvalgt = valg.find((v) => v.id === "justeret") || valg.find((v) => v.id === "hoejtlaest") || valg[0] || null;
+
+        return {
+            huskeseddel: {
+                lyder: karakter,
+                retning: (s.retning || []).join(", "),
+                bruger: [(s.ordPasser || []).slice(0, 5).join(", "), fagsprog].filter(Boolean).join(" · "),
+                undgaar: (s.ordUndgaa || []).slice(0, 5).join(", ")
+            },
+            karakter,
+            retning: (s.retning || []).join("\n"),
+            sprog: [
+                linje(l.passer, passerUdenKlient.join(", ")),
+                linje(l.undgaa, (s.ordUndgaa || []).join(", ")),
+                linje(l.klientOrd, hoert.join(", ")),
+                linje(l.foreloebige, foreloebige.join(", ")),
+                linje(l.fagsprog, fagsprog),
+                linje(l.fagord, s.fagordForklaring || ""),
+                linje(l.invitation, s.invitation?.egenSaetning || "")
+            ].filter(Boolean).join("\n"),
+            saadanIkkeSaadan: this.stemmeLinjer().filter((x) => x.includes(" – ")).join("\n"),
+            tekstproeveId: forvalgt?.id ?? null,
+            tekstproeve: forvalgt?.tekst ?? ""
+        };
+    }
+
+    /*---- Briefen, som skærmen skal vise: hendes egne rettelser, hvis udkastet ikke har ændret sig siden (så de ikke forsvinder ved "Tilbage" og frem). Har hun ændret tidligere svar, laves udkastet på ny (samme greb som arena-notatet i Hvem er du) ----*/
+    briefTilSkaerm(boble) {
+        const udkast = this.briefUdkast(boble);
+        const kilde = JSON.stringify(udkast);
+        const brief = this.husk.toneBriefKilde === kilde && this.husk.toneBrief ? this.husk.toneBrief : udkast;
+        this.husk.toneBriefKilde = kilde;
+        return { ...brief, tekstproeveValg: this.tekstproeveValg(boble) };
+    }
+
+    /*---- `toneBrief` ({ huskeseddel, karakter, retning, sprog, saadanIkkeSaadan, tekstproeve, dato }) ----*/
+    gemBriefSvar(raw) {
+        this.husk.toneBrief = { ...raw, huskeseddel: { ...raw.huskeseddel } };
+        this.svar.toneBrief = {
+            huskeseddel: { ...raw.huskeseddel, husk: this.huskLinje() },
+            karakter: raw.karakter,
+            retning: raw.retning,
+            sprog: raw.sprog,
+            saadanIkkeSaadan: raw.saadanIkkeSaadan,
+            tekstproeve: raw.tekstproeve,
+            dato: new Date().toISOString()
+        };
+    }
+
+    /*---- "Gem" i 6.2: gemmer briefen uden at gå videre ----*/
+    async gemBrief(raw) {
+        this.gemBriefSvar(raw);
+        await this.gemPosition("6.2");
+    }
+
+    /*---- 6.3: tjeklistens tre tilstande ud fra reglerne i TJEKLISTE_DELE (datafilen).
+     *   arbejdet     - de dele, hun har arbejdet med (kan krydses af)
+     *   forvalgt     - id'erne, der er afkrydset fra start (= "brug nu"); resten af `arbejdet` er "vende tilbage til"
+     *   ikkeArbejdet - delene under "Det har du ikke arbejdet med endnu" (ikke set eller sprunget over)
+     * På eftersynet uden at arbejde videre står "Min beskrivelse" i stedet for de første tre dele, og resten fra Modul 2-4 er "ikke arbejdet med" ----*/
+    tjeklisteTilstand() {
+        const s = this.svar;
+        const eftersynAlene = this.erEftersyn() && !s.fraEftersyn;
+        const regler = {
+            altid: () => true,
+            retning: () => (s.retning || []).length > 0,
+            toneOrd: () => (s.toneOrd || []).length > 0,
+            ladedeOrd: () => (s.ordPasser || []).length + (s.ordUndgaa || []).length > 0,
+            klientOrd: () => (s.klientOrd || []).length > 0,
+            fagsprog: () => Boolean(s.fagsprog),
+            invitation: () => Boolean(s.invitation?.egenSaetning),
+            situationer: () => this.valgteSituationer().some((x) => s.situationTekster?.[x.id]),
+            tekstproeve: () => Boolean(s.hoejtlaesningTekst),
+            /*---- Nej-svarene i eftersynet tæller kun, hvis hun ikke valgte at arbejde videre ----*/
+            eftersynNej: () => s.eftersynValg !== "arbejd" && Object.values(s.stemmeEftersyn?.svar || {}).some((v) => v === false),
+            lyderIkkeRigtig: () => s.lyderSomStemmen === "ikkeRigtig",
+            staarIkkeInde: () => s.hoejtlaesningSvar?.staaInde === "ikkeHelt"
+        };
+        const dele = TJEKLISTE_DELE.filter((d) => !d.vej || (d.vej === "eftersyn") === eftersynAlene);
+        const arbejdet = dele.filter((d) => regler[d.arbejdet]());
+        const ikkeArbejdet = dele.filter((d) => !arbejdet.includes(d));
+        const forvalgt = arbejdet.filter((d) => !(d.vendeTilbage && regler[d.vendeTilbage]())).map((d) => d.id);
+        return { arbejdet, ikkeArbejdet, forvalgt };
+    }
+
+    /*---- Del 04 er "afklaret", når alt er "brug nu" og intet er "ikke arbejdet med"; ellers "hypotese" ----*/
+    del04Markering() {
+        const t = this.svar.stemmeTjekliste;
+        if (!t) return "hypotese";
+        return !t.vendeTilbage.length && !t.ikkeArbejdet.length ? "afklaret" : "hypotese";
+    }
+
+    /*---- Det, 6.5 viser: huskesedlen, briefens dele og de dele, hun vil vende tilbage til eller ikke har arbejdet med ----*/
+    del04Visning() {
+        const b = this.svar.toneBrief || {};
+        const d = BOBLER["6.2"];
+        const t = this.svar.stemmeTjekliste || { vendeTilbage: [], ikkeArbejdet: [] };
+        return {
+            huskeseddel: d.huskeseddel.map((h) => ({ label: h.label, tekst: h.id === "husk" ? this.huskLinje() : (b.huskeseddel?.[h.id] || "") })),
+            dele: d.dele.map((del) => ({ label: del.label, tekst: b[del.id] || "" })),
+            vendeTilbage: t.vendeTilbage.map((x) => x.tekst),
+            ikkeArbejdet: t.ikkeArbejdet.map((x) => x.tekst)
+        };
+    }
+
+    /*---- 6.5 "Gem i min brandguide": del 04 og tone-briefen i js/storage/brandingBrandguide.js. Returnerer { ok, dato } ----*/
+    async gemBrandguide() {
+        const dato = new Date().toISOString();
+        const toneBrief = { ...(this.svar.toneBrief || {}), dato };
+        const okDel = await gemBrandguideDel("del04", {
+            toneBrief,
+            tjekliste: this.svar.stemmeTjekliste || null,
+            markering: this.del04Markering(),
+            dato
+        });
+        const okBrief = await gemBrandguideDel("toneBrief", toneBrief);
+        if (okDel) {
+            this.svar.brandguideGemt = dato;
+            await this.gemPosition("6.5");
+        }
+        return { ok: okDel && okBrief, dato };
     }
 
     /*---- Svar-håndtering + flow ----*/
@@ -753,6 +1046,47 @@ export class SaadanLyderEngine {
                 this.husk.nojesMedEn = raw.nojesMedEn;
                 break;
             /*---- 4.4: `situationerLyderSomMig` (ja / enIkke) og evt. `situationTilHoejtlaesning` (situations-id), som bliver forslaget øverst i 5.2 ----*/
+            case "lyderSomStemmen":
+                this.svar.lyderSomStemmen = raw.optionId;
+                this.husk.lyderSomStemmen = raw.optionId;
+                break;
+            /*---- 5.2: `hoejtlaesningTekst` ({ kilde, tekst }). Teksten er tom, når hun læser en tekst, der står et andet sted ----*/
+            case "vaelgTekst":
+                this.svar.hoejtlaesningTekst = { kilde: raw.kilde, id: raw.valgId, tekst: raw.tekst || "" };
+                this.husk.hoejtlaesning = { valgId: raw.valgId, nyTekst: raw.nyTekst ?? "" };
+                break;
+            /*---- 5.3: svarene og evt. den justerede tekst. En justeret tekst, der er magen til den oprindelige, tæller ikke som justeret ----*/
+            case "hoejtlaesning": {
+                const original = (this.svar.hoejtlaesningTekst?.tekst || "").trim();
+                const justeret = (raw.justeretTekst || "").trim();
+                this.svar.hoejtlaesningSvar = { ...raw.svar };
+                this.svar.justeretTekst = justeret && justeret !== original ? justeret : "";
+                this.svar.justeretIgen = this.svar.justeretTekst ? (raw.igen || null) : null;
+                this.husk.hoejtlaesningSvar = { svar: { ...raw.svar }, justeretTekst: raw.justeretTekst || "", igen: raw.igen || null };
+                break;
+            }
+            /*---- 6.2: tone-briefen, som hun har rettet den ----*/
+            case "toneBrief":
+                this.gemBriefSvar(raw);
+                break;
+            /*---- 6.3: `stemmeTjekliste` ({ brugNu[], vendeTilbage[], ikkeArbejdet[] }), hver del som { id, tekst } ----*/
+            case "stemmeTjekliste": {
+                const t = this.tjeklisteTilstand();
+                const delAf = (d) => ({ id: d.id, tekst: d.tekst });
+                this.svar.stemmeTjekliste = {
+                    brugNu: t.arbejdet.filter((d) => raw.afkrydsede.includes(d.id)).map(delAf),
+                    vendeTilbage: t.arbejdet.filter((d) => !raw.afkrydsede.includes(d.id)).map(delAf),
+                    ikkeArbejdet: t.ikkeArbejdet.map(delAf)
+                };
+                break;
+            }
+            /*---- 6.4: `biografi.stemme` ({ startsaetning, toLinjer, medIBiografi }). "Spring over" gemmer intet, men det, hun skrev, huskes ----*/
+            case "biografi":
+                this.husk.biografi = { startsaetning: raw.startsaetning, toLinjer: raw.toLinjer, medIBiografi: raw.medIBiografi };
+                this.svar.biografi = raw.sprungetOver || !raw.toLinjer
+                    ? null
+                    : { startsaetning: raw.startsaetning, toLinjer: raw.toLinjer, medIBiografi: raw.medIBiografi };
+                break;
             case "kunneDuHoere":
                 this.svar.situationerLyderSomMig = raw.valg === "ja" ? "ja" : "enIkke";
                 this.svar.situationTilHoejtlaesning = raw.handling === "tagMed" ? raw.situation : null;
@@ -821,6 +1155,11 @@ export class SaadanLyderEngine {
             /*---- 3.5: "Ja" lægger løfte-ordene på listen over ord, hun hellere vil undgå (via opdaterOrd()) ----*/
             case "3.5":
                 this.svar.loefteOrdTilfoejet = raw.optionId === "ja";
+                break;
+
+            /*---- Biografiens byggesten gemmes i brandguiden med det samme (som Hvem er du's 7.5). "Spring over" rører ikke det, der evt. er gemt før ----*/
+            case "6.4":
+                if (this.svar.biografi) gemBrandguideDel("biografi.stemme", { ...this.svar.biografi, dato: new Date().toISOString() });
                 break;
 
             /*---- "Skriv den om": hun kommer tilbage til 4.4 bagefter ----*/
@@ -893,17 +1232,16 @@ export class SaadanLyderEngine {
     }
 
     async advance(boble, raw) {
-        /*---- MIDLERTIDIG: "her slutter det"-skærmen sender til vælg rum-siden uden at markere rummet som gennemført (pladsen bliver gemt, så kortet står som "Påbegyndt") ----*/
-        if (boble.id === "midlertidig") {
-            window.location.href = BRANDING_HUB;
-            return;
-        }
-
         this.gemSvar(boble, raw);
         this.applySideEffects(boble, raw);
 
         if (boble.id === "1.2") {
             this.runSequence(raw.valgte.filter((id) => id !== "ingen").map((id) => `1.3-${id}`), "1.4");
+            return;
+        }
+
+        if (boble.id === "6.6") {
+            await this.saveAndFinish();
             return;
         }
 
@@ -951,6 +1289,66 @@ export class SaadanLyderEngine {
         const after = this.efterKoe(this.sequenceQueue.afterId);
         this.sequenceQueue = null;
         this.showBoble(after);
+    }
+
+    /*---- 6.6 "Tilbage til Branding": gemmer rummets endelige resultat (det giver "✓ Gennemført" på vælg rum-siden), rydder den gemte plads (som Hvem er du og Logo) og sender til Brandings vælg rum-side. Resultatet og brandguiden bliver liggende.
+     *
+     * HVAD ANDRE RUM KAN LÆSE HERFRA:
+     *   const resultat = (await getSideOutput("saadan-lyder-din-praksis"))?.data;
+     *   resultat.toneOrd  - [{ ord, kilde, saadan, ikkeSaadan }]. STÅR ØVERST MED VILJE:
+     *                       Hvem er du læser det i 4.2 og 4.4 (hentToneOrd() i
+     *                       js/engine/hvemErDuEngine.js). Omdøb det ikke uden at rette dér.
+     *   + retning, ordPasser, ordUndgaa, klientOrd, fagsprog, invitation,
+     *     situationTekster, toneBrief, stemmeTjekliste, biografi m.fl.
+     * Brandguidens del 04, tone-briefen og biografi.stemme ligger desuden i
+     * js/storage/brandingBrandguide.js. ----*/
+    async saveAndFinish() {
+        const s = this.svar;
+        const resultat = {
+            toneOrd: s.toneOrd || [],
+            erfaring: s.erfaring ?? null,
+            myter: s.myter || [],
+            harStemme: s.harStemme ?? null,
+            stemmeEftersyn: s.stemmeEftersyn ?? null,
+            klientSituation: s.klientSituation ?? null,
+            klientSaetninger: s.klientSaetninger || "",
+            retning: s.retning || [],
+            oversaettelse: s.oversaettelse || [],
+            tekstproeverSvar: s.tekstproeverSvar || {},
+            toneFaerreEndAnbefalet: Boolean(s.toneFaerreEndAnbefalet),
+            retningOgOrd: s.retningOgOrd ?? null,
+            ordPasser: s.ordPasser || [],
+            ordUndgaa: s.ordUndgaa || [],
+            klientOrd: s.klientOrd || [],
+            fagsprog: s.fagsprog ?? null,
+            fagordForklaring: s.fagordForklaring || "",
+            invitation: s.invitation ?? null,
+            loefteOrdTilfoejet: Boolean(s.loefteOrdTilfoejet),
+            situationer: s.situationer || [],
+            situationTekster: s.situationTekster || {},
+            situationTilHoejtlaesning: s.situationTilHoejtlaesning ?? null,
+            situationerLyderSomMig: s.situationerLyderSomMig ?? null,
+            hoejtlaesningTekst: s.hoejtlaesningTekst ?? null,
+            hoejtlaesningSvar: s.hoejtlaesningSvar ?? null,
+            justeretTekst: s.justeretTekst || "",
+            lyderSomStemmen: s.lyderSomStemmen ?? null,
+            toneBrief: s.toneBrief ?? null,
+            stemmeTjekliste: s.stemmeTjekliste ?? null,
+            biografi: s.biografi ?? null,
+            rumFaerdigt: new Date().toISOString()
+        };
+        const dokumentation = [
+            (s.toneOrd || []).length ? `Min praksis lyder: ${opremsning(s.toneOrd.map((t) => t.ord))}` : "",
+            (s.retning || []).length ? `Klienten skal sidde tilbage med: ${s.retning.join(", ")}` : ""
+        ].filter(Boolean).join("\n");
+
+        try {
+            await saveSideOutput(SAADAN_LYDER_ID, resultat, dokumentation);
+            await clearSidePosition(SAADAN_LYDER_ID);
+        } catch {
+            /* Kan det ikke gemmes (fx fravalgt browserlagring), sendes hun alligevel videre */
+        }
+        window.location.href = BRANDING_HUB;
     }
 
     exitRoom() {

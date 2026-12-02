@@ -32,6 +32,15 @@
  *   invitation    - 3.4: vælg et eksempel, ret sætningen, tjekliste med sælger-udtryk
  *   situationer   - 4.2: vælg to (eller én, efter "Jeg vil hellere nøjes med én")
  *   kunneDuHoere  - 4.4: hendes tekster side om side og "Skriv den om" / "Jeg tager den med"
+ *   vaelgTekst    - 5.2: vælg den tekst, hun vil læse højt (kun dem, der findes)
+ *   hoejtlaesning - 5.3: tre ja/"ikke helt"-spørgsmål + justering, der foldes ud
+ *   lyderSomStemmen - 5.4: teksten og hendes stemme side om side + ét valg
+ *   opsamling     - 6.1: hendes arbejde i en lille boks midt i teksten
+ *   toneBrief     - 6.2: huskeseddel + hele briefen (fold ud), redigerbar, to kopiér-knapper
+ *   stemmeTjekliste - 6.3: tjeklisten med tre tilstande (reglerne i TJEKLISTE_DELE)
+ *   biografi      - 6.4: startsætning + to linjer + "Med i min biografi"
+ *   brandguide    - 6.5: forhåndsvisning af del 04 · Stemme + "Gem i min brandguide"
+ *   videre        - 6.6: de andre rum om branding + "Tilbage til Branding"
  *
  * GENTAGNE BOBLER: en boble med `gentages: "traek"` (2.3), `gentages: "ord"`
  * (2.6) eller `gentages: "situation"` (4.3) vises én gang pr. træk/ord/
@@ -154,13 +163,51 @@ export const ARENA_NOTAT = {
     ]
 };
 
+/*---- 6.2: huskesedlens faste "Husk"-linje. Hendes egen invitationssætning fra 3.4 står under, hvis den findes ----*/
+export const HUSK_LINJE = "Jeg må gerne være tydelig og invitere til booking.";
+
+/*---- 6.4: startsætningerne til biografien. "Jeg skriver selv min start" (`egen: true`) sætter intet ind ----*/
+export const STARTSAETNINGER = [
+    { id: "jegEr", tekst: "Jeg er …" },
+    { id: "somBehandler", tekst: "Som behandler …" },
+    { id: "baggrund", tekst: "Min baggrund …" },
+    { id: "egen", tekst: "Jeg skriver selv min start", egen: true }
+];
+
+/*---- 6.3: delene i tjeklisten og reglerne for deres tre tilstande. Motoren læser reglerne i tjeklisteTilstand() (js/engine/saadanLyderEngine.js):
+ *   arbejdet     - navnet på den regel, der afgør, om hun har arbejdet med delen.
+ *                  Ellers står den under "Det har du ikke arbejdet med endnu".
+ *   vendeTilbage - navnet på den regel, der afgør, om delen er forvalgt UDEN kryds
+ *                  (hendes svar peger på, at hun vil vende tilbage). Ellers forvalgt MED kryds.
+ *   vej          - "heleVejen": kun når hun har arbejdet i Modul 2-4.
+ *                  "eftersyn": kun på eftersynet uden at arbejde videre ("Min beskrivelse" i stedet for de første tre).
+ *                  Uden `vej`: altid.
+ * Id'erne gemmes i `stemmeTjekliste` og i browseren - ret kun teksterne ----*/
+export const TJEKLISTE_DELE = [
+    { id: "beskrivelse", tekst: "Min beskrivelse af, hvordan min praksis lyder", vej: "eftersyn", arbejdet: "altid", vendeTilbage: "eftersynNej" },
+    { id: "retning", tekst: "Det, klienten skal sidde tilbage med", vej: "heleVejen", arbejdet: "retning" },
+    { id: "ordOgLyd", tekst: "Mine ord, og hvordan de lyder", vej: "heleVejen", arbejdet: "toneOrd", vendeTilbage: "lyderIkkeRigtig" },
+    { id: "ladedeOrd", tekst: "Ord, der passer – og ord, jeg hellere vil undgå", vej: "heleVejen", arbejdet: "ladedeOrd" },
+    { id: "klientOrd", tekst: "Mine klienters ord", arbejdet: "klientOrd" },
+    { id: "fagsprog", tekst: "Sådan bruger jeg fagsprog", arbejdet: "fagsprog" },
+    { id: "invitation", tekst: "Sådan inviterer jeg", arbejdet: "invitation" },
+    { id: "situationer", tekst: "Mine situationer", arbejdet: "situationer" },
+    { id: "tekstproeve", tekst: "Min tekstprøve", arbejdet: "tekstproeve", vendeTilbage: "staarIkkeInde" }
+];
+
 /*---- Overskrifterne på opsamlinger, der vises øverst på en skærm ----*/
 export const RECAP = {
     beskrivelse: "Din beskrivelse",
     retning: "Klienten skal sidde tilbage med",
     harAllerede: "Du har allerede",
     dinTekst: "Det, du skrev",
-    dineOrd: "Dine ord"
+    dineOrd: "Dine ord",
+    /*---- 6.1: opsamlingen af hendes arbejde ----*/
+    ordPasser: "Ord, der passer",
+    ordUndgaa: "Ord, du hellere vil undgå",
+    invitation: "Sådan inviterer du",
+    tekster: "Dine tekster",
+    eftersynTekst: "Din tekst"
 };
 
 /*---- Små tekster, der ikke står i manuskriptet ----*/
@@ -181,7 +228,10 @@ export const SMAA_TEKSTER = {
     fagsprogKraever: "Vælg et svar for at gå videre.",
     situationerKraever: "Vælg to situationer for at gå videre - eller tryk på \"Jeg vil hellere nøjes med én\".",
     situationKraever: "Skriv mindst én linje for at gå videre.",
-    kunneDuHoereKraever: "Vælg et svar for at gå videre."
+    kunneDuHoereKraever: "Vælg et svar for at gå videre.",
+    vaelgTekstKraever: "Vælg en tekst for at gå videre. Skriver du en prøvetekst, så skriv mindst én linje.",
+    hoejtlaesningKraever: "Svar på alle tre spørgsmål for at gå videre.",
+    lyderSomStemmenKraever: "Vælg et svar for at gå videre."
 };
 
 export const BOBLER = {
@@ -741,13 +791,240 @@ export const BOBLER = {
         next: null /* motoren: "Skriv den om" → situationens 4.3 og tilbage hertil; ellers 5.1 */
     },
 
-    /*---- MIDLERTIDIG (fase 1 og 2 af byggeriet): vises i stedet for de bobler, der ikke er bygget endnu (Modul 3-6). Fjernes, når hele rummet er bygget. Knappen sender til Brandings vælg rum-side uden at markere rummet som gennemført ----*/
-    midlertidig: {
-        id: "midlertidig", modul: 6, type: "text",
-        manuskriptId: "ikke bygget endnu",
-        heading: "Her slutter det, der er bygget indtil videre",
-        paragraphs: ["Resten af rummet kommer snart. Dine svar indtil nu er gemt."],
+    /*---- Modul 5 — Læs det højt (alle; eftersyns-vejen kommer ind her) ----*/
+
+    "5.1": {
+        id: "5.1", modul: 5, type: "text",
+        heading: "Ørerne hører mere end øjnene",
+        paragraphs: [
+            "Når du læser en tekst med øjnene, springer du let hen over det, der ikke lyder som dig. Når du læser den højt, hører du det med det samme: sætningen, du snubler over, ordet, du aldrig ville sige, stedet, hvor du pludselig lyder som en anden.",
+            "Det her er ikke en korrekturopgave. Du skal ikke lede efter kommafejl eller perfekte formuleringer. Du skal bare lytte."
+        ],
+        nextButtonText: "Vælg en tekst",
+        next: "5.2"
+    },
+    "5.2": {
+        id: "5.2", modul: 5, type: "vaelgTekst",
+        heading: "Hvilken tekst vil du læse?",
+        paragraphs: ["Vælg én tekst at læse højt."],
+        /*---- Valgene. Motoren viser kun dem, der findes, i rækkefølgen: forslag → tekster fra rummet → eksisterende tekst → ny prøvetekst (Heidi, runde 5). Id'erne bruges som `kilde` i `hoejtlaesningTekst` - ret kun teksterne ----*/
+        valg: {
+            forslag: "Det, rummet foreslår",
+            situation: "En af mine situationer: {titel}",
+            saetninger: "Mine sætninger fra starten",
+            eftersyn: "Min tekst fra starten",
+            vaerdi: "Det, der gør min praksis til noget særligt",
+            eksisterende: "En tekst fra min hjemmeside eller et opslag",
+            ny: "Jeg skriver en lille prøvetekst"
+        },
+        /*---- Under "Det, der gør min praksis til noget særligt" (kun når "Din værdi og plads på markedet" findes) ----*/
+        vaerdiLinje: "Giv den lyd – læs den højt, og hør, om den lyder som dig.",
+        nyStartsaetning: "Hos mig …",
+        nyNystartetLinje: "Du behøver ikke have en hjemmeside eller et opslag endnu. Skriv tre linjer, som du kunne forestille dig at bruge, når du fortæller om din praksis.",
+        nyFeltLabel: "Min prøvetekst",
+        nextButtonText: "Nu læser jeg højt",
+        next: "5.3"
+    },
+    "5.3": {
+        id: "5.3", modul: 5, type: "hoejtlaesning",
+        heading: "Læs højt, og lyt",
+        paragraphs: ["Læs teksten højt – gerne i den stemme, du bruger, når du taler med en klient. Lyt bagefter efter de her tre ting:"],
+        udenTekst: "Find din tekst frem, og læs den højt.",
+        /*---- Id'erne gemmes i `hoejtlaesningSvar` - ret kun teksterne. `fremhaevet` står med fed ----*/
+        spoergsmaal: [
+            { id: "somMig", tekst: "Lyder det som noget, jeg selv ville sige?" },
+            { id: "afslappet", tekst: "Lyder jeg lige så afslappet, som jeg er i mit rum?" },
+            { id: "staaInde", tekst: "Kan jeg stå inde for det, der står?", fremhaevet: true }
+        ],
+        svarMuligheder: [{ id: "ja", text: "Ja" }, { id: "ikkeHelt", text: "Ikke helt" }],
+        responser: {
+            alleJa: "Så har du en tekst, der lyder som dig – og som du kan stå inde for. Den kan du bruge som eksempel i din tone-brief om lidt.",
+            noget: "Godt lyttet. Det er små ting, og nu ved du, hvor de sidder. Vil du justere teksten lidt?",
+            staaIkkeInde: "Det er vigtigt, at du lagde mærke til det. En tekst, du ikke kan stå inde for, kommer til at lyde forkert – uanset hvor pæn den er. Vil du justere den?"
+        },
+        guideLine: "Det er ikke kommaerne, der tæller. Det er, om du kan genkende dig selv.",
+        guideAvatar: "Marcus",
+        /*---- Fold-ud-justeringen, der vises ved et "Ikke helt" ----*/
+        juster: {
+            link: "Justér teksten",
+            tekst: "Ret de steder, hvor du snublede, eller hvor det ikke lød som dig. Du skal ikke gøre den perfekt – bare mere dig. Læs den højt igen bagefter.",
+            feltLabel: "Din tekst",
+            feltLabelUdefra: "Sæt din tekst ind her, hvis du vil rette i den",
+            igenKnap: "Jeg har læst den højt igen",
+            igenSpoergsmaal: "Lyder den mere som dig nu?",
+            igenValg: [
+                { id: "ja", text: "Ja", response: "Så har du en tekst, du kan bruge som eksempel." },
+                { id: "lidt", text: "Lidt", response: "Det er helt fint. Den bliver bedre, jo oftere du læser dine tekster højt." }
+            ]
+        },
+        nextButtonText: "Videre",
+        next: "5.4"
+    },
+    "5.4": {
+        id: "5.4", modul: 5, type: "lyderSomStemmen",
+        heading: "Lyder den som din stemme?",
+        paragraphs: ["Et sidste lille kig: lyder teksten som den stemme, du har fundet?"],
+        stemmeLabel: "Din stemme",
+        beskrivelseLabel: "Din beskrivelse",
+        /*---- Id'erne gemmes i `lyderSomStemmen` - ret kun teksterne. "ikkeRigtig" gør, at "Mine ord, og hvordan de lyder" står under "vende tilbage til" i 6.3 ----*/
+        options: [
+            { id: "ja", text: "Ja", response: "Så hænger din stemme og din tekst sammen. Det er der, det begynder at blive let at skrive." },
+            { id: "noget", text: "Noget af den", response: "Det er helt normalt. En tekst behøver ikke rumme alle dine ord på én gang – en kort sms lyder anderledes end din forside. Det vigtige er, at intet går imod din stemme." },
+            { id: "ikkeRigtig", text: "Ikke rigtig", response: "Så kan det være teksten, der skal justeres – eller din beskrivelse af stemmen, der skal kigges på igen. Begge dele er helt i orden. Du kan markere det i tjeklisten om lidt, så du ved, hvad du vil vende tilbage til." }
+        ],
+        answerKey: "lyderSomStemmen",
+        nextButtonText: "Saml det hele",
+        next: "6.1"
+    },
+
+    /*---- Modul 6 — Din tone-brief og din brandguide (alle) ----*/
+
+    "6.1": {
+        id: "6.1", modul: 6, type: "opsamling",
+        heading: "Det, man også kalder tone of voice",
+        paragraphs: ["Tag et øjeblik og kig på det, du har fundet."],
+        /*---- Hendes arbejde vises i en lille boks mellem første afsnit og resten (motoren samler det i recapFor()) ----*/
+        efterOpsamling: [
+            "Det er ikke noget, du har fundet på. Det er din stemme – sat ord på.",
+            "Det, du har arbejdet med her, kalder man <em>tone of voice</em>. Det er det faglige ord for, hvordan en virksomhed lyder – og det er godt at kende. For en dag får du måske hjælp til en tekst. Af en tekstforfatter, en designer, en, der laver din hjemmeside, eller et værktøj. Så er det ofte det første, de spørger om: \"Hvad er din tone of voice?\" Nu har du svaret.",
+            "Men først og fremmest er det til dig. Når du sidder med et opslag, en besked eller en side på din hjemmeside, kan du tage den frem og mærke efter: lyder det her som min praksis?"
+        ],
+        nextButtonText: "Vis mig min tone-brief",
+        next: "6.2"
+    },
+    "6.2": {
+        id: "6.2", modul: 6, type: "toneBrief",
+        heading: "Din tone-brief",
+        paragraphs: ["Her er din tone-brief. Den er samlet af det, du allerede har lavet – du skal ikke skrive noget nyt. Øverst står din huskeseddel: den korte udgave, du kan kigge på, hver gang du skal skrive noget. Resten kan du folde ud."],
+        huskeseddelTitel: "Huskeseddel",
+        /*---- De fem linjer. Id'erne bruges i `toneBrief.huskeseddel` - ret kun teksterne. `husk` er den faste linje (redigeres i HUSK_LINJE øverst i filen) ----*/
+        huskeseddel: [
+            { id: "lyder", label: "Min praksis lyder" },
+            { id: "retning", label: "Klienten skal sidde tilbage med" },
+            { id: "bruger", label: "Jeg bruger" },
+            { id: "undgaar", label: "Jeg undgår" },
+            { id: "husk", label: "Husk" }
+        ],
+        heleBriefen: "Hele briefen",
+        /*---- De fem dele. Id'erne bruges i `toneBrief` - ret kun teksterne ----*/
+        dele: [
+            { id: "karakter", label: "Sådan skal min praksis lyde" },
+            { id: "retning", label: "Det skal klienten sidde tilbage med" },
+            { id: "sprog", label: "Mine ord" },
+            { id: "saadanIkkeSaadan", label: "Sådan og ikke sådan" },
+            { id: "tekstproeve", label: "Sådan lyder jeg" }
+        ],
+        /*---- Linjerne inde i "Mine ord" ----*/
+        sprogLinjer: {
+            passer: "Ord, der passer",
+            undgaa: "Ord, jeg hellere vil undgå",
+            klientOrd: "Mine klienters ord",
+            foreloebige: "Foreløbige bud på mine kommende klienters ord",
+            fagsprog: "Sådan bruger jeg fagsprog",
+            fagord: "Et fagord, jeg bruger",
+            invitation: "Sådan inviterer jeg"
+        },
+        saadan: "Sådan",
+        ikkeSaadan: "Ikke sådan",
+        /*---- Valget af tekstprøve i del 5. Kun tekster, der findes; en tekst, hun ikke kunne stå inde for (5.3), vises ikke ----*/
+        tekstproeveValg: "Vælg den tekst, der skal stå her:",
+        tekstproeveKilder: {
+            justeret: "Den tekst, du justerede",
+            hoejtlaest: "Den tekst, du læste højt",
+            saetninger: "Dine sætninger fra starten",
+            situation: "{titel}",
+            eftersyn: "Din tekst fra starten"
+        },
+        tom: "Kan skrives ind senere",
+        kopierHuskeseddel: "Kopiér huskesedlen",
+        kopierBrief: "Kopiér hele briefen",
+        gemKnap: "Gem",
+        kopieret: "Kopieret. Du kan sætte den ind, hvor du har brug for den.",
+        ikkeKopieret: "Det lykkedes ikke at kopiere. Du kan markere teksten og kopiere den selv.",
+        gemt: "Gemt.",
+        efterLinje: "Briefen er en huskeseddel, ikke en kontrakt. Den må gerne vokse med din praksis.",
+        nextButtonText: "Videre",
+        next: "6.3"
+    },
+    "6.3": {
+        id: "6.3", modul: 6, type: "stemmeTjekliste",
+        heading: "Hvad kan du bruge nu?",
+        paragraphs: ["Ikke alt behøver at være på plads på én gang. Sæt kryds ved de dele, du kan bruge nu. Dem uden kryds er dem, du vil vende tilbage til – og det er helt i orden."],
+        tjeklisteTitel: "Det kan jeg bruge nu",
+        mailAfsender: "Sendt fra DUF, Branding.",
+        /*---- Delene og reglerne for dem står i TJEKLISTE_DELE øverst i filen ----*/
+        ikkeArbejdetTitel: "Det har du ikke arbejdet med endnu",
+        ikkeArbejdetLinje: "Du kan altid gå tilbage og tage dem, når du har lyst.",
+        responser: {
+            klar: "Så er din stemme klar til brug. Du kan altid komme tilbage og justere.",
+            vendeTilbage: "Godt, du ved, hvad du vil vende tilbage til. De dele står i din brandguide med en lille markering, så du kan finde dem igen.",
+            nystartet: "Når dine første klienter kommer, så læs din tone-brief igen. Det er der, du hører, om den holder."
+        },
+        nextButtonText: "Videre",
+        next: "6.4"
+    },
+    "6.4": {
+        id: "6.4", modul: 6, type: "biografi",
+        heading: "To linjer om dig selv",
+        paragraphs: ["En lille ekstra øvelse, hvis du har lyst. Skriv to linjer om dig selv – i din praksis' stemme. Ikke en hel \"Om mig\"-side, bare et lille bud på, hvordan den kunne lyde. Du bestemmer selv, hvor personligt det er."],
+        /*---- Startsætningerne står i STARTSAETNINGER øverst i filen ----*/
+        feltLabel: "Mine to linjer",
+        medKnap: "Med i min biografi",
+        ordLinje: "Dine ord",
+        ideBank: { tekst: "Kom der en formulering, du gerne vil bruge et andet sted? Læg den i idé-banken." },
+        springOver: { tekst: "Spring over" },
+        nextButtonText: "Videre",
+        next: "6.5"
+    },
+    "6.5": {
+        id: "6.5", modul: 6, type: "brandguide",
+        heading: "Din brandguide · Stemme",
+        paragraphs: ["Her er den del af din brandguide, der handler om, hvordan din praksis lyder."],
+        del: {
+            titel: "04 · Stemme",
+            dato: "Senest gemt",
+            vendeTilbage: "Vil vende tilbage til",
+            ikkeArbejdet: "Ikke arbejdet med endnu"
+        },
+        tom: "Kan skrives ind senere",
+        brug: {
+            intro: "Sådan kan du bruge den:",
+            punkter: [
+                "<em>Når du skriver et opslag eller en besked:</em> kig på din huskeseddel, og læs teksten højt. Lyder det som din praksis?",
+                "<em>Når du skal have hjælp til en tekst:</em> giv din tone-brief til den, der skriver.",
+                "<em>Når du læser en tekst, en anden har skrevet til dig:</em> lyder den som dig – eller som alle andre?"
+            ],
+            punkterNystartet: [
+                "<em>Når du skriver din første tekst til hjemmesiden:</em> kig på din huskeseddel, og læs teksten højt.",
+                "<em>Når du fortæller, at du åbner din praksis:</em> lyder det som dig?",
+                "<em>Når du skal have hjælp til en tekst:</em> giv din tone-brief til den, der skriver."
+            ]
+        },
+        gemKnap: "Gem i min brandguide",
+        gemt: "Gemt. De andre dele af din brandguide fylder du ud i de andre rum om branding – i den rækkefølge, du selv vil.",
+        ikkeGemt: "Det lykkedes ikke at gemme. Har du slået gemning i browseren fra, bliver din brandguide ikke gemt.",
+        nextButtonText: "Videre",
+        next: "6.6"
+    },
+    "6.6": {
+        id: "6.6", modul: 6, type: "videre",
+        heading: "Hvor går du hen nu?",
+        paragraphs: ["Din stemme hænger sammen med de andre rum om branding:"],
+        /*---- `kunHvisIkkeBesoegt`: vises kun, hvis hun ikke har været i rummet ----*/
+        rum: [
+            { id: "hvem-er-du", navn: "Hvem er du som behandler?", tekst: "hvordan din praksis skal opleves som helhed. Din stemme kan blive et godt udgangspunkt.", kunHvisIkkeBesoegt: true },
+            { id: "hvem-kan-du-hjaelpe", navn: "Hvem kan du bedst hjælpe?", tekst: "når du ved, hvem du skriver til, bliver det lettere at ramme den rigtige lyd." },
+            { id: "vaerdi-og-plads", navn: "Din værdi og plads på markedet", tekst: "det, der gør din praksis til noget særligt, skal også have sin lyd." }
+        ],
+        efterRum: "Du vælger selv, hvor du vil hen – eller om du vil holde en pause først.",
+        /*---- Vises kun, når der ligger noget i idé-banken ----*/
+        ideBankLinje: "Du har {antal} ting i din idé-bank.",
+        guideLine: "Din stemme var der hele tiden. Nu kan du også høre den, når du skriver.",
+        guideAvatar: "Sophia",
+        nystartet: {
+            guideLine: "Din stemme var der hele tiden. Nu kan du også høre den, når du skriver – og den bliver tydeligere, når dine første klienter kommer."
+        },
         nextButtonText: "Tilbage til Branding",
-        next: null
+        next: null /* motoren: saveAndFinish() gemmer resultatet og sender til vælg rum-siden */
     }
 };
