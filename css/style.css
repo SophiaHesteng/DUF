@@ -3103,10 +3103,28 @@ h3.contrast-level--stor {
   margin: 12px 0;
 }
 .hvem-eksempel summary {
+  display: inline-block;
+  padding: 4px 0;
   cursor: pointer;
-  font-weight: 600;
+  list-style: none;
+  border: 0;
+  background: none;
+  font-family: "Manrope", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #0F201B;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.hvem-eksempel summary::-webkit-details-marker {
+  display: none;
+}
+.hvem-eksempel summary::marker {
+  content: "";
+}
+.hvem-eksempel summary:focus-visible {
+  outline: 3px solid #0C3A2D;
+  outline-offset: 2px;
 }
 .hvem-eksempel .hvem-eksempel-indhold {
   margin-top: 8px;

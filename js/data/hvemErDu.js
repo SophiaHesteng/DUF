@@ -52,6 +52,8 @@
  *               første gentagne boble, `naeste` i resten (3.4)
  *   eksempelPrVaerdi - { egetOrd, egetOrdLinje } eksemplet findes i
  *               VAERDI_EKSEMPLER ud fra værdiens navn (3.4)
+ *   eksempelPrTraek - { egetOrd, egetOrdLinje, ... } eksemplet findes i
+ *               TRAEK_EKSEMPLER ud fra trækkets navn (4.4)
  *
  * Valgfrie påhæng (virker på alle typer):
  *   guideLine + guideAvatar  - 💬-linje som guide-boble (js/components/guide.js)
@@ -751,16 +753,21 @@ export const BOBLER = {
         nextButtonText: "Det er dem",
         next: null /* motoren: 4.4 (én boble pr. træk) */
     },
-    /*---- ÉN boble pr. træk, som 3.4 ("4.4-0", "4.4-1" ...). Eksemplet vises kun i den første ----*/
+    /*---- ÉN boble pr. træk, som 3.4 ("4.4-0", "4.4-1" ...). Hver boble viser sit eget træks eksempel (TRAEK_EKSEMPLER nedenfor) ----*/
     "4.4": {
         id: "4.4", modul: 4, type: "skriv", gentages: "personlighed",
         heading: "{navn}",
         paragraphs: [
             "Ethvert træk kan skride lidt, hvis man ikke passer på. Rolig kan blive kedelig. Ligetil kan blive kort for hovedet. Derfor beskriver du både, hvordan det skal være – og hvordan det ikke skal være."
         ],
-        eksempel: {
-            kunFoerste: true,
-            tekst: "Ahmed, massør, har valgt <strong>ligetil</strong>. <em>Sådan:</em> \"Klare priser, korte beskeder og ingen fremmedord.\" <em>Ikke sådan:</em> \"Kort for hovedet eller ligeglad.\""
+        /*---- Eksemplet findes af motoren ud fra trækkets navn (TRAEK_EKSEMPLER). Har hun skrevet sit eget træk, vises `egetOrd` (Ahmeds "ligetil") med linjen `egetOrdLinje` over (Heidi 2026-12-02) ----*/
+        eksempelPrTraek: {
+            egetOrd: "ligetil",
+            egetOrdLinje: "Sådan kunne en anden behandler beskrive sit træk.",
+            /*---- Formen: [Navn, fag], har valgt [træk]. Sådan: "…" Ikke sådan: "…" ----*/
+            harValgt: "har valgt",
+            saadan: "Sådan:",
+            ikkeSaadan: "Ikke sådan:"
         },
         fields: [
             { id: "saadan", rows: 2, label: "Sådan" },
@@ -1248,6 +1255,35 @@ export const VAERDI_EKSEMPLER = {
     "fællesskab": { hvem: "Ida, healer", tekst: "Fællesskab betyder, at ingen skal stå alene med det, de går med. Klienten mærker det ved, at jeg også holder små gruppeforløb. Derfor samler jeg mine klienter et par gange om året og siger nej til kun at tænke i enkelttimer." },
     "balance": { hvem: "Kirsten, akupunktør", tekst: "Balance betyder, at jeg også passer på mig selv. Klienten mærker det ved, at jeg er udhvilet og til stede. Derfor holder jeg fri i weekenderne og siger nej til at svare på beskeder sent om aftenen." },
     "naturlighed": { hvem: "Maja, zoneterapeut", tekst: "Naturlighed betyder, at alt skal være så enkelt og ægte som muligt. Klienten mærker det ved rolige farver, naturlige materialer og en uformel tone. Derfor bruger jeg duftfri olie og siger nej til at pynte mere på rummet, end det har brug for." }
+};
+
+/*---- Eksempler til trækkene i 4.4 (manuskriptet: "Eksempler til trækkene", Heidi 2026-12-02). Ét pr. træk i 4.2's `grupper`, med samme stavning (små bogstaver), så motoren kan finde eksemplet ud fra trækkets navn. Tilføjer I et træk i 4.2, så tilføj også dets eksempel her - ellers får trækket Ahmeds "ligetil". Gennemgås igen, når DUF's juridiske guideline er klar ----*/
+export const TRAEK_EKSEMPLER = {
+    "varm": { hvem: "Gitte, zoneterapeut", saadan: "Et varmt tæppe, en kop te og tid til at sige ordentligt goddag og farvel.", ikkeSaadan: "Så personlig, at klienten føler, hun skal passe på mig." },
+    "ærlig": { hvem: "Jonas, kropsterapeut", saadan: "Jeg siger tingene, som de er – også når en anden kan hjælpe bedre.", ikkeSaadan: "Så direkte, at det føles som en dom." },
+    "jordnær": { hvem: "Maja, zoneterapeut", saadan: "Ingen mystik – jeg forklarer, hvad jeg gør, så alle kan forstå det.", ikkeSaadan: "Så hverdagsagtig, at det ikke føles som noget særligt at komme." },
+    "imødekommende": { hvem: "Nadia, zoneterapeut", saadan: "Det er let at spørge om noget, og jeg svarer venligt og hurtigt.", ikkeSaadan: "Så ivrig efter at sige ja, at jeg glemmer mine egne rammer." },
+    "hjemlig": { hvem: "Sofie, zoneterapeut", saadan: "Rummet føles som at komme ind i en stue, ikke en klinik.", ikkeSaadan: "Rodet eller privat – det er stadig mit arbejdsrum." },
+    "faglig": { hvem: "Birthe, kranio-sakral terapeut", saadan: "Jeg kan forklare, hvad jeg gør og hvorfor, og jeg holder mig opdateret.", ikkeSaadan: "Så fyldt med fagord, at klienten føler sig dum." },
+    "grundig": { hvem: "Kasper, massør", saadan: "Første besøg starter altid med en god snak, og intet bliver sprunget over.", ikkeSaadan: "Så langsom, at klienten aldrig ved, hvornår vi er færdige." },
+    "pålidelig": { hvem: "Helle, refleksolog", saadan: "Jeg møder til tiden, holder, hvad jeg lover, og svarer, når jeg siger, jeg gør.", ikkeSaadan: "Så stiv, at der ingen plads er til en ændring." },
+    "rolig": { hvem: "Lise, zoneterapeut", saadan: "Ingen skal skynde sig – der er altid tid til at lande.", ikkeSaadan: "Så langsom, at tider og priser er svære at finde." },
+    "klar": { hvem: "Pia, massør", saadan: "Klare priser, tydelige tider og en booking, der er let at finde ud af.", ikkeSaadan: "Så kort, at det føles koldt." },
+    "nysgerrig": { hvem: "Peter, akupunktør", saadan: "Jeg spørger ind og lytter, før jeg begynder.", ikkeSaadan: "Så mange spørgsmål, at det føles som et forhør." },
+    "inspirerende": { hvem: "Rikke, kropsterapeut", saadan: "Klienten går derfra med en tanke eller en lille idé til hverdagen.", ikkeSaadan: "Belærende, med for mange gode råd på én gang." },
+    "modig": { hvem: "Mads, healer", saadan: "Jeg står ved min måde at arbejde på, også når den er anderledes.", ikkeSaadan: "Så skarp, at jeg taler andre metoder ned." },
+    "frisk": { hvem: "Ida, healer", saadan: "Nye idéer, årstidernes skift og små overraskelser i praksissen.", ikkeSaadan: "Så meget nyt hele tiden, at klienten ikke ved, hvad hun får." },
+    "legende": { hvem: "Lars, massør", saadan: "Plads til humor og et grin, inden vi går i gang.", ikkeSaadan: "Så fjollet, at klienten tvivler på, om jeg tager hende alvorligt." },
+    "æstetisk": { hvem: "Marianne, kranio-sakral terapeut", saadan: "Rummet, hjemmesiden og detaljerne er tænkt igennem og smukke at se på.", ikkeSaadan: "Så pænt, at klienten ikke tør røre ved noget." },
+    "blid": { hvem: "Susanne, refleksolog", saadan: "Bløde bevægelser, en rolig stemme og respekt for grænser.", ikkeSaadan: "Så forsigtig, at jeg ikke tør sige noget tydeligt." },
+    "elegant": { hvem: "Camilla, akupunktør", saadan: "Enkelt, stilrent og uden overflødige detaljer.", ikkeSaadan: "Så eksklusivt, at nogen føler, de ikke hører til." },
+    "omhyggelig": { hvem: "Hanne, zoneterapeut", saadan: "Rene håndklæder, den rigtige temperatur og alt klar, når klienten kommer.", ikkeSaadan: "Så pertentlig, at det føles stift." },
+    "stilfuld": { hvem: "Anna, healer", saadan: "Farver, lys og musik passer sammen og giver en helhed.", ikkeSaadan: "Mere stil end indhold." },
+    "ligetil": { hvem: "Ahmed, massør", saadan: "Klare priser, korte beskeder og ingen fremmedord.", ikkeSaadan: "Kort for hovedet eller ligeglad." },
+    "praktisk": { hvem: "Thomas, kropsterapeut", saadan: "Parkering ved døren, betaling med MobilePay og tider, der passer ind i en travl uge.", ikkeSaadan: "Så effektivt, at det føles som samlebånd." },
+    "direkte": { hvem: "Kirsten, akupunktør", saadan: "Jeg siger, hvad jeg tænker, og spørger direkte, hvad klienten har brug for.", ikkeSaadan: "Så kontant, at det føles afvisende." },
+    "naturnær": { hvem: "Mette, massør", saadan: "Planter, dagslys og naturlige materialer – og nogle gange en behandling udendørs.", ikkeSaadan: "Så rustikt, at det ikke føles rart at være der." },
+    "stærk": { hvem: "Morten, massør", saadan: "Fast greb, tydelig struktur og en behandler, man kan læne sig op ad.", ikkeSaadan: "Så hård, at der ikke er plads til det bløde." }
 };
 
 /*---- Etiketter til opsamlinger (recap), som motoren bygger ----*/

@@ -1,5 +1,5 @@
 import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation } from "./hvemErDuUi.js";
-import { velkomst, udgang, moduler, BOBLER, RECAP, RUM_NAVN, VAERDI_EKSEMPLER, SMAA_TEKSTER } from "../data/hvemErDu.js";
+import { velkomst, udgang, moduler, BOBLER, RECAP, RUM_NAVN, VAERDI_EKSEMPLER, TRAEK_EKSEMPLER, SMAA_TEKSTER } from "../data/hvemErDu.js";
 import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, saveSideOutput, getSideOutput } from "../storage/storage.js";
 import { gemBrandguideDel } from "../storage/brandingBrandguide.js";
 import { hentBrandingUdgangspunkt, gemErfaring, ERFARING, VELKOMMEN_BRANDING_ID } from "../storage/brandingUdgangspunkt.js";
@@ -324,6 +324,23 @@ export class HvemErDuEngine {
             boble.eksempel = this.eksempelTilVaerdi(navn, boble.eksempelPrVaerdi);
             delete boble.eksempelPrVaerdi;
         }
+
+        if (boble.eksempelPrTraek) {
+            boble.eksempel = this.eksempelTilTraek(navn, boble.eksempelPrTraek);
+            delete boble.eksempelPrTraek;
+        }
+    }
+
+    /*---- Eksemplet til ét træk (4.4), samme mønster som værdierne: hvert træk fra 4.2 har sit eget; et træk, hun selv har skrevet, får Ahmeds "ligetil" med en linje om, at det er en anden behandlers. Teksten kommer fra datafilen (ikke fra brugeren), så den må indeholde <strong> og <em> ----*/
+    eksempelTilTraek(navn, { egetOrd, egetOrdLinje, harValgt, saadan, ikkeSaadan }) {
+        const noegle = String(navn).trim().toLowerCase();
+        const eget = TRAEK_EKSEMPLER[noegle];
+        const traek = eget ? noegle : egetOrd;
+        const e = eget || TRAEK_EKSEMPLER[egetOrd];
+        return {
+            tekst: `${e.hvem}, ${harValgt} <strong>${traek}</strong>. <em>${saadan}</em> "${e.saadan}" <em>${ikkeSaadan}</em> "${e.ikkeSaadan}"`,
+            linje: eget ? "" : egetOrdLinje
+        };
     }
 
     /*---- Eksemplet til én værdi (3.4). Ordene fra 3.2 har hvert sit eksempel; et ord, hun selv har skrevet, får Lises "ro" med en linje om, at det er en anden behandlers værdi. Store og små bogstaver er ligegyldige, så "Ro" skrevet i eftersynet også finder Lise ----*/

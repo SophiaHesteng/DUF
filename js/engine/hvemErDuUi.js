@@ -424,14 +424,16 @@ function showSkrivBoble(boble, ctx, onNext, onExit) {
 }
 
 /*---- Et lille eksempel, der kan foldes ud. <details> er HTML's indbyggede "fold ud", så det virker med tastatur og skærmlæser uden ekstra kode.
- *   4.4: { tekst } - færdig tekst fra datafilen (Ahmed)
- *   3.4: { hvem, tekst, linje? } - eksemplet til værdien fra VAERDI_EKSEMPLER; `linje` står over, når hun har skrevet sit eget ord ----*/
+ *   4.4: { tekst, linje? } - færdig tekst, bygget af motoren ud fra TRAEK_EKSEMPLER
+ *   3.4: { hvem, tekst, linje? } - eksemplet til værdien fra VAERDI_EKSEMPLER
+ * `linje` står over eksemplet, når hun har skrevet sit eget ord ----*/
 function eksempelHtml(boble) {
     const e = boble.eksempel;
     if (!e) return "";
+    const linje = e.linje ? `<p>${e.linje}</p>` : "";
     const indhold = e.hvem
-        ? `${e.linje ? `<p>${e.linje}</p>` : ""}<p><em>${e.hvem}:</em> "${e.tekst}"</p>`
-        : `<p>${e.tekst}</p>`;
+        ? `${linje}<p><em>${e.hvem}:</em> "${e.tekst}"</p>`
+        : `${linje}<p>${e.tekst}</p>`;
     return `
         <details class="hvem-eksempel">
             <summary>${SMAA_TEKSTER.seEksempel}</summary>

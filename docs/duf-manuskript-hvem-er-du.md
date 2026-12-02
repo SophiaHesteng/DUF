@@ -382,11 +382,43 @@ Hver boble har et fritekstfelt og en grå startsætning i feltet, som brugeren k
 #### Boble 4.4a-d — Sådan og ikke sådan *(én boble pr. træk)*
 
 - **Hvad brugeren møder på denne skærm:** *(Trækket står som overskrift.)* Ethvert træk kan skride lidt, hvis man ikke passer på. Rolig kan blive kedelig. Ligetil kan blive kort for hovedet. Derfor beskriver du både, hvordan det skal være – og hvordan det ikke skal være.
-  - *Kun i den første af boblerne, som et lille eksempel, der kan foldes ud:* Ahmed, massør, har valgt **ligetil**. *Sådan:* "Klare priser, korte beskeder og ingen fremmedord." *Ikke sådan:* "Kort for hovedet eller ligeglad."
+  - **Eksempel (i alle træk-bobler, en lille boks, der kan foldes ud: "Se et eksempel"):** eksemplet til netop det træk (se "Eksempler til trækkene" nedenfor), i formen: *[Navn, fag], har valgt **[træk]**. Sådan: "…" Ikke sådan: "…"* Har hun skrevet sit eget træk ("Mit eget ord"), vises Ahmeds eksempel (**ligetil**) med linjen: *"Sådan kunne en anden behandler beskrive sit træk."* *(Rettet 2026-12-02 efter test: før stod Ahmeds eksempel kun i den første boble.)*
 - **Hvis brugeren har været i "Sådan lyder din praksis" først** (tilføjet 2026-12-01): findes der et ord i `toneOrd[]`, der er det samme som trækket, vises dets "sådan / ikke sådan" om sprog i lille, grå skrift under felterne: *"Sådan lyder det: … / Sådan lyder det ikke: …"*.
 - **Eventuel interaktion:** To felter: "Sådan" og "Ikke sådan". Plus et lille link: "Jeg springer dette over for nu" (trækket gemmes uden "sådan / ikke sådan"). *"Videre" er grå, indtil hun har skrevet i mindst ét af felterne – samme regel som i 3.4 (Heidi 2026-11-30).*
 - **Hvad der leder videre:** "Videre" til næste træk, eller 4.5 efter det sidste.
 - **Gemmes/får betydning senere:** `personlighed[]` ({ traek, saadan, ikkeSaadan }).
+
+#### Eksempler til trækkene (bruges i 4.4)
+
+*Tilføjet 2026-12-02 efter test.* Ét eksempel pr. træk i 4.2, fra fiktive behandlere. Ligger i datafilen (`TRAEK_EKSEMPLER` i `js/data/hvemErDu.js`), så de kan rettes ét sted. Gennemgås igen, når DUF's juridiske guideline er klar.
+
+| Træk | Behandler | Sådan | Ikke sådan |
+|---|---|---|---|
+| **varm** | Gitte, zoneterapeut | Et varmt tæppe, en kop te og tid til at sige ordentligt goddag og farvel. | Så personlig, at klienten føler, hun skal passe på mig. |
+| **ærlig** | Jonas, kropsterapeut | Jeg siger tingene, som de er – også når en anden kan hjælpe bedre. | Så direkte, at det føles som en dom. |
+| **jordnær** | Maja, zoneterapeut | Ingen mystik – jeg forklarer, hvad jeg gør, så alle kan forstå det. | Så hverdagsagtig, at det ikke føles som noget særligt at komme. |
+| **imødekommende** | Nadia, zoneterapeut | Det er let at spørge om noget, og jeg svarer venligt og hurtigt. | Så ivrig efter at sige ja, at jeg glemmer mine egne rammer. |
+| **hjemlig** | Sofie, zoneterapeut | Rummet føles som at komme ind i en stue, ikke en klinik. | Rodet eller privat – det er stadig mit arbejdsrum. |
+| **faglig** | Birthe, kranio-sakral terapeut | Jeg kan forklare, hvad jeg gør og hvorfor, og jeg holder mig opdateret. | Så fyldt med fagord, at klienten føler sig dum. |
+| **grundig** | Kasper, massør | Første besøg starter altid med en god snak, og intet bliver sprunget over. | Så langsom, at klienten aldrig ved, hvornår vi er færdige. |
+| **pålidelig** | Helle, refleksolog | Jeg møder til tiden, holder, hvad jeg lover, og svarer, når jeg siger, jeg gør. | Så stiv, at der ingen plads er til en ændring. |
+| **rolig** | Lise, zoneterapeut | Ingen skal skynde sig – der er altid tid til at lande. | Så langsom, at tider og priser er svære at finde. |
+| **klar** | Pia, massør | Klare priser, tydelige tider og en booking, der er let at finde ud af. | Så kort, at det føles koldt. |
+| **nysgerrig** | Peter, akupunktør | Jeg spørger ind og lytter, før jeg begynder. | Så mange spørgsmål, at det føles som et forhør. |
+| **inspirerende** | Rikke, kropsterapeut | Klienten går derfra med en tanke eller en lille idé til hverdagen. | Belærende, med for mange gode råd på én gang. |
+| **modig** | Mads, healer | Jeg står ved min måde at arbejde på, også når den er anderledes. | Så skarp, at jeg taler andre metoder ned. |
+| **frisk** | Ida, healer | Nye idéer, årstidernes skift og små overraskelser i praksissen. | Så meget nyt hele tiden, at klienten ikke ved, hvad hun får. |
+| **legende** | Lars, massør | Plads til humor og et grin, inden vi går i gang. | Så fjollet, at klienten tvivler på, om jeg tager hende alvorligt. |
+| **æstetisk** | Marianne, kranio-sakral terapeut | Rummet, hjemmesiden og detaljerne er tænkt igennem og smukke at se på. | Så pænt, at klienten ikke tør røre ved noget. |
+| **blid** | Susanne, refleksolog | Bløde bevægelser, en rolig stemme og respekt for grænser. | Så forsigtig, at jeg ikke tør sige noget tydeligt. |
+| **elegant** | Camilla, akupunktør | Enkelt, stilrent og uden overflødige detaljer. | Så eksklusivt, at nogen føler, de ikke hører til. |
+| **omhyggelig** | Hanne, zoneterapeut | Rene håndklæder, den rigtige temperatur og alt klar, når klienten kommer. | Så pertentlig, at det føles stift. |
+| **stilfuld** | Anna, healer | Farver, lys og musik passer sammen og giver en helhed. | Mere stil end indhold. |
+| **ligetil** | Ahmed, massør | Klare priser, korte beskeder og ingen fremmedord. | Kort for hovedet eller ligeglad. |
+| **praktisk** | Thomas, kropsterapeut | Parkering ved døren, betaling med MobilePay og tider, der passer ind i en travl uge. | Så effektivt, at det føles som samlebånd. |
+| **direkte** | Kirsten, akupunktør | Jeg siger, hvad jeg tænker, og spørger direkte, hvad klienten har brug for. | Så kontant, at det føles afvisende. |
+| **naturnær** | Mette, massør | Planter, dagslys og naturlige materialer – og nogle gange en behandling udendørs. | Så rustikt, at det ikke føles rart at være der. |
+| **stærk** | Morten, massør | Fast greb, tydelig struktur og en behandler, man kan læne sig op ad. | Så hård, at der ikke er plads til det bløde. |
 
 #### Boble 4.5 — Kan du være det?
 

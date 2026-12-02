@@ -468,11 +468,33 @@
 .hvem-eksempel {
     margin: 12px 0;
 
+    /*---- "Se et eksempel" (3.4 og 4.4): samme udseende som rummets andre små links (fx "Jeg springer denne over for nu"), uden browserens trekant og kasse (Heidi 2026-12-02) ----*/
     summary {
+        display: inline-block;
+        padding: 4px 0;
         cursor: pointer;
-        font-weight: 600;
+        list-style: none;
+        border: 0;
+        background: none;
+        font-family: colors.$regularFont, sans-serif;
+        font-size: 14px;
+        font-weight: 400;
+        color: colors.$textColor;
         text-decoration: underline;
         text-underline-offset: 3px;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        &::marker {
+            content: "";
+        }
+
+        &:focus-visible {
+            outline: 3px solid colors.$navCTAColor;
+            outline-offset: 2px;
+        }
     }
 
     // Én streg i venstre side om hele eksemplet, også når der står en linje over (eget ord i 3.4)
