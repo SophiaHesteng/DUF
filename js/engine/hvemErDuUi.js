@@ -20,6 +20,13 @@ import { RUM_NAVN, MARKERING, SMAA_TEKSTER } from "../data/hvemErDu.js";
  * Brugerens egen tekst (opsamlinger, udfyldte felter) går altid gennem
  * escapeHtml(), så fx et "<" i et svar ikke bliver læst som kode. Tekster
  * fra datafilen må gerne indeholde <em> og <strong> og sættes ind, som de er.
+ *
+ * DELES MED "SÅDAN LYDER DIN PRAKSIS" (2026-12-02): js/engine/saadanLyderUi.js
+ * genbruger en del af funktionerne her (se eksport-listen nederst), så de to
+ * Branding-rum ikke har den samme kode to gange. Retter du i en af de
+ * eksporterede funktioner, så tjek begge rum. Rummets navn i rammen og på
+ * "Gå ud"-døren kommer fra `rumNavn`, som "Sådan lyder din praksis" sætter
+ * med setRumNavn(). Hvem er du kalder den ikke og bruger sit eget RUM_NAVN.
  * ----------------------------------------------------------------------------
  */
 
@@ -27,8 +34,15 @@ const app = document.querySelector("#app");
 
 const OMRAADE = { navn: "Branding", slug: "branding" };
 
+/*---- Rummets navn i rammen og på "Gå ud"-døren. Hvem er du bruger standarden; "Sådan lyder din praksis" sætter sit eget navn med setRumNavn(), før den første skærm vises ----*/
+let rumNavn = RUM_NAVN;
+
+function setRumNavn(navn) {
+    rumNavn = navn;
+}
+
 function renderExitDoor() {
-    return renderSharedExitDoor(`Gå ud af ${RUM_NAVN}`);
+    return renderSharedExitDoor(`Gå ud af ${rumNavn}`);
 }
 
 /*---- Sættes af HvemErDuEngine.start(): giver navigationslinjerne og "Tilbage" data fra historikken (js/engine/rumHistorik.js) ----*/
@@ -109,7 +123,7 @@ function renderScreen(boble, ctx, { bodyHtml, ctaHtml }, onExit) {
 
     /*---- Idé-bankens link står i rammens topbjælke på alle rummets skærme (`ekstra`, Heidi 2026-11-29) ----*/
     /*---- `manuskriptId` giver kortet data-boble og testmærket ved ?test=1 (js/components/testTilstand.js) ----*/
-    app.innerHTML = rumRammeHtml({ omraade: OMRAADE, rum: RUM_NAVN, indhold: bodyHtml, knapper: ctaHtml, navigation, ekstra: ideBankLinkHtml(), manuskriptId: ctx.manuskriptId }) + renderExitDoor();
+    app.innerHTML = rumRammeHtml({ omraade: OMRAADE, rum: rumNavn, indhold: bodyHtml, knapper: ctaHtml, navigation, ekstra: ideBankLinkHtml(), manuskriptId: ctx.manuskriptId }) + renderExitDoor();
 
     bindRumRamme(app, navigation);
     activateFocusTrap(app);
@@ -1118,7 +1132,7 @@ function showBiografiBoble(boble, ctx, onNext, onExit) {
 function showExitConfirmation(tekster, onStay, onExit) {
     app.innerHTML = rumRammeHtml({
         omraade: OMRAADE,
-        rum: RUM_NAVN,
+        rum: rumNavn,
         kortAttributter: 'role="dialog" aria-modal="true" aria-labelledby="exit-title" aria-describedby="exit-description"',
         indhold: `
             <div class="exit-confirmation">
@@ -1160,3 +1174,29 @@ export const RENDERERS = {
 };
 
 export { showWelcome, showExitConfirmation, setRumNavigation };
+
+/*---- Genbruges af "Sådan lyder din praksis" (js/engine/saadanLyderUi.js). Ret ikke i dem uden at tjekke begge rum ----*/
+export {
+    setRumNavn,
+    escapeHtml,
+    brugerTekstHtml,
+    startsaetningTilFelt,
+    recapHtml,
+    headerHtml,
+    footerHtml,
+    renderScreen,
+    visSeOgsaa,
+    nextButtonHtml,
+    kortHtml,
+    chipHtml,
+    eksempelHtml,
+    faerreHtml,
+    laasKnap,
+    forklaringHtml,
+    formatDato,
+    showTextBoble,
+    showChoiceBoble,
+    showMultiChoiceBoble,
+    showEftersynBoble,
+    showSkrivBoble
+};

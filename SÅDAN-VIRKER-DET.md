@@ -18,7 +18,7 @@ Indholdsregler, tone og strukturen bag rummene står i `docs/` (start med `docs/
 | Emnesider (en dør hver) | `visuelt-udtryk.html`, `branding.html`, `markedsfoering.html`, `den-gode-praksis.html`, `produktudvikling.html`, `hjemmeside.html`, `det-gode-indhold.html`, `sociale-medier.html`, `ai.html` |
 | Dørvalget | `vaelg-din-dor.html`: viser alle emnesider som døre |
 | Inde i Visuelt udtryk | `vaelg-rum-visuelt-udtryk.html` (vælg rum), `velkommen-visuelt-udtryk.html` (første rum), `farver.html`, `logo.html`, `billeder.html`, `byggesten.html`, `visuel-style-guide.html` (samler det hele til sidst) |
-| Inde i Branding | `vaelg-rum-branding.html` (vælg rum, med overblik over gennemførte og påbegyndte rum), `hvem-er-du.html` (Hvem er du som behandler?). Åbningsrummet, de tre andre rum og brandguiden er ikke bygget endnu og står som "Kommer snart" |
+| Inde i Branding | `vaelg-rum-branding.html` (vælg rum, med overblik over gennemførte og påbegyndte rum), `hvem-er-du.html` (Hvem er du som behandler?), `saadan-lyder-din-praksis.html` (Sådan lyder din praksis, under opbygning: Modul 1-2 er bygget, resten viser en midlertidig "her slutter det"-skærm). Åbningsrummet, de to andre rum og brandguiden er ikke bygget endnu og står som "Kommer snart" |
 
 **Ny emneside?** Kopiér fx `ai.html`, og udfyld `href` i `js/data/doerkarrusel.js`, så døren kan klikkes.
 
@@ -34,9 +34,9 @@ Alle sider indlæser `js/app.js`. Den viser header og footer og ser derefter på
 - `js/vaelgRumBranding.js` + `js/data/vaelgRumBranding.js`: Brandings vælg rum-side. Kortene, deres tekster og rækkefølge står i datafilen. Et rum med `href: null` vises som "Kommer snart". Får et rum sin side, så udfyld `href` dér.
 - `js/data/`: teksterne til hvert rum (`farver.js`, `visuelt.js` ...), dørene (`doerkarrusel.js`) og teksten til style guiden (`visuel-style-guide.js`).
 - `js/components/`: genbrugelige dele (header, footer, rammen om et rum, dørkarrussel, exit-døren ...).
-- `js/storage/storage.js`: gemmer brugerens svar og billeder i browseren (IndexedDB, databasen `duf-storage`). Funktionerne hedder `saveSideOutput`, `getSideOutput`, `getAllSideOutputs`, `getImagesForSide` osv.; listen står øverst i filen. `udgangspunkt.js` læser svarene fra det første rum, så de andre rum kan tilpasse sig. I Branding gør `brandingUdgangspunkt.js` det samme for svaret `erfaring` (har klienter / nystartet), som deles af alle Brandings rum. Indtil Brandings åbningsrum findes, spørger Hvem er du altid i 1.6. Intet er valgt første gang; har hun et gemt svar, står det valgt med linjen "Du har svaret tidligere. Du kan ændre det her." (`tidligereSvar` ved 1.6 i datafilen). Når åbningsrummet gemmer svaret (kilde `velkommen-branding`), springes 1.6 over. `ideBank.js` er idé-bankens lager (se "Idé-banken" nedenfor).
+- `js/storage/storage.js`: gemmer brugerens svar og billeder i browseren (IndexedDB, databasen `duf-storage`). Funktionerne hedder `saveSideOutput`, `getSideOutput`, `getAllSideOutputs`, `getImagesForSide` osv.; listen står øverst i filen. `udgangspunkt.js` læser svarene fra det første rum, så de andre rum kan tilpasse sig. I Branding gør `brandingUdgangspunkt.js` det samme for svaret `erfaring` (har klienter / nystartet), som deles af alle Brandings rum. Indtil Brandings åbningsrum findes, spørger Hvem er du altid i 1.6. Intet er valgt første gang; har hun et gemt svar, står det valgt med linjen "Du har svaret tidligere. Du kan ændre det her." (`tidligereSvar` ved 1.6 i datafilen). Når åbningsrummet gemmer svaret (kilde `velkommen-branding`), springes 1.6 over. **Sådan lyder din praksis gør det anderledes** (Heidi 2026-12-02): det spørger kun (i 1.5), hvis `erfaring` ikke er kendt endnu, uanset hvilket rum svaret kom fra. `ideBank.js` er idé-bankens lager (se "Idé-banken" nedenfor).
 - `js/visuelStyleGuide.js`: bygger siden `visuel-style-guide.html` ud fra det, brugeren har gemt. Hvert rum vises med sin gemte tekst (`documentation`) og sine billeder. Farver er en undtagelse: paletten tegnes som farveprøver ud fra `data.palette` (`paletteHtml()` på siden, `addPalette()` i PDF'en), og "Palette: ..."-sætningen fjernes fra teksten (`documentationText()`). Billeder, et rum gemmer i en anden "bucket" (fx Byggestens detaljebillede), skrives i `EXTRA_IMAGE_BUCKETS` i `js/data/visuel-style-guide.js`. PDF'ens skrift kan ikke tegne alle tegn, så `pdfSafeText()` fjerner fx "✓".
-- `css/`: SCSS-filer, der samles i `css/style.scss` og kompileres til `css/style.css`. Kompilér med teamets sædvanlige Sass-opsætning (den tilføjer browser-præfikser). `_flow.scss` er exit-døren og flow-tilstanden, `_rum.scss` er rammen om et rum, `_colors.scss` er farverne.
+- `css/`: SCSS-filer, der samles i `css/style.scss` og kompileres til `css/style.css`. Kompilér med teamets sædvanlige Sass-opsætning (den tilføjer browser-præfikser). `_flow.scss` er exit-døren og flow-tilstanden, `_rum.scss` er rammen om et rum, `_colors.scss` er farverne. **`hvem-*`-klasserne i `_rum.scss` deles af begge Branding-rum** (Hvem er du og Sådan lyder din praksis), selvom navnet kun nævner det første. Retter du i dem, så tjek begge rum. Klasser, der kun bruges i Sådan lyder din praksis, hedder `lyder-*` og står i deres eget afsnit nederst i `_rum.scss`.
 
 ## Forgreninger i Billeder
 
@@ -131,6 +131,28 @@ Brandguiden er Brandings fælles samling. Siden findes ikke endnu, men rummene g
 | `arenaTillaeg` | Hvem er du (7.4) | arena-notatet, kun hvis hun valgte det i 7.3 |
 | `biografi.hvemErDu` | Hvem er du (7.5) | felterne og `medIBiografi` |
 | `del04`, `toneBrief`, `biografi.stemme` | Sådan lyder din praksis (kommer) | |
+
+## Sådan lyder din praksis (Branding, BRA-TONE-001): veje og læsning fra andre rum
+
+Teksterne står i `js/data/saadanLyder.js`, logikken i `js/engine/saadanLyderEngine.js` og skærmene i `js/engine/saadanLyderUi.js`. Manuskriptet er `docs/duf-manuskript-saadan-lyder.md`. Rummet er bygget som en kopi af Hvem er du's motor (bobler keyet på id, `customNext()`, kø, `svar`/`husk`, gemning efter hver boble, hop med retur), så læs afsnittet om Hvem er du ovenfor for de fælles greb.
+
+**Under opbygning (2026-12-02):** Modul 1-2 er bygget. Bobler, der ikke findes endnu (3.1 og 5.1), vises som en midlertidig skærm (`midlertidig` i datafilen). Dens knap sender til vælg rum-siden uden at markere rummet som gennemført. Skærmen fjernes, når hele rummet er bygget.
+
+- **Skærmene deles med Hvem er du**: de fælles typer (`text`, `choice`, `multiChoice`, `eftersyn`, `skriv`) og hjælperne (`escapeHtml`, kort, chips, eksempel-fold-ud, "færre end anbefalet") importeres fra `js/engine/hvemErDuUi.js`. Rummets navn i rammen sættes med `setRumNavn()`. Retter du i en af de delte funktioner, så tjek begge rum. Nye typer i dette rum: `sigDet` (1.6), `retning` (2.1), `traekOversigt` (2.2), `oversaet` (2.3), `tekstproever` (2.4), `treOrd` (2.5) og `haengerSammen` (2.7).
+- **Eftersyn eller hele vejen**: `harStemme` (1.4). "beskrevet" og "ufaerdig" giver eftersynet (1E.1-1E.2). Tre ja → højtlæsning (5.1); et nej → "arbejd med det" (2.1, med hendes beskrivelse øverst i hele Modul 2, `svar.fraEftersyn`) eller "godt nok for nu" (5.1). "Ufærdig idé" + tre ja giver indledningen "Den er mere færdig, end du troede." (`eftersynRespons()`).
+- **Nystartede**: `erfaring` fra `js/storage/brandingUdgangspunkt.js`. 1.5 vises kun, hvis svaret ikke er kendt, når hun starter rummet (`svar.erfaringKendtVedStart`). Nystartet-teksterne står i feltet `nystartet` på boblen (fx egne situationer og refleksion i 1.6) og lægges oven på i `resolveContent()`.
+- **1.6, fold-ud på samme skærm**: refleksionen ligger skjult under feltet og vises af knappen "Det er sådan, jeg lyder", som så skifter til "Hvad skal klienten høre?". Det er stadig én boble i historikken. Se `showSigDetBoble()`.
+- **To veje i Modul 2**: har hun træk med navn fra Hvem er du (`svar.personlighedFraHvemErDu`, læst ved start), går hun 2.2 → én 2.3 pr. træk. Ellers 2.4 → 2.5 → én 2.6 pr. nyt ord. Efter det sidste træk tjekker `efterKoe("efter-2.3")`: to eller flere ord tilbage → 2.7; ellers → tekstprøverne (2.4) med en lille forklaring øverst, og ordene derfra lægges til. Begge veje mødes i 2.7.
+- **Tekstprøverne og ordlisten**: `TEKSTPROEVER` (med tre forslagsord pr. prøve) og `ORDLISTE` øverst i datafilen. Forslagene i 2.5 kommer fra de prøver, hun svarede "Det lyder som mig" til (eller "Lidt", hvis ingen), og fra Billeders ord (`forslagTilOrd()`). Højst tre ord i alt, inkl. et ord fra 2.3.
+- **"Justér et ord" i 2.7** er et hop med retur til ordets 2.3 eller 2.6 og tilbage til 2.7 (`ordMedBoble()`, `hopMedRetur()`).
+- **`toneOrd[]`** (`[{ ord, kilde, saadan, ikkeSaadan }]`) bygges igen efter hver boble af `opdaterToneOrd()`: træk fra 2.3 (kilde `personlighed`) + ord fra 2.5 (kilde `ordliste` eller `eget`) med deres "sådan / ikke sådan" fra 2.6.
+
+**Læser fra andre rum (kun som forslag, rummet virker uden):**
+- Brandpersonligheden fra Hvem er du: det endelige resultat (`getSideOutput("hvem-er-du")`), ellers den gemte plads (hun kan have holdt pause efter Modul 4). Se `hentPersonlighed()`.
+- Billeders ord og stil (`getSideOutput("billeder")?.data.answers`, `modul5_ord` og `modul6_stil`) som en lille linje i 2.3 og som forslag i 2.5. Se `hentBilleder()`.
+- Se også-skiltet om Hvem er du i 2.4 vises kun, hvis hun ikke har været der (`harVaeretIHvemErDu()`).
+
+**Hvad andre rum kan læse herfra** (når rummet er færdigt, fase 3): `toneOrd` øverst i det endelige resultat under `saadan-lyder-din-praksis`. Det læser Hvem er du allerede (se nedenfor).
 
 ## Hvad andre rum kan læse fra Hvem er du
 

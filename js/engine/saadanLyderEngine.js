@@ -1,0 +1,706 @@
+import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation, setRumNavn } from "./saadanLyderUi.js";
+import { velkomst, udgang, moduler, BOBLER, RUM_NAVN, RECAP, ORDLISTE, TEKSTPROEVER } from "../data/saadanLyder.js";
+import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, getSideOutput } from "../storage/storage.js";
+import { hentBrandingUdgangspunkt, gemErfaring, ERFARING } from "../storage/brandingUdgangspunkt.js";
+import { BRANDING_HUB } from "./brandingExit.js";
+import { RumHistorik } from "./rumHistorik.js";
+
+/*---- Rummets side-id = filnavnet uden .html. Bruges i <body data-side>, i sideStart i js/app.js og som id i lageret. Hvem er du læser `toneOrd` herfra (se saveAndFinish(), kommer i fase 3) ----*/
+const SAADAN_LYDER_ID = "saadan-lyder-din-praksis";
+const HVEM_ER_DU_ID = "hvem-er-du";
+const BILLEDER_ID = "billeder";
+
+/*----------------------------------------------------------------------------
+ * LÆSNING FRA ANDRE RUM - kun som forslag. Rummet skal virke fuldt ud, også
+ * hvis ingen af dem findes. Alt, der ikke ligner det forventede, sorteres
+ * fra, så forkerte data aldrig får rummet til at fejle.
+ * ----------------------------------------------------------------------------
+ */
+
+/*---- Et træk tæller kun, hvis det har et navn ----*/
+function rensTraek(liste) {
+    if (!Array.isArray(liste)) return [];
+    return liste
+        .filter((p) => p && typeof p.traek === "string" && p.traek.trim())
+        .map((p) => ({ traek: p.traek.trim(), saadan: String(p.saadan ?? "").trim(), ikkeSaadan: String(p.ikkeSaadan ?? "").trim() }));
+}
+
+/*---- Brandpersonligheden fra Hvem er du: først det endelige resultat (rummet er gennemført). Findes det ikke, så den gemte plads - hun kan have holdt pause efter Modul 4 ----*/
+async function hentPersonlighed() {
+    try {
+        const fraResultat = rensTraek((await getSideOutput(HVEM_ER_DU_ID))?.data?.personlighed);
+        if (fraResultat.length) return fraResultat;
+    } catch {
+        /* prøv den gemte plads */
+    }
+    try {
+        return rensTraek((await getSidePosition(HVEM_ER_DU_ID))?.position?.svar?.personlighed);
+    } catch {
+        return [];
+    }
+}
+
+/*---- Har hun været i Hvem er du (gennemført eller påbegyndt)? Afgør Se også-skiltet i 2.4 ----*/
+async function harVaeretIHvemErDu() {
+    try {
+        if (await getSideOutput(HVEM_ER_DU_ID)) return true;
+        return Boolean(await getSidePosition(HVEM_ER_DU_ID));
+    } catch {
+        return false;
+    }
+}
+
+/*---- Billeders ord (5.4, plus hendes egne i `note`) og stil (6.2). Findes kun, når Billeder er gennemført. Ordene i `note` er fri tekst, så de deles ved komma ----*/
+async function hentBilleder() {
+    try {
+        const svar = (await getSideOutput(BILLEDER_ID))?.data?.answers;
+        const ord = [
+            ...(svar?.modul5_ord?.selected || []).map((valg) => valg?.text),
+            ...String(svar?.modul5_ord?.note ?? "").split(",")
+        ].map((t) => String(t ?? "").trim()).filter(Boolean);
+        const stil = String(svar?.modul6_stil?.text ?? "").trim();
+        return { ord: [...new Set(ord)], stil };
+    } catch {
+        return { ord: [], stil: "" };
+    }
+}
+
+/*---- Gentagne bobler (2.3, 2.6) har id'er som "2.3-1": grund-boblen + nummeret på trækket/ordet. Andre id'er med bindestreg ("1.3-formelt") findes direkte i BOBLER ----*/
+function grundId(id) {
+    return BOBLER[id] ? id : String(id).replace(/-\d+$/, "");
+}
+
+function nummerI(id) {
+    return Number(String(id).match(/-(\d+)$/)?.[1]);
+}
+
+function escapeHtml(tekst) {
+    return String(tekst ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function smaa(ord) {
+    return String(ord ?? "").trim().toLowerCase();
+}
+
+/*----------------------------------------------------------------------------
+ * Motor for det uddybende rum "Sådan lyder din praksis" (Branding, BRA-TONE-001).
+ *
+ * Kopieret efter Hvem er du (js/engine/hvemErDuEngine.js), så teamet kan læse
+ * den ene ud fra den anden:
+ *   - BOBLER i js/data/saadanLyder.js er keyet på boble-id. Næste boble er et
+ *     fast `next` på boblen, ellers afgør customNext() det ud fra svarene.
+ *   - "Vis kun de valgte" (myterne i 1.3) og de gentagne bobler (ét træk pr.
+ *     2.3, ét ord pr. 2.6) kører som en lille kø: runSequence() /
+ *     advanceSequence().
+ *   - `this.svar` er det, der gemmes (og rulles tilbage ved et hop tilbage).
+ *     `this.husk` er det, felterne udfyldes med, så det, hun har skrevet, er
+ *     der igen, når hun går frem.
+ *   - Svarene gemmes efter hver boble (gemPosition()), så hun kan holde pause.
+ *   - Hop med retur: `this.svar.retur` er en stak af { til, fra }. "Justér et
+ *     ord" i 2.7 sender til ordets boble (2.3 eller 2.6) og tilbage til 2.7.
+ *
+ * HVAD STYRER HVAD:
+ *   - Eftersyn eller hele vejen: `harStemme` (1.4). "beskrevet"/"ufaerdig" →
+ *     eftersyn (1E.1-1E.2).
+ *   - To veje i Modul 2: om der findes træk med navn fra Hvem er du
+ *     (`personlighedFraHvemErDu`, læst ved start).
+ *   - Nystartede: `erfaring` (js/storage/brandingUdgangspunkt.js). Bobles
+ *     `nystartet`-felter lægges oven på i resolveContent().
+ *   - 1.5 ("Har du allerede klienter?") springes over, når `erfaring` er kendt
+ *     - uanset hvilket rum svaret kom fra. Det er ANDERLEDES end Hvem er du,
+ *     som altid spørger, indtil Brandings åbningsrum findes. Her er spørgsmålet
+ *     kun en reserve, så rummet kan bruges alene (aftalt med Heidi 2026-12-02).
+ * ----------------------------------------------------------------------------
+ */
+
+export class SaadanLyderEngine {
+
+    svar = {};
+    husk = {};
+    sequenceQueue = null;
+    historik = new RumHistorik();
+    fraBranding = false;
+    /*---- Fra andre rum, læst frisk ved start (kun til visning, ikke gemt i svarene) ----*/
+    billeder = { ord: [], stil: "" };
+    vaeretIHvemErDu = false;
+
+    async start() {
+        setRumNavn(RUM_NAVN);
+        setRumNavigation(() => this.historik.navigation(RUM_NAVN, moduler));
+
+        const params = new URLSearchParams(window.location.search);
+        this.fraBranding = params.get("fra") === "velkommen-branding";
+        this.billeder = await hentBilleder();
+        this.vaeretIHvemErDu = await harVaeretIHvemErDu();
+
+        let gemt = null;
+        try {
+            gemt = await getSidePosition(SAADAN_LYDER_ID);
+        } catch {
+            gemt = null;
+        }
+
+        if (gemt?.position?.bobleId && BOBLER[grundId(gemt.position.bobleId)]) {
+            showWelcome({
+                heading: velkomst.heading,
+                undertitel: velkomst.undertitel,
+                tekst: velkomst.genoptag.tekst,
+                knapper: [
+                    { id: "forfra", text: velkomst.genoptag.forfraKnap, sekundaer: true, onClick: () => this.startForfra() },
+                    { id: "fortsaet", text: velkomst.genoptag.fortsaetKnap, onClick: () => this.genoptag(gemt.position) }
+                ]
+            });
+            return;
+        }
+
+        await this.visVelkomst();
+    }
+
+    async visVelkomst() {
+        const erfaring = (await hentBrandingUdgangspunkt())?.erfaring ?? null;
+        this.svar = {};
+        this.husk = {};
+        if (erfaring) {
+            this.svar.erfaring = erfaring;
+            this.husk.erfaring = erfaring;
+        }
+        /*---- Huskes, så 1.5 stadig vises, hvis hun svarer der og går tilbage til 1.4 ----*/
+        this.svar.erfaringKendtVedStart = Boolean(erfaring);
+        /*---- Trækkene gemmes i svarene ved start, så "2.3-1" altid peger på det samme træk - også hvis hun retter i Hvem er du, mens hun holder pause her ----*/
+        this.svar.personlighedFraHvemErDu = await hentPersonlighed();
+
+        /*---- Velkomstskærmen ER manuskriptets Boble 1.1, så flowet fortsætter direkte til 1.2 ----*/
+        showWelcome({
+            heading: velkomst.heading,
+            undertitel: velkomst.undertitel,
+            tekst: this.fraBranding ? velkomst.fraBranding : velkomst.standard,
+            linje: velkomst.pauseLinje,
+            knapper: [{ id: "start", text: velkomst.startKnap, onClick: () => this.gaaIndIFlow("1.2") }]
+        });
+    }
+
+    async startForfra() {
+        try {
+            await clearSidePosition(SAADAN_LYDER_ID);
+        } catch {
+            /* intet at rydde */
+        }
+        this.historik = new RumHistorik();
+        setRumNavigation(() => this.historik.navigation(RUM_NAVN, moduler));
+        await this.visVelkomst();
+    }
+
+    /*---- Bygger rummet op igen fra den gemte plads. Ruten gemmes MED den boble, hun stod på, så den sidste post fjernes - ellers kom boblen to gange ----*/
+    async genoptag(position) {
+        this.svar = position.svar || {};
+        this.husk = position.husk || {};
+        this.sequenceQueue = position.sequenceQueue ?? null;
+        if (!Array.isArray(this.svar.personlighedFraHvemErDu)) this.svar.personlighedFraHvemErDu = await hentPersonlighed();
+
+        const rute = (position.rute || []).slice();
+        const sidste = rute.at(-1);
+        if ((sidste?.data?.bobleId ?? sidste?.boble) === position.bobleId) rute.pop();
+        this.historik.genskab(rute, (trin) => () => this.genvisTrin(trin));
+
+        this.gaaIndIFlow(position.bobleId);
+    }
+
+    gaaIndIFlow(bobleId) {
+        document.body.classList.add("in-flow");
+        this.showBoble(bobleId);
+    }
+
+    genvisTrin(trin) {
+        this.svar = structuredClone(trin.data?.svar || this.svar);
+        this.sequenceQueue = structuredClone(trin.data?.sequenceQueue ?? null);
+        this.showBoble(trin.data?.bobleId ?? trin.boble);
+    }
+
+    /*---- Modulet er tallet foran boble-id'et ("1E.2" ligger i Modul 1, "2.3-1" i Modul 2) ----*/
+    async showBoble(id) {
+        /*---- MIDLERTIDIG (fjernes, når hele rummet er bygget): bobler, der ikke findes endnu, vises som én "her slutter det"-skærm ----*/
+        if (!BOBLER[grundId(id)]) id = "midlertidig";
+
+        const tilstand = { svar: structuredClone(this.svar), sequenceQueue: structuredClone(this.sequenceQueue), bobleId: id };
+        /*---- Hopper hun ind for at rette et ord (fra 2.7), ligger boblen allerede tidligere i ruten. Historikken ville så se det som et hop tilbage og skære resten af ruten væk. Derfor får besøget sit eget navn i ruten ("2.3-1-ret-2.7"), som i Hvem er du ----*/
+        const retur = this.aktivRetur(id);
+        const ruteId = retur ? `${id}-ret-${retur.til}` : id;
+        this.historik.besoeg(BOBLER[grundId(id)].modul, ruteId, () => {
+            this.svar = structuredClone(tilstand.svar);
+            this.sequenceQueue = structuredClone(tilstand.sequenceQueue);
+            this.showBoble(id);
+        }, tilstand);
+
+        await this.gemPosition(id);
+
+        const boble = this.resolveContent(id);
+        const ctx = this.gatherContext(boble);
+        const render = RENDERERS[boble.type];
+
+        render(boble, ctx, (rawAnswer) => this.advance(boble, rawAnswer), () => this.exitRoom());
+    }
+
+    /*---- Gemmer pladsen efter hver boble. Fejler stille (fx ved fravalgt browserlagring) - rummet virker stadig, svarene huskes bare ikke ----*/
+    async gemPosition(bobleId) {
+        try {
+            await saveSidePosition(SAADAN_LYDER_ID, {
+                bobleId,
+                svar: this.svar,
+                husk: this.husk,
+                sequenceQueue: this.sequenceQueue,
+                rute: this.historik.gem()
+            });
+        } catch {
+            /* intet at gøre */
+        }
+    }
+
+    erNystartet() {
+        return this.svar.erfaring === ERFARING.nystartet;
+    }
+
+    erEftersyn() {
+        return this.svar.harStemme === "beskrevet" || this.svar.harStemme === "ufaerdig";
+    }
+
+    personlighed() {
+        return this.svar.personlighedFraHvemErDu || [];
+    }
+
+    /*---- De træk, hun har beholdt i 2.3 (samme ord eller et andet ord på skrift) ----*/
+    beholdteTraek() {
+        return (this.svar.oversaettelse || []).filter((o) => o && o.valg !== "udeladt" && o.ord);
+    }
+
+    /*---- De ord, hun har valgt i 2.5: [{ ord, kilde: "ordliste" | "eget" }] ----*/
+    nyeOrd() {
+        return this.svar.valgteOrd || [];
+    }
+
+    /*---- Indholdet, som det skal vises lige nu: nystartet-udgaver lagt oven på, og bobler, hvis tekst afhænger af tidligere svar ----*/
+    resolveContent(id) {
+        const base = BOBLER[grundId(id)];
+        const boble = structuredClone(base);
+        boble.id = id;
+        const nystartet = this.erNystartet();
+
+        if (nystartet && base.nystartet) Object.assign(boble, structuredClone(base.nystartet));
+        if (nystartet) {
+            boble.spoergsmaal = boble.spoergsmaal?.map((s) => (s.nystartet ? { ...s, tekst: s.nystartet } : s));
+            boble.options = boble.options?.map((o) => (o.nystartet ? { ...o, text: o.nystartet } : o));
+        }
+
+        switch (grundId(id)) {
+            case "1E.1":
+                if (this.svar.harStemme === "ufaerdig") boble.paragraphs = [...base.paragraphsUfaerdig];
+                break;
+
+            /*---- Se også-skiltet om Hvem er du vises kun, hvis hun ikke har været der ----*/
+            case "2.4":
+                if (this.vaeretIHvemErDu) delete boble.seOgsaa;
+                break;
+
+            default:
+                break;
+        }
+
+        if (base.gentages) this.tilpasGentaget(boble, nummerI(id));
+
+        return boble;
+    }
+
+    /*---- Trækkene (2.3) eller de nye ord (2.6), som de gentagne bobler hører til - altid med `navn` ----*/
+    listeFor(gentages) {
+        if (gentages === "traek") return this.personlighed().map((p) => ({ ...p, navn: p.traek }));
+        return this.nyeOrd().map((o) => ({ ...o, navn: o.ord }));
+    }
+
+    /*---- Sætter navnet ind i én gentaget boble. Eksemplet står kun i den første - og ikke, når hun hopper ind fra 2.7 for at rette et ord (så er hun ikke i en kø) ----*/
+    tilpasGentaget(boble, nummer) {
+        const navn = this.listeFor(boble.gentages)[nummer]?.navn ?? "";
+        const erFoerste = Boolean(this.sequenceQueue) && nummer === 0;
+
+        boble.heading = boble.heading.replace(/\{navn\}/g, escapeHtml(navn));
+        boble.paragraphs = boble.paragraphs.map((p) => p.replace(/\{navn\}/g, escapeHtml(navn)));
+        if (boble.eksempel?.kunFoerste && !erFoerste) delete boble.eksempel;
+    }
+
+    /*---- Boblens nummer, som det står i manuskriptet, til testtilstanden (?test=1). Gentagne bobler får et bogstav: "2.3-0" → "2.3a" ----*/
+    manuskriptIdFor(id) {
+        const grund = grundId(id);
+        if (BOBLER[grund]?.manuskriptId) return BOBLER[grund].manuskriptId;
+        const nummer = nummerI(id);
+        if (BOBLER[grund]?.gentages && Number.isInteger(nummer)) return grund + String.fromCharCode(97 + nummer);
+        return grund;
+    }
+
+    /*---- Det, skærmen skal bruge ud over selve teksten. Al tekst fra brugeren sendes som ren tekst - saadanLyderUi.js oversætter den sikkert til HTML ----*/
+    gatherContext(boble) {
+        const grund = grundId(boble.id);
+        const ctx = {
+            prefill: this.prefillFor(boble),
+            recap: this.recapFor(boble),
+            nystartet: this.erNystartet(),
+            ideBankKilde: `${SAADAN_LYDER_ID} ${this.manuskriptIdFor(boble.id)}`,
+            manuskriptId: this.manuskriptIdFor(boble.id)
+        };
+
+        if (boble.type === "eftersyn") ctx.eftersynRespons = (svar) => this.eftersynRespons(boble, svar);
+
+        if (grund === "2.2") ctx.traek = this.personlighed();
+
+        if (grund === "2.3") {
+            ctx.traek = this.personlighed()[nummerI(boble.id)] || null;
+            const billeder = [this.billeder.stil, ...this.billeder.ord].filter(Boolean);
+            ctx.billederLinje = billeder.length ? billeder.join(" · ") : "";
+        }
+
+        if (grund === "2.4") {
+            ctx.faaTraek = Boolean(this.svar.faaTraek);
+            ctx.proever = TEKSTPROEVER;
+        }
+
+        if (grund === "2.5") {
+            const harAllerede = this.beholdteTraek().map((o) => o.ord);
+            ctx.forslag = this.forslagTilOrd(harAllerede);
+            ctx.ordliste = ORDLISTE;
+            ctx.maks = Math.max(boble.max - harAllerede.length, 0);
+            ctx.antalFoer = harAllerede.length;
+        }
+
+        if (grund === "2.7") {
+            ctx.retning = this.svar.retning || [];
+            ctx.ord = this.ordMedBoble();
+        }
+
+        return ctx;
+    }
+
+    /*---- Forslagene i 2.5, i rækkefølge: ord fra de tekstprøver, der "lyder som mig" (eller "Lidt", hvis ingen gør), og så Billeders ord. Ord, hun allerede har fra 2.3, foreslås ikke igen ----*/
+    forslagTilOrd(harAllerede) {
+        const svar = this.svar.tekstproeverSvar || {};
+        const somMig = TEKSTPROEVER.filter((p) => svar[p.id] === "lyderSomMig");
+        const kilde = somMig.length ? somMig : TEKSTPROEVER.filter((p) => svar[p.id] === "lidt");
+        const alle = [...kilde.flatMap((p) => p.ord), ...this.billeder.ord.map(smaa)];
+        const allerede = harAllerede.map(smaa);
+        return [...new Set(alle)].filter((ord) => ord && !allerede.includes(ord));
+    }
+
+    /*---- Hendes ord til 2.7 med den boble, "Justér et ord" sender til: et træk → 2.3-<nr>, et ord fra 2.5 → 2.6-<nr> ----*/
+    ordMedBoble() {
+        const fraTraek = (this.svar.oversaettelse || [])
+            .map((o, i) => (o && o.valg !== "udeladt" && o.ord ? { ord: o.ord, retId: `2.3-${i}` } : null))
+            .filter(Boolean);
+        const fraListe = this.nyeOrd().map((o, i) => ({ ord: o.ord, retId: `2.6-${i}` }));
+        return [...fraTraek, ...fraListe];
+    }
+
+    /*---- Svaret efter eftersynet (1E.2). "Ufærdig idé" + tre ja får en ekstra indledning ----*/
+    eftersynRespons(boble, svar) {
+        const r = boble.responser;
+        const alleJa = boble.spoergsmaal.every((s) => svar[s.id] === true);
+        if (!alleJa) return r.nogleNej;
+        const tekst = this.svar.harStemme === "ufaerdig" ? `${r.alleJaUfaerdig} ${r.alleJa.tekst}` : r.alleJa.tekst;
+        return { ...r.alleJa, tekst };
+    }
+
+    /*---- Det, hun tidligere har skrevet eller valgt i boblen. Kommer fra `this.husk`, så det også er der efter et hop tilbage ----*/
+    prefillFor(boble) {
+        if (boble.gentages === "traek") {
+            const traek = this.personlighed()[nummerI(boble.id)]?.traek;
+            return this.husk.oversaettelse?.[traek] || {};
+        }
+        if (boble.gentages === "ord") {
+            const ord = this.nyeOrd()[nummerI(boble.id)]?.ord;
+            return { felter: { ...(this.husk.ordTekster?.[ord] || {}) } };
+        }
+
+        switch (boble.type) {
+            case "choice":
+                return { valgt: this.husk[boble.answerKey] ?? null };
+            case "multiChoice":
+                return { valgte: this.husk[boble.answerKey] || [] };
+            case "eftersyn":
+                return { svar: this.husk[boble.answerKey] || {} };
+            case "skriv":
+                return { felter: { ...(this.husk[boble.answerKey] || {}) } };
+            case "sigDet":
+                return { situation: this.husk.klientSituation ?? null, tekst: this.husk.klientSaetninger ?? "" };
+            case "retning":
+                return this.husk.retning || {};
+            case "tekstproever":
+                return { svar: this.husk.tekstproeverSvar || {} };
+            case "treOrd":
+                return { valgte: this.husk.treOrd || [] };
+            case "haengerSammen":
+                return { valgt: this.husk.retningOgOrd ?? null };
+            default:
+                return {};
+        }
+    }
+
+    /*---- Opsamlinger øverst på skærmen. Kommer hun fra eftersynet og vil arbejde videre, står hendes beskrivelse øverst i hele Modul 2 ----*/
+    recapFor(boble) {
+        const s = this.svar;
+        const recap = [];
+        const beskrivelse = s.stemmeEftersyn?.beskrivelse;
+        const visBeskrivelse = boble.id === "1E.2" || (boble.modul === 2 && s.fraEftersyn);
+        if (visBeskrivelse && beskrivelse) recap.push({ label: RECAP.beskrivelse, value: beskrivelse });
+
+        if (grundId(boble.id) === "2.5") {
+            if (s.retning?.length) recap.push({ label: RECAP.retning, values: s.retning });
+            const harAllerede = this.beholdteTraek().map((o) => o.ord);
+            if (harAllerede.length) recap.push({ label: RECAP.harAllerede, values: harAllerede });
+        }
+        return recap;
+    }
+
+    /*---- Svar-håndtering + flow ----*/
+
+    /*---- Lægger svaret ind i `this.svar` (det, der gemmes) og `this.husk` (det, felterne udfyldes med) ----*/
+    gemSvar(boble, raw) {
+        const key = boble.answerKey;
+
+        if (boble.gentages === "traek") {
+            this.gemOversaettelse(boble, raw);
+            return;
+        }
+        if (boble.gentages === "ord") {
+            const ord = this.nyeOrd()[nummerI(boble.id)]?.ord;
+            if (ord) this.husk.ordTekster = { ...(this.husk.ordTekster || {}), [ord]: { ...raw.felter } };
+            return;
+        }
+
+        switch (boble.type) {
+            case "choice":
+                this.svar[key] = raw.optionId;
+                this.husk[key] = raw.optionId;
+                break;
+            case "multiChoice":
+                this.svar[key] = raw.valgte;
+                this.husk[key] = raw.valgte;
+                break;
+            case "eftersyn":
+                this.svar[key] = raw.svar;
+                this.husk[key] = raw.svar;
+                break;
+            case "skriv":
+                /*---- 1E.1: felterne samlet i ét objekt (stemmeEftersyn = { beskrivelse, tekstproeve }) ----*/
+                this.svar[key] = { ...(this.svar[key] || {}), ...raw.felter };
+                this.husk[key] = { ...(this.husk[key] || {}), ...raw.felter };
+                break;
+            case "sigDet":
+                this.svar.klientSituation = raw.situation;
+                this.svar.klientSaetninger = raw.tekst;
+                this.husk.klientSituation = raw.situation;
+                this.husk.klientSaetninger = raw.tekst;
+                break;
+            /*---- 2.1: valgene gemmes som tekst (de bliver til "Retning" i tone-briefen); id'erne og det egne svar huskes til felterne ----*/
+            case "retning": {
+                const tekster = boble.options.filter((o) => raw.valgte.includes(o.id)).map((o) => o.text);
+                this.svar.retning = raw.eget ? [...tekster, raw.eget] : tekster;
+                this.husk.retning = { valgte: raw.valgte, eget: raw.eget };
+                break;
+            }
+            case "tekstproever":
+                this.svar.tekstproeverSvar = { ...raw.svar };
+                this.husk.tekstproeverSvar = { ...raw.svar };
+                break;
+            /*---- 2.5: et ord fra ordlisten har kilde "ordliste", et ord, hun selv har skrevet, "eget" ----*/
+            case "treOrd":
+                this.svar.valgteOrd = raw.valgte.map((ord) => ({ ord, kilde: ORDLISTE.includes(smaa(ord)) ? "ordliste" : "eget" }));
+                this.svar.toneFaerreEndAnbefalet = Boolean(raw.faerre);
+                this.husk.treOrd = raw.valgte;
+                break;
+            case "haengerSammen":
+                this.svar.retningOgOrd = raw.valg;
+                this.husk.retningOgOrd = raw.valg;
+                break;
+            default:
+                break;
+        }
+    }
+
+    /*---- 2.3: ét træk oversat. Det, hun har skrevet, huskes pr. træk-navn i `husk.oversaettelse`, og listen `svar.oversaettelse` får trækkets plads ----*/
+    gemOversaettelse(boble, raw) {
+        const nummer = nummerI(boble.id);
+        const traek = this.personlighed()[nummer]?.traek;
+        if (!traek) return;
+
+        this.husk.oversaettelse = { ...(this.husk.oversaettelse || {}), [traek]: { ...raw } };
+
+        const udeladt = raw.valg === "udeladt";
+        const ord = raw.valg === "samme" ? traek : (raw.valg === "andetOrd" ? raw.ord : "");
+        const liste = [...(this.svar.oversaettelse || [])];
+        liste[nummer] = {
+            traek,
+            valg: raw.valg,
+            ord: ord || "",
+            saadan: udeladt ? "" : (raw.saadan || ""),
+            ikkeSaadan: udeladt ? "" : (raw.ikkeSaadan || "")
+        };
+        this.svar.oversaettelse = liste;
+    }
+
+    /*---- `toneOrd[]` er det samlede resultat af begge veje i Modul 2: træk fra 2.3 (kilde "personlighed") + ord fra 2.5 med deres "sådan / ikke sådan" fra 2.6. Bygges igen efter hver boble, så det altid passer til svarene. Hvem er du læser det (se saveAndFinish, fase 3) ----*/
+    opdaterToneOrd() {
+        const fraTraek = this.beholdteTraek().map((o) => ({ ord: o.ord, kilde: "personlighed", saadan: o.saadan, ikkeSaadan: o.ikkeSaadan }));
+        const fraListe = this.nyeOrd().map((o) => {
+            const tekst = this.husk.ordTekster?.[o.ord] || {};
+            return { ord: o.ord, kilde: o.kilde, saadan: tekst.saadan || "", ikkeSaadan: tekst.ikkeSaadan || "" };
+        });
+        this.svar.toneOrd = [...fraTraek, ...fraListe];
+    }
+
+    applySideEffects(boble, raw) {
+        switch (grundId(boble.id)) {
+            /*---- Svaret gemmes også fælles for Branding, så de andre rum ikke spørger igen ----*/
+            case "1.5":
+                gemErfaring(raw.optionId, SAADAN_LYDER_ID);
+                break;
+
+            /*---- Svarene samles i `stemmeEftersyn` (navnet fra manuskriptets "Det, rummet husker"). "Arbejd med det" giver beskrivelsen øverst i Modul 2 ----*/
+            case "1E.2":
+                this.svar.stemmeEftersyn = { ...(this.svar.stemmeEftersyn || {}), svar: { ...raw.svar } };
+                this.svar.eftersynValg = raw.valg;
+                this.svar.fraEftersyn = raw.valg === "arbejd";
+                break;
+
+            /*---- Et nyt valg af træk-oversættelser kan ændre, om hun har "få træk" ----*/
+            case "2.2":
+                delete this.svar.faaTraek;
+                break;
+
+            /*---- "Justér et ord": hun kommer tilbage til 2.7 bagefter ----*/
+            case "2.7":
+                if (raw.juster) this.hopMedRetur("2.7", grundId(raw.juster));
+                break;
+
+            default:
+                break;
+        }
+        this.opdaterToneOrd();
+    }
+
+    /*---- Hvor eftersynet eller hele vejen begynder efter 1.4/1.5 ----*/
+    efterErfaring() {
+        return this.erEftersyn() ? "1E.1" : "1.6";
+    }
+
+    /*---- Hvor flowet går hen, når det afhænger af svarene. Returnerer et boble-id - eller { sekvens, efter }, når en række bobler skal vises efter hinanden ----*/
+    customNext(boble, raw) {
+        switch (grundId(boble.id)) {
+            case "1.4":
+                return this.svar.erfaringKendtVedStart ? this.efterErfaring() : "1.5";
+
+            case "1.5":
+                return this.efterErfaring();
+
+            case "1E.2":
+                return raw.valg === "arbejd" ? "2.1" : "5.1";
+
+            case "2.1":
+                return this.personlighed().length ? "2.2" : "2.4";
+
+            case "2.2": {
+                const ids = this.personlighed().map((_, i) => `2.3-${i}`);
+                return { sekvens: ids, efter: "efter-2.3" };
+            }
+
+            case "2.5": {
+                const ids = this.nyeOrd().map((_, i) => `2.6-${i}`);
+                return ids.length ? { sekvens: ids, efter: "2.7" } : "2.7";
+            }
+
+            case "2.7":
+                return raw.juster || "3.1";
+
+            default:
+                return null;
+        }
+    }
+
+    /*---- Det, der sker, når en kø er færdig. "efter-2.3" er logik-tjekket efter det sidste træk: to eller flere ord tilbage → 2.7; ellers → tekstprøverne, og ordene derfra lægges til ----*/
+    efterKoe(after) {
+        if (after !== "efter-2.3") return after;
+        if (this.beholdteTraek().length >= 2) return "2.7";
+        this.svar.faaTraek = true;
+        return "2.4";
+    }
+
+    async advance(boble, raw) {
+        /*---- MIDLERTIDIG: "her slutter det"-skærmen sender til vælg rum-siden uden at markere rummet som gennemført (pladsen bliver gemt, så kortet står som "Påbegyndt") ----*/
+        if (boble.id === "midlertidig") {
+            window.location.href = BRANDING_HUB;
+            return;
+        }
+
+        this.gemSvar(boble, raw);
+        this.applySideEffects(boble, raw);
+
+        if (boble.id === "1.2") {
+            this.runSequence(raw.valgte.filter((id) => id !== "ingen").map((id) => `1.3-${id}`), "1.4");
+            return;
+        }
+
+        if (this.sequenceQueue) {
+            this.advanceSequence();
+            return;
+        }
+
+        /*---- Hop med retur: er hun sendt hertil for at rette et ord, går hun tilbage dertil i stedet for videre ----*/
+        const retur = this.aktivRetur(boble.id);
+        if (retur) {
+            this.svar.retur = this.svar.retur.slice(0, -1);
+            this.showBoble(retur.til);
+            return;
+        }
+
+        const naeste = boble.next || this.customNext(boble, raw);
+        if (naeste?.sekvens) {
+            this.runSequence(naeste.sekvens, naeste.efter);
+            return;
+        }
+        this.showBoble(naeste);
+    }
+
+    hopMedRetur(til, fra) {
+        this.svar.retur = [...(this.svar.retur || []), { til, fra }];
+    }
+
+    aktivRetur(id) {
+        const oeverst = (this.svar.retur || []).at(-1);
+        return oeverst && oeverst.fra === grundId(id) ? oeverst : null;
+    }
+
+    runSequence(ids, afterId) {
+        this.sequenceQueue = { ids: [...ids], afterId };
+        this.advanceSequence();
+    }
+
+    advanceSequence() {
+        if (this.sequenceQueue.ids.length) {
+            this.showBoble(this.sequenceQueue.ids.shift());
+            return;
+        }
+
+        const after = this.efterKoe(this.sequenceQueue.afterId);
+        this.sequenceQueue = null;
+        this.showBoble(after);
+    }
+
+    exitRoom() {
+        showExitConfirmation({
+            ...udgang,
+            tekst: isStorageOptedOut() ? udgang.ikkeGemt : udgang.gemt
+        }, () => this.historik.genvis(), () => {
+            window.location.href = BRANDING_HUB;
+        });
+    }
+}
+
+export { SAADAN_LYDER_ID };

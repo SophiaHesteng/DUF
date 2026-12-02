@@ -1,0 +1,494 @@
+/*----------------------------------------------------------------------------
+ * DUF — Indhold til rummet "Sådan lyder din praksis" (uddybende, hjem: Branding,
+ * rum-kode BRA-TONE-001, internt tidligere kaldt "Tone of voice")
+ * ----------------------------------------------------------------------------
+ * Jf. docs/duf-manuskript-saadan-lyder.md (godkendt af Heidi 2026-12-01).
+ * Ret teksterne her - motoren (js/engine/saadanLyderEngine.js) og skærmene
+ * (js/engine/saadanLyderUi.js) skal ikke røres for at ændre ordlyd.
+ *
+ * Samme opbygning som Hvem er du (js/data/hvemErDu.js): `BOBLER` er et objekt
+ * keyet på boble-id, og filen er ren DATA (ingen funktioner). Hvor næste
+ * boble afhænger af svar, står `next: null` og en kommentar om, hvor motoren
+ * afgør det (customNext() i saadanLyderEngine.js).
+ *
+ * Typer (én skærm-funktion hver i saadanLyderUi.js). De fem første er de
+ * samme skærme som i Hvem er du (genbrugt fra hvemErDuUi.js):
+ *   text          - læseskærm
+ *   choice        - ét valg (kort), evt. med `response` pr. valg
+ *   multiChoice   - flere valg; `eksklusiv: true` på et valg = "ingen af de andre"
+ *   eftersyn      - tre ja/nej-spørgsmål (`spoergsmaal`); motoren giver svaret
+ *   skriv         - tekstfelter (`fields`), evt. med eksempel, der kan foldes ud
+ * Nye i dette rum:
+ *   sigDet        - 1.6: vælg en situation, skriv, og fold refleksionen ud på samme skærm
+ *   retning       - 2.1: højst to valg, inkl. et eget svar
+ *   traekOversigt - 2.2: hendes træk fra Hvem er du som kort
+ *   oversaet      - 2.3: "samme ord / andet ord / udeladt" pr. træk
+ *   tekstproever  - 2.4: tre knapper pr. tekstprøve
+ *   treOrd        - 2.5: ordliste med forslag, højst tre ord i alt
+ *   haengerSammen - 2.7: retning og ord side om side, med "Justér et ord"
+ *
+ * GENTAGNE BOBLER: en boble med `gentages: "traek"` (2.3) eller
+ * `gentages: "ord"` (2.6) vises én gang pr. træk/ord. Motoren giver dem
+ * id'erne "2.3-0", "2.3-1" ... og sætter navnet ind, hvor der står {navn}.
+ *
+ * MANUSKRIPTETS NUMRE: boble-id'et er som regel det samme som i manuskriptet.
+ * Hvor de er forskellige, står `manuskriptId` (fx "1.3-formelt" er "1.3a").
+ * Gentagne bobler får et bogstav pr. nummer ("2.3-1" er "2.3b"). Bruges af
+ * testtilstanden (?test=1, se js/components/testTilstand.js).
+ *
+ * NYSTARTEDE: en boble kan have feltet `nystartet` med de felter, der skal
+ * skiftes ud, når brugeren er nystartet (svaret `erfaring`, se
+ * js/storage/brandingUdgangspunkt.js). Det er to udgaver af SAMME boble, ikke
+ * to bobler. Et spørgsmål eller et valg kan også have sin egen
+ * `nystartet`-tekst. Motoren lægger dem oven på i resolveContent().
+ *
+ * Valgfrie påhæng (virker på alle typer):
+ *   guideLine + guideAvatar  - 💬-linje som guide-boble (js/components/guide.js)
+ *   seOgsaa                  - { maal: <nøgle i js/data/seOgsaaMaal.js>, tekst }
+ *   ideBank                  - idé-bank-hint: { tekst } (gemmes via js/storage/ideBank.js)
+ *
+ * Brugerteksten må aldrig nævne modul- eller boblenumre, "vækstrum" eller
+ * "vækstområde" (jf. CLAUDE.md og manuskriptet).
+ * ----------------------------------------------------------------------------
+ */
+
+export const RUM_NAVN = "Sådan lyder din praksis";
+
+/*---- Boble 1.1 vises som rummets velkomstskærm (som i Hvem er du), ikke som en boble i rammen. `fraBranding` bruges, når brugeren kommer fra Brandings åbningsrum (?fra=velkommen-branding), hvor hun ikke svarede et klart ja til "Føles dine tekster som dig?" ----*/
+export const velkomst = {
+    heading: "Sådan lyder din praksis",
+    undertitel: "(det, man også kalder tone of voice)",
+    fraBranding: "Du nævnte, at dine tekster ikke helt lyder som dig. Det er et godt sted at begynde. Her finder vi ud af, hvordan din praksis lyder, når den er bedst.",
+    standard: "Velkommen. Her skal det handle om, hvordan din praksis lyder – på din hjemmeside, i dine opslag og i de beskeder, du sender. Den gode nyhed er, at du ikke skal finde på noget. Du har allerede en stemme. Du bruger den, hver gang du taler med en klient. Her finder vi ud af, hvordan den lyder, så du kan tage den med over i det, du skriver.",
+    pauseLinje: "Du kan holde pause, når du vil, og komme tilbage. Det, du har lavet, bliver gemt.",
+    startKnap: "Lad os begynde",
+    /*---- Ikke fra manuskriptet: vises, når hun kommer tilbage til et rum, hun er gået ud af undervejs (svarene gemmes efter hver boble). Samme ordlyd som i Hvem er du ----*/
+    genoptag: {
+        tekst: "Velkommen tilbage. Dine svar fra sidst er gemt, så du kan fortsætte, hvor du slap. Starter du forfra, bliver svarene fra sidst slettet.",
+        fortsaetKnap: "Fortsæt, hvor jeg slap",
+        forfraKnap: "Start forfra"
+    }
+};
+
+/*---- Exit-bekræftelsen ("Gå ud"-døren) ----*/
+export const udgang = {
+    heading: "Vil du gå ud af Sådan lyder din praksis?",
+    gemt: "Dine svar indtil nu er gemt i din browser, så du kan fortsætte, hvor du slap, næste gang.",
+    ikkeGemt: "Du har slået gemning i browseren fra, så dine svar bliver ikke gemt, hvis du går ud nu.",
+    bliv: "Bliv i rummet",
+    gaaUd: "Ja, gå ud"
+};
+
+/*---- Modulernes titler til navigationslinjerne (js/components/rumRamme.js) ----*/
+export const moduler = [
+    { titel: "Når du taler med en klient" },
+    { titel: "Det, klienten skal høre" },
+    { titel: "Dine ord" },
+    { titel: "Mød klienten, hvor hun er" },
+    { titel: "Læs det højt" },
+    { titel: "Din tone-brief og din brandguide" }
+];
+
+/*---- Ordlisten i 2.5. Ret og tilføj ord her. Ordene står med små bogstaver, så de kan sammenlignes med forslagene fra tekstprøverne og Billeder ----*/
+export const ORDLISTE = [
+    "varm", "rolig", "klar", "ligetil", "faglig", "tryg", "jordnær", "nærværende",
+    "imødekommende", "ærlig", "blid", "direkte", "enkel", "levende", "glad",
+    "nysgerrig", "legende", "humoristisk", "poetisk", "inspirerende", "afslappet"
+];
+
+/*---- Tekstprøverne i 2.4. Hver prøve har tre ord, der bliver forslag i 2.5, når hun svarer "Det lyder som mig" (eller "Lidt", hvis ingen lyder som hende).
+Note til teamet (ikke brugertekst): prøverne bygger på Nielsen Norman Groups fire tonedimensioner (A: uformel, varm · B: saglig, klar · C: entusiastisk · D: seriøs, rolig-poetisk · E: sjov, uformel) ----*/
+export const TEKSTPROEVER = [
+    { id: "A", tekst: "Hvor er det dejligt, at du har lyst til at komme. Du skal ikke forberede noget. Tag bare dig selv med, så tager vi den derfra.", ord: ["varm", "ligetil", "imødekommende"] },
+    { id: "B", tekst: "Din første behandling varer 75 minutter. Vi starter med en kort samtale om, hvad du gerne vil have ud af det. Tag gerne behageligt tøj på.", ord: ["klar", "faglig", "tryg"] },
+    { id: "C", tekst: "Jeg glæder mig til at møde dig! Første gang handler om at lære hinanden at kende – og om at finde ud af, hvad der giver mening for dig.", ord: ["levende", "glad", "nysgerrig"] },
+    { id: "D", tekst: "Når du træder ind ad døren, må tempoet gerne falde. Første gang tager vi os god tid til at lande, før vi begynder.", ord: ["rolig", "nærværende", "poetisk"] },
+    { id: "E", tekst: "Bare rolig – du skal ikke kunne noget som helst. Det er mig, der har øvet mig. Du skal bare møde op og ligge godt.", ord: ["humoristisk", "afslappet", "ligetil"] }
+];
+
+/*---- Overskrifterne på opsamlinger, der vises øverst på en skærm ----*/
+export const RECAP = {
+    beskrivelse: "Din beskrivelse",
+    retning: "Klienten skal sidde tilbage med",
+    harAllerede: "Du har allerede"
+};
+
+/*---- Små tekster, der ikke står i manuskriptet ----*/
+export const SMAA_TEKSTER = {
+    /*---- Læses kun op af skærmlæsere, når knappen er grå ----*/
+    sigDetKraever: "Vælg en situation, og skriv et par sætninger for at gå videre.",
+    oversaetKraever: "Vælg, hvordan trækket lyder på skrift, for at gå videre. Har du valgt et andet ord, så skriv det.",
+    tekstproeverKraever: "Svar ved mindst én af teksterne for at gå videre.",
+    retningKraever: "Vælg én eller to ting for at gå videre.",
+    treOrdKraever: "Vælg mindst ét ord for at gå videre.",
+    /*---- Hendes "sådan / ikke sådan" fra Hvem er du i 2.2 og 2.3 ----*/
+    saadan: "Sådan",
+    ikkeSaadan: "Ikke sådan",
+    tilfoejOrd: "Tilføj"
+};
+
+export const BOBLER = {
+
+    /*---- Modul 1 — Når du taler med en klient (alle) ----*/
+
+    "1.2": {
+        id: "1.2", modul: 1, type: "multiChoice",
+        heading: "Hvad har du hørt?",
+        paragraphs: [
+            "Når man skal skrive om sin praksis, følger der tit nogle forestillinger med om, hvordan det <em>bør</em> lyde. Nogle af dem gør det sværere, end det behøver at være. Genkender du nogen af dem? Vælg dem, der ringer en klokke."
+        ],
+        /*---- Id'erne bruges til myte-boblerne nedenfor ("1.3-<id>") - ret kun teksterne ----*/
+        options: [
+            { id: "formelt", text: "Jeg skal skrive formelt for at virke professionel" },
+            { id: "ikkeGod", text: "Jeg er ikke god til at skrive, så jeg har ikke rigtig en stemme" },
+            { id: "somAndre", text: "Jeg skal lyde som de andre behandlere" },
+            { id: "salg", text: "At sælge passer ikke til en behandler" },
+            { id: "somManTaler", text: "Hvis jeg skriver, som jeg taler, virker jeg ikke seriøs" },
+            { id: "ingen", text: "Ingen af dem, jeg vil bare i gang", eksklusiv: true }
+        ],
+        answerKey: "myter",
+        nextButtonText: "Vis mig",
+        next: null /* motoren viser kun de myte-bobler (1.3-*), hun har valgt, og går så til 1.4 */
+    },
+    "1.3-formelt": {
+        id: "1.3-formelt", modul: 1, type: "text",
+        manuskriptId: "1.3a",
+        heading: "\"Jeg skal skrive formelt for at virke professionel\"",
+        paragraphs: [
+            "Professionelt handler om at være klar, troværdig og til at stole på. Det kan man sagtens være uden at lyde som et brev fra kommunen. Tænk på, hvordan du taler med en klient i dit rum: venligt, tydeligt og med styr på det. Det er professionelt. Og det kan også stå på skrift."
+        ],
+        nextButtonText: "Videre",
+        next: null /* styret af myte-køen */
+    },
+    "1.3-ikkeGod": {
+        id: "1.3-ikkeGod", modul: 1, type: "text",
+        manuskriptId: "1.3b",
+        heading: "\"Jeg er ikke god til at skrive\"",
+        paragraphs: [
+            "At have en stemme og at være god til at skrive er to forskellige ting. Din stemme er den måde, du møder mennesker på – dine ord, din rytme, din varme eller din tydelighed. Den har du allerede. Vi skal bare hjælpe den med over på skrift."
+        ],
+        nextButtonText: "Videre",
+        next: null
+    },
+    "1.3-somAndre": {
+        id: "1.3-somAndre", modul: 1, type: "text",
+        manuskriptId: "1.3c",
+        heading: "\"Jeg skal lyde som de andre behandlere\"",
+        paragraphs: [
+            "Det er nærliggende at kigge på, hvordan andre behandlere skriver, og gøre det samme. Men når alle lyder ens, er det svært for klienten at mærke, hvem der passer til hende. Din stemme er en af de ting, der gør det lettere at finde dig."
+        ],
+        nextButtonText: "Videre",
+        next: null
+    },
+    "1.3-salg": {
+        id: "1.3-salg", modul: 1, type: "text",
+        manuskriptId: "1.3d",
+        heading: "\"At sælge passer ikke til en behandler\"",
+        paragraphs: [
+            "Mange behandlere får lidt ondt i maven ved ordet \"salg\". Men at fortælle tydeligt, hvad du tilbyder, og hvordan man booker en tid, er en hjælp til klienten, ikke et pres. Det handler ikke om at lyde som en sælger. Det handler om at invitere på din egen måde – og det kigger vi på senere."
+        ],
+        nextButtonText: "Videre",
+        next: null
+    },
+    "1.3-somManTaler": {
+        id: "1.3-somManTaler", modul: 1, type: "text",
+        manuskriptId: "1.3e",
+        heading: "\"Hvis jeg skriver, som jeg taler, virker jeg ikke seriøs\"",
+        paragraphs: [
+            "Det er tit lige omvendt. Når du skriver, som du taler, kan klienten mærke, hvem hun skal møde. Det skaber tillid, allerede inden hun har sat sig i dit rum. Du må gerne rette lidt til – fjerne et \"øh\" eller samle en tanke – men det, der gør dig til dig, skal blive stående."
+        ],
+        nextButtonText: "Videre",
+        next: null
+    },
+    "1.4": {
+        id: "1.4", modul: 1, type: "choice",
+        heading: "Hvad har du allerede?",
+        paragraphs: [
+            "Nogle har allerede skrevet ned, hvordan deres praksis skal lyde – til en hjemmeside, en designer eller en tekstforfatter. Andre har en idé, der ikke helt er færdig. Og nogle har det kun som en fornemmelse. Alle tre er et fint sted at starte. Hvor er du?"
+        ],
+        /*---- Id'erne er værdierne i `harStemme` og styrer eftersyn (beskrevet, ufaerdig) eller hele vejen (fornemmelse, ikkeTaenkt) - ret kun teksterne ----*/
+        options: [
+            { id: "beskrevet", text: "Jeg har allerede beskrevet, hvordan min praksis skal lyde", response: "Godt. Så tager vi et kort eftersyn af det, du har, så du ikke laver arbejdet to gange." },
+            { id: "ufaerdig", text: "Jeg har en grundlæggende idé, men den føles ufærdig", response: "Godt. En ufærdig idé er et rigtig godt sted at starte. Vi kigger på det, du har, og finder ud af, hvad der mangler – så du kun arbejder med det, der trænger." },
+            { id: "fornemmelse", text: "Jeg har en fornemmelse, men har ikke skrevet noget ned", response: "Så tager vi det i små bidder, og vi starter et sted, du kender godt: samtalen med en klient." },
+            { id: "ikkeTaenkt", text: "Jeg har ikke tænkt over det endnu", response: "Så tager vi det i små bidder, og vi starter et sted, du kender godt: samtalen med en klient." }
+        ],
+        answerKey: "harStemme",
+        nextButtonText: "Videre",
+        next: null /* motoren: 1.5, hvis erfaring ikke er kendt; ellers 1E.1 (beskrevet/ufaerdig) eller 1.6 */
+    },
+    "1.5": {
+        id: "1.5", modul: 1, type: "choice",
+        heading: "Har du allerede klienter?",
+        paragraphs: ["Et lille spørgsmål, inden vi går i gang. Har du allerede klienter?"],
+        /*---- Id'erne er værdierne i `erfaring` (js/storage/brandingUdgangspunkt.js) - ret ikke id'erne ----*/
+        options: [
+            { id: "klienter", text: "Ja", response: "Godt. Så har du en masse samtaler at lytte efter." },
+            { id: "nystartet", text: "Jeg er lige startet, eller er stadig ved at lære faget", response: "Så lytter vi efter andre steder: hvordan du fortæller om dit fag til venner og familie, hvordan du har talt med dem, du har øvet dig på, og hvordan du selv gerne vil mødes, når du er klient. Det er lige så godt et udgangspunkt." }
+        ],
+        seOgsaa: { maal: "velkommen-branding", tekst: "Hvor du står med din praksis, og hvad det betyder for resten af dit arbejde med branding." },
+        answerKey: "erfaring",
+        nextButtonText: "Lad os gå i gang",
+        next: null /* motoren: 1E.1 eller 1.6, som efter 1.4 */
+    },
+
+    /*---- Vej: Eftersyn (hun har beskrevet, hvordan praksissen lyder - helt eller som en ufærdig idé) ----*/
+
+    "1E.1": {
+        id: "1E.1", modul: 1, type: "skriv",
+        heading: "Skriv det her",
+        paragraphs: [
+            "Skriv det, du har, sådan som det står nu. Det må gerne være stikord. Har du også en sætning eller en lille tekst, du synes lyder præcis som din praksis, så sæt den ind nedenunder."
+        ],
+        /*---- Bruges i stedet, når hun valgte "ufærdig idé" i 1.4 (motoren skifter i resolveContent()) ----*/
+        paragraphsUfaerdig: [
+            "Skriv din idé, sådan som den er nu – også selvom den føles ufærdig. Stikord og halve sætninger er helt fint. Har du en sætning eller en lille tekst, du synes lyder som din praksis, så sæt den ind nedenunder."
+        ],
+        fields: [
+            { id: "beskrivelse", label: "Sådan skal min praksis lyde", rows: 4 },
+            { id: "tekstproeve", label: "En tekst, der lyder som mig", rows: 4 }
+        ],
+        /*---- `flet`: felterne gemmes samlet i ét objekt under answerKey: stemmeEftersyn = { beskrivelse, tekstproeve } ----*/
+        flet: true,
+        kraeverTekst: true,
+        answerKey: "stemmeEftersyn",
+        nextButtonText: "Lad os kigge på det",
+        next: "1E.2"
+    },
+    "1E.2": {
+        id: "1E.2", modul: 1, type: "eftersyn",
+        heading: "Holder det?",
+        paragraphs: ["Tre små spørgsmål. Svar ærligt – det er kun dig, der ser det."],
+        spoergsmaal: [
+            { id: "retning", tekst: "Ved jeg, hvad en klient skal sidde tilbage med, når hun har læst noget fra mig?" },
+            { id: "ikkeSaadan", tekst: "Står der også, hvordan min praksis <em>ikke</em> skal lyde?" },
+            { id: "klient", tekst: "Passer det til de klienter, jeg helst vil skrive til?", nystartet: "Passer det til de klienter, jeg gerne vil have?" }
+        ],
+        /*---- Svaret afgøres af motoren (eftersynRespons()). Knappernes id'er bruges i customNext() - ret kun teksterne ----*/
+        responser: {
+            alleJa: {
+                tekst: "Så har du allerede en god beskrivelse at arbejde videre fra. Lad os høre, hvordan den lyder.",
+                knapper: [{ id: "hoejtlaesning", text: "Videre" }]
+            },
+            /*---- Sættes foran alleJa-teksten, når hun valgte "ufærdig idé" i 1.4 ----*/
+            alleJaUfaerdig: "Den er mere færdig, end du troede.",
+            nogleNej: {
+                tekst: "Det er helt almindeligt. De fleste beskrivelser mangler en lille del – og en ufærdig idé er netop ufærdig. Vil du arbejde lidt med det, eller er det godt nok for nu?",
+                knapper: [
+                    { id: "arbejd", text: "Ja, lad os arbejde med det" },
+                    { id: "godtNok", text: "Det er godt nok for nu" }
+                ]
+            }
+        },
+        answerKey: "eftersynSvar",
+        next: null /* motoren: "arbejd" → 2.1 (beskrivelsen øverst i hele Modul 2); ellers → 5.1 */
+    },
+
+    /*---- Vej: Hele vejen ----*/
+
+    "1.6": {
+        id: "1.6", modul: 1, type: "sigDet",
+        heading: "Sig det, som du ville sige det",
+        paragraphs: [
+            "Vi starter i dit rum, ikke ved tastaturet. Vælg én af de her situationer, og skriv et par sætninger, præcis som du ville sige dem til en klient. Ikke som du tror, det bør lyde – som det faktisk lyder, når du er dig."
+        ],
+        /*---- Id'erne gemmes i `klientSituation` - ret kun teksterne ----*/
+        situationer: [
+            { id: "velkommen", text: "Du byder en ny klient velkommen" },
+            { id: "forklarer", text: "Du forklarer, hvad der skal ske i en behandling" },
+            { id: "nervoes", text: "En klient fortæller, at hun er lidt nervøs" }
+        ],
+        tip: "Tip: Sig det højt først, og skriv det bagefter. Det er der, din stemme er.",
+        feltLabel: "Dine sætninger",
+        /*---- Refleksionen ligger skjult under feltet og vises, når hun trykker `visKnap`. Så skifter knappen til `nextButtonText` ----*/
+        visKnap: "Det er sådan, jeg lyder",
+        refleksion: [
+            "Læs det, du lige har skrevet. Det er din stemme, som den lyder, når du ikke tænker over det. Læg mærke til den: Hvilke ord bruger du? Er sætningerne korte eller lange? Lyder det varmt, roligt, tydeligt – eller noget helt fjerde?",
+            "Mange skriver helt anderledes, når de sætter sig for at lave en tekst til hjemmesiden. Mere stift. Mere korrekt. Mindre dem selv. Det her er det, vi gerne vil have med over."
+        ],
+        /*---- Guide-linjen og idé-bank-hintet står inde i refleksionen (ikke nederst som på andre skærme), så de først ses, når den foldes ud ----*/
+        refleksionGuide: { navn: "Heidi", citat: "Du skal ikke lære at lyde som en dygtig behandler. Du skal finde en måde at skrive på, hvor andre kan mærke den behandler, du allerede er." },
+        refleksionIdeBank: { tekst: "Var der en sætning her, der lød præcis som dig? Læg den i idé-banken." },
+        nystartet: {
+            paragraphs: [
+                "Vi starter et sted, du kender, ikke ved tastaturet. Vælg én af de her situationer, og skriv et par sætninger, præcis som du ville sige dem. Ikke som du tror, det bør lyde – som det faktisk lyder, når du er dig."
+            ],
+            situationer: [
+                { id: "veninde", text: "En veninde spørger, hvad du egentlig laver, og hvorfor du har valgt det" },
+                { id: "familie", text: "Du fortæller familien om dit fag" },
+                { id: "selvKlient", text: "Du tænker på, hvordan du selv gerne vil mødes, når du er klient – skriv det, du gerne ville høre" }
+            ],
+            refleksion: [
+                "Læs det, du lige har skrevet. Det her er et første bud på din stemme. Den bliver tydeligere, når du begynder at møde dine klienter – men du har allerede noget at tage udgangspunkt i. Læg mærke til den: Hvilke ord bruger du? Er sætningerne korte eller lange? Lyder det varmt, roligt, tydeligt – eller noget helt fjerde?"
+            ]
+        },
+        nextButtonText: "Hvad skal klienten høre?",
+        next: "2.1"
+    },
+
+    /*---- Modul 2 — Det, klienten skal høre (hele vejen) ----*/
+
+    "2.1": {
+        id: "2.1", modul: 2, type: "retning",
+        heading: "Hvad skal hun sidde tilbage med?",
+        paragraphs: [
+            "Før vi finder ud af, hvordan din praksis lyder, ser vi på, hvor du gerne vil hen. Når en kommende klient har læst noget fra dig – en tekst på din hjemmeside, et opslag, en besked – hvad håber du så, hun sidder tilbage med? Vælg én eller to."
+        ],
+        options: [
+            { id: "velkommen", text: "Jeg føler mig velkommen" },
+            { id: "forstaaet", text: "Jeg føler mig forstået" },
+            { id: "taenkeOver", text: "Jeg har fået noget at tænke over" },
+            { id: "naesteSkridt", text: "Jeg har lyst til at tage næste skridt" },
+            { id: "tryg", text: "Jeg føler mig tryg ved at kontakte hende" },
+            { id: "vedHvad", text: "Jeg ved præcis, hvad jeg får" }
+        ],
+        egetSvarLabel: "Mit eget svar",
+        /*---- Højst to i alt (et eget svar tæller med). Prøver hun at vælge en tredje, vises `maxBesked` ----*/
+        max: 2,
+        maxBesked: "Vælg de to, der betyder mest. De andre forsvinder ikke – de er bare ikke det første, du vil have, hun mærker.",
+        nystartet: {
+            linje: "Du har ikke klienter, der har læst dine tekster endnu – så tænk på den klient, du gerne vil have."
+        },
+        answerKey: "retning",
+        nextButtonText: "Videre",
+        next: null /* motoren: 2.2, hvis hun har en brandpersonlighed fra Hvem er du; ellers 2.4 */
+    },
+
+    /*---- Vej: Med brandpersonlighed (træk med navn fra Hvem er du) ----*/
+
+    "2.2": {
+        id: "2.2", modul: 2, type: "traekOversigt",
+        heading: "Fra oplevelse til lyd",
+        paragraphs: [
+            "Du har allerede fundet ud af, hvordan din praksis skal <em>opleves</em>. Det gælder det hele: dit rum, din booking, dine priser, din måde at tage imod på. Nu skal vi finde ud af, hvordan det <em>lyder</em>, når du skriver.",
+            "Du skal ikke finde nye ord. Vi tager dine træk ét ad gangen og oversætter dem til sprog. Nogle passer lige over. Andre hedder noget lidt andet på skrift. Og nogle hører mere til i rummet end i teksten."
+        ],
+        nextButtonText: "Lad os oversætte",
+        next: null /* motoren viser én 2.3 pr. træk */
+    },
+    "2.3": {
+        id: "2.3", modul: 2, type: "oversaet",
+        gentages: "traek",
+        heading: "Hvordan lyder {navn}?",
+        paragraphs: ["Din praksis skal opleves <strong>{navn}</strong>. Hvordan lyder det, når du skriver?"],
+        /*---- Id'erne gemmes i `oversaettelse[].valg` - ret kun teksterne ----*/
+        options: [
+            { id: "samme", text: "Det samme ord passer" },
+            { id: "andetOrd", text: "På skrift hedder det noget andet" },
+            { id: "udeladt", text: "Det hører mere til i rummet end i mine tekster" }
+        ],
+        andetOrd: { label: "Mit ord på skrift", hjaelp: "Fx faglig → klar, hjemlig → personlig" },
+        fields: [
+            { id: "saadan", label: "Sådan lyder det" },
+            { id: "ikkeSaadan", label: "Sådan lyder det ikke" }
+        ],
+        hjaelpelinje: "Skriv om sproget – ordene, sætningerne, rytmen. Ikke om det, du gør.",
+        /*---- Kun i den første af boblerne ----*/
+        eksempel: {
+            kunFoerste: true,
+            tekst: "Ahmed, massør, har trækket <strong>ligetil</strong>. I hans brandpersonlighed står der: <em>\"Klare priser, korte beskeder og ingen fremmedord.\"</em> Det handler om, hvad han gør. Oversat til lyd: <em>Sådan:</em> \"Korte sætninger. Jeg siger tingene, som de er, og skriver 'du' til klienten.\" <em>Ikke sådan:</em> \"Så kort, at det lyder afvisende.\""
+        },
+        /*---- Kun hvis der findes ord eller stil fra Billeder. {billeder} = stil og ord adskilt af " · " ----*/
+        billederLinje: "Dine billeder skal føles: {billeder}. Det, man ser, og det, man hører, skal gerne hænge sammen.",
+        nextButtonText: "Videre",
+        next: null /* motoren: næste træk; efter det sidste 2.7 - eller 2.4, hvis der kun er ét eller intet ord tilbage */
+    },
+
+    /*---- Vej: Uden brandpersonlighed (eller for at finde flere ord) ----*/
+
+    "2.4": {
+        id: "2.4", modul: 2, type: "tekstproever",
+        heading: "Hvilken lyder som dig?",
+        paragraphs: [
+            "Her er den samme lille besked, skrevet på fem forskellige måder. Den handler om en klients første behandling. Ingen af dem er forkerte – de lyder bare forskelligt. Læs dem, gerne højt, og mærk efter: Hvilken lyder mest som din praksis?",
+            "Vælg ikke den, der lyder bedst. Vælg den, du lettest kan forestille dig selv skrive eller sige."
+        ],
+        /*---- Vises øverst, når hun kommer fra 2.3 og har udeladt de fleste træk ----*/
+        faaTraekTekst: "Det giver god mening – mange træk viser sig i det, du gør, mere end i det, du skriver. Lad os finde et par ord, der hører særligt til dine tekster.",
+        /*---- Id'erne gemmes i `tekstproeverSvar` - ret kun teksterne. Selve prøverne står i TEKSTPROEVER øverst i filen ----*/
+        vurderinger: [
+            { id: "lyderSomMig", text: "Det lyder som mig" },
+            { id: "lidt", text: "Lidt" },
+            { id: "ikkeMig", text: "Ikke mig" }
+        ],
+        /*---- Kun hvis hun ikke har været i Hvem er du (motoren fjerner skiltet ellers) ----*/
+        seOgsaa: { maal: "hvem-er-du", tekst: "Hvordan din praksis skal opleves – det kan gøre det lettere at finde ud af, hvordan den skal lyde." },
+        answerKey: "tekstproeverSvar",
+        nextButtonText: "Videre",
+        next: "2.5"
+    },
+    "2.5": {
+        id: "2.5", modul: 2, type: "treOrd",
+        heading: "Dine tre ord",
+        paragraphs: [
+            "Find nu de ord, din praksis skal lyde som – ord, der kan bære det, du gerne vil have, at klienten sidder tilbage med. Nogle af dem er allerede markeret ud fra de tekster, du valgte. Du må gerne vælge andre."
+        ],
+        /*---- Selve ordene står i ORDLISTE øverst i filen ----*/
+        egetOrd: "Mit eget ord",
+        hjaelpelinje: "Vælg det, din praksis lyder som – ikke det, der lyder pænest.",
+        /*---- Højst tre i alt (inkl. et ord, hun har med fra 2.3) ----*/
+        max: 3,
+        maxBesked: "Vælg de tre, der lyder mest som dig. De andre kan du stadig bruge, når du skriver.",
+        faerre: {
+            tekst: "Du har {antal}. Vi anbefaler tre, men to ærlige ord er bedre end tre, hvor det sidste er valgt for at nå antallet.",
+            kigMere: "Jeg kigger lidt mere",
+            fortsaet: "Jeg fortsætter med dem, jeg har"
+        },
+        nextButtonText: "Det er dem",
+        next: null /* motoren viser én 2.6 pr. nyt ord og går så til 2.7 */
+    },
+    "2.6": {
+        id: "2.6", modul: 2, type: "skriv",
+        gentages: "ord",
+        heading: "{navn}",
+        paragraphs: [
+            "Et ord kan betyde mange ting, og det kan skride lidt, hvis man ikke passer på. Varm kan blive klistret. Klar kan blive kold. Derfor beskriver du både, hvordan det skal lyde – og hvordan det ikke skal lyde."
+        ],
+        fields: [
+            { id: "saadan", label: "Sådan lyder det" },
+            { id: "ikkeSaadan", label: "Sådan lyder det ikke" }
+        ],
+        hjaelpelinje: "Skriv om sproget – ordene, sætningerne, rytmen.",
+        /*---- Kun i den første af boblerne ----*/
+        eksempel: {
+            kunFoerste: true,
+            tekst: "Lise, zoneterapeut, har valgt <strong>rolig</strong>. <em>Sådan:</em> \"Jeg skriver i hele, rolige sætninger og giver mig tid til at forklare.\" <em>Ikke sådan:</em> \"Langsom og uklar, så man ikke kan finde tid og pris.\""
+        },
+        nextButtonText: "Videre",
+        next: null /* styret af ord-køen; efter det sidste 2.7 */
+    },
+
+    /*---- Begge veje mødes her ----*/
+
+    "2.7": {
+        id: "2.7", modul: 2, type: "haengerSammen",
+        heading: "Hænger det sammen?",
+        paragraphs: ["Her er det, klienten skal sidde tilbage med, og de ord, din praksis skal lyde som. Kan ordene bære retningen?"],
+        retningLabel: "Det skal klienten sidde tilbage med",
+        ordLabel: "Det skal din praksis lyde som",
+        /*---- Id'erne gemmes i `retningOgOrd` - ret kun teksterne ----*/
+        options: [
+            { id: "passer", text: "Ja, de passer sammen", response: "Godt. Så har du både en retning og en stemme, der kan tage dig derhen." },
+            { id: "traekker", text: "Noget trækker i hver sin retning", response: "Det er ikke en fejl – det er værd at lægge mærke til. Fx kan \"rolig\" og \"lyst til at tage næste skridt\" godt leve sammen, men det kræver, at du også siger tydeligt, hvordan man booker. Vil du justere et ord, eller beholde det hele og høre, hvordan det lyder, når du læser højt senere?" }
+        ],
+        justerKnap: "Justér et ord",
+        justerSpoergsmaal: "Hvilket ord vil du justere?",
+        beholdKnap: "Jeg beholder det",
+        guideLine: "En stemme behøver ikke være én ting. Den skal bare kunne genkendes.",
+        guideAvatar: "Sophia",
+        ideBank: { tekst: "Er der et af dine ord, du gerne vil kunne høre i et navn eller en overskrift? Læg det i idé-banken." },
+        answerKey: "retningOgOrd",
+        nextButtonText: "Videre til dine ord",
+        next: null /* motoren: 3.1 - eller ordets boble (2.3/2.6) og tilbage hertil ved "Justér et ord" */
+    },
+
+    /*---- MIDLERTIDIG (fase 1 og 2 af byggeriet): vises i stedet for de bobler, der ikke er bygget endnu (Modul 3-6). Fjernes, når hele rummet er bygget. Knappen sender til Brandings vælg rum-side uden at markere rummet som gennemført ----*/
+    midlertidig: {
+        id: "midlertidig", modul: 6, type: "text",
+        manuskriptId: "ikke bygget endnu",
+        heading: "Her slutter det, der er bygget indtil videre",
+        paragraphs: ["Resten af rummet kommer snart. Dine svar indtil nu er gemt."],
+        nextButtonText: "Tilbage til Branding",
+        next: null
+    }
+};

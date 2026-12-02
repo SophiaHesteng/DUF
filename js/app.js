@@ -10,6 +10,7 @@ import { ByggestenEngine } from "./engine/byggestenEngine.js";
 import { initVisuelStyleGuide } from "./visuelStyleGuide.js";
 import { initVaelgRumVisueltUdtryk } from "./vaelgRumVisueltUdtryk.js";
 import { HvemErDuEngine } from "./engine/hvemErDuEngine.js";
+import { SaadanLyderEngine } from "./engine/saadanLyderEngine.js";
 import { initVaelgRumBranding } from "./vaelgRumBranding.js";
 import { initDoerkarrusel } from "./components/doerkarrusel.js";
 
@@ -44,6 +45,7 @@ const sideStart = {
     "visuel-style-guide": initVisuelStyleGuide,
     "vaelg-rum-visuelt-udtryk": initVaelgRumVisueltUdtryk,
     "hvem-er-du": () => new HvemErDuEngine().start(),
+    "saadan-lyder-din-praksis": () => new SaadanLyderEngine().start(),
     "vaelg-rum-branding": initVaelgRumBranding,
     "vaelg-din-dor": initDoerkarrusel
 };
