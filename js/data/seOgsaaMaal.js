@@ -20,6 +20,32 @@ export const SE_OGSAA_MAAL = {
         farveKlasse: "branding"
         /*---- Branding-emnet er endnu ikke bygget, så der er ikke noget side-id at pege på endnu. Skiltet er rent informativt og ikke klikbart (Heidis beslutning 2026-09-21), så det blokerer ikke brugen her - href sættes bevidst ikke, jf. seOgsaa.js. ----*/
     },
+    /*---- Brandings rum (brugt i Hvem er du som behandler?). De fleste er ikke bygget endnu - skiltet er kun informativt, så det er ikke et problem ----*/
+    "velkommen-branding": {
+        navn: "Velkommen til Branding",
+        emne: "Branding",
+        farveKlasse: "branding"
+    },
+    "vaerdi-og-plads": {
+        navn: "Din værdi og plads på markedet",
+        emne: "Branding",
+        farveKlasse: "branding"
+    },
+    "hvem-kan-du-hjaelpe": {
+        navn: "Hvem kan du bedst hjælpe?",
+        emne: "Branding",
+        farveKlasse: "branding"
+    },
+    /*---- Nøglen er det kommende rums side-id (filnavnet uden .html). Hed "tone-of-voice" før 2026-12-01 ----*/
+    "saadan-lyder-din-praksis": {
+        navn: "Sådan lyder din praksis",
+        emne: "Branding",
+        farveKlasse: "branding"
+    },
+    produktudvikling: {
+        navn: "Produktudvikling",
+        emne: "Produkter & ydelser"
+    },
     farver: {
         navn: "Farver",
         emne: "Visuelt udtryk for din praksis",

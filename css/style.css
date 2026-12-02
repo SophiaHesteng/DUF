@@ -2683,6 +2683,11 @@ h3.contrast-level--stor {
   --omraade-farve: var(--omraade-visuelt-udtryk);
 }
 
+/*---- Branding (kort 109). OBS: mørk tekst på #E34948 er ca. 4,3:1 - lidt under AA's 4,5:1 for almindelig tekst på primærknappen. Skal afklares med Heidi/Marcus (fx en lysere udgave af farven til knappen) ----*/
+.rum--branding {
+  --omraade-farve: var(--omraade-branding);
+}
+
 /*---- Topbjælke: områdemærke ----*/
 .rum-topbjaelke {
   display: flex;
@@ -2892,6 +2897,525 @@ h3.contrast-level--stor {
 .btn--solid-omraade:focus-visible {
   outline: 3px solid #0C3A2D;
   outline-offset: 2px;
+}
+
+/*---- Hvem er du som behandler? (Branding, kort 109) ----*/
+/*---- Små tilføjelser til rummets skærme (js/engine/hvemErDuUi.js). Resten genbruger rammens og komponenternes klasser (.choice-card--poll, .keyword-chip, .ord-chip, .text-input, .panel, .compass-summary) ----*/
+/*---- Eksemplerne fra fiktive behandlere (2.5) ----*/
+.hvem-eksempler {
+  padding-left: 20px;
+}
+.hvem-eksempler li {
+  margin-bottom: 10px;
+}
+
+/*---- Tekstfelter: luft mellem felterne, så flere felter på en smal skærm ikke flyder sammen ----*/
+.hvem-felter {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.hvem-felt-label {
+  display: block;
+  margin: 8px 0 0;
+  font-size: 16px;
+}
+
+.hvem-hjaelpelinje {
+  font-size: 14px;
+  color: var(--rum-daempet-tekst);
+  margin: 0 0 16px;
+}
+
+.hvem-markering {
+  margin-top: 20px;
+}
+
+/*---- Eftersyn: tre ja/nej-spørgsmål (2E.2, 3E.2, 4E.2) ----*/
+.eftersyn-spoergsmaal {
+  border: 0;
+  padding: 0;
+  margin: 0 0 18px;
+}
+.eftersyn-spoergsmaal legend {
+  font-family: "Manrope", sans-serif;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.eftersyn-knapper {
+  display: flex;
+  gap: 8px;
+}
+
+/*---- Idé-bank-hint: linje, felt og knap. Feltet og knappen står under hinanden på smal skærm ----*/
+.idebank-hint {
+  margin: 20px 0;
+  padding: 12px 16px;
+  border: 1px dashed var(--rum-kant);
+  border-radius: 10px;
+}
+.idebank-hint p {
+  margin: 0 0 8px;
+}
+
+.idebank-raekke {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.idebank-raekke .text-input {
+  flex: 1 1 200px;
+  margin: 0;
+}
+
+.idebank-status {
+  font-size: 14px;
+  min-height: 1.2em;
+}
+
+/*---- Vælg rum-siden: rum, der ikke er bygget endnu, er dæmpede ----*/
+.value-card--kommer-snart {
+  opacity: 0.75;
+}
+
+/*---- Rammens `ekstra` (js/components/rumRamme.js): lægges i højre side af topbjælken. På smal skærm, hvor der ikke er plads, rykker den ned på sin egen linje (topbjælken har flex-wrap) ----*/
+.rum-topbjaelke-ekstra {
+  margin-left: auto;
+}
+
+/*---- Idé-bankens link i topbjælken (js/components/ideBank.js): ligner et link, men er en knap, fordi den åbner panelet ----*/
+.idebank-link {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-weight: 600;
+  color: #0F201B;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.idebank-link:focus-visible {
+  outline: 3px solid #0C3A2D;
+  outline-offset: 2px;
+}
+
+/*---- Idé-bankens panel: et lag over siden. På mobil fylder det næsten hele skærmen og kan rulles; siden bag ruller ikke med ----*/
+.idebank-panel-aaben {
+  overflow: hidden;
+}
+
+.idebank-panel-baggrund {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(15, 32, 27, 0.45);
+}
+
+.idebank-panel {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 20px;
+  border-radius: 16px;
+  background-color: #FEF3E8;
+  box-shadow: 0 4px 12px rgba(15, 32, 27, 0.4);
+}
+
+.idebank-liste {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+
+.idebank-ide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rum-kant);
+}
+.idebank-ide span {
+  overflow-wrap: anywhere;
+}
+.idebank-ide .btn {
+  flex: none;
+}
+
+/*---- Lille linje under en liste (fx Sinek-linjen i 1.4) ----*/
+.hvem-liste-note {
+  font-size: 14px;
+  color: var(--rum-daempet-tekst);
+}
+
+/*---- Modul 3-4: de fem måder i 4.2 (titel, kort tekst og trækkene under) ----*/
+.hvem-ordgruppe {
+  margin: 20px 0 0;
+}
+.hvem-ordgruppe h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.hvem-ordgruppe p {
+  margin: 0;
+}
+.hvem-ordgruppe .keyword-list {
+  margin-bottom: 0;
+}
+
+/*---- Værdi- og træk-kortene i 3.6, 4.5 og 4.6. Under hinanden, så de også kan læses på en smal skærm ----*/
+.hvem-samling {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.hvem-samlingskort {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: #E8ECD1;
+}
+.hvem-samlingskort h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+.hvem-samlingskort p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.hvem-samlingskort .btn {
+  margin-top: 6px;
+}
+
+/*---- Eksemplet, der kan foldes ud (3.4, 4.4) ----*/
+.hvem-eksempel {
+  margin: 12px 0;
+}
+.hvem-eksempel summary {
+  display: inline-block;
+  padding: 4px 0;
+  cursor: pointer;
+  list-style: none;
+  border: 0;
+  background: none;
+  font-family: "Manrope", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #0F201B;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.hvem-eksempel summary::-webkit-details-marker {
+  display: none;
+}
+.hvem-eksempel summary::marker {
+  content: "";
+}
+.hvem-eksempel summary:focus-visible {
+  outline: 3px solid #0C3A2D;
+  outline-offset: 2px;
+}
+.hvem-eksempel .hvem-eksempel-indhold {
+  margin-top: 8px;
+  padding-left: 12px;
+  border-left: 3px solid #B1BCA0;
+}
+.hvem-eksempel p {
+  margin: 0 0 8px;
+}
+.hvem-eksempel p:last-child {
+  margin-bottom: 0;
+}
+
+/*---- Den grå "Videre" (3.4, 4.4 m.fl.). Knappen bruger aria-disabled, ikke disabled (se showSkrivBoble i hvemErDuUi.js), så den skal have samme udseende som .btn:disabled ----*/
+#next-button[aria-disabled=true] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/*---- Tekst, der kun er til skærmlæsere (fx forklaringen til den grå "Videre"). Skjult for øjet, men stadig en del af siden ----*/
+.hvem-skjult {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*---- Testtilstand (?test=1, js/components/testTilstand.js): manuskriptets boblenummer i kortets øverste højre hjørne. Ses kun af teamet ----*/
+.rum .rum-kort[data-test-tilstand] {
+  position: relative;
+}
+
+.test-maerke {
+  position: absolute;
+  top: 8px;
+  right: 14px;
+  margin: 0;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #0F201B;
+  background-color: #B1BCA0;
+  border-radius: 100px;
+}
+
+/*---- "Jeg springer denne over for nu" (3.4) og "Jeg springer dette over for nu" (4.4): ligner et lille link ----*/
+.hvem-spring-over {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  font: inherit;
+  font-size: 14px;
+  color: #0F201B;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.hvem-spring-over:focus-visible {
+  outline: 3px solid #0C3A2D;
+  outline-offset: 2px;
+}
+
+/*---- Hvem er du, Modul 5-7 (js/engine/hvemErDuUi.js) ----*/
+/*---- 5.4 og 6.2: den grå hjælpelinje lige under et felts overskrift ----*/
+.hvem-felt-hjaelp {
+  margin: 0 0 4px;
+}
+
+/*---- 5.5: hendes hvorfor og værdier i en lille boks under teksten ----*/
+.hvem-recap-boks {
+  font-size: 14px;
+}
+.hvem-recap-boks .compass-summary {
+  margin: 0;
+}
+
+/*---- 6.3: ét lille kort pr. hvorfor, værdi og træk med "Passer / Passer ikke / Ved ikke". Knapperne brydes på en ny linje på smal skærm ----*/
+.hvem-afproevning-gruppe {
+  margin: 20px 0 8px;
+  font-size: 18px;
+}
+
+.hvem-afproevning-kort {
+  border: 0;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: #E8ECD1;
+}
+.hvem-afproevning-kort legend {
+  float: left;
+  width: 100%;
+  font-family: "Manrope", sans-serif;
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+.hvem-afproevning-kort .eftersyn-knapper {
+  clear: both;
+  flex-wrap: wrap;
+}
+
+/*---- 6.4b: de kort, der ikke passede ----*/
+.hvem-kortliste {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.hvem-kortliste li {
+  overflow-wrap: anywhere;
+}
+
+/*---- 7.1 og 7.4: status-mærket ("Det føles rigtigt" / "Første bud") på en del ----*/
+.hvem-status {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 2px 10px;
+  font-size: 13px;
+  border-radius: 100px;
+  background-color: #B1BCA0;
+}
+
+/*---- 7.2: "Holdt, da du prøvede det af" ----*/
+.hvem-holdt {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/*---- En uddybning, der mangler ("kan skrives ind senere"): roligt grå, ikke som en fejl ----*/
+.hvem-daempet {
+  color: var(--rum-daempet-tekst);
+  font-style: italic;
+}
+
+/*---- 7.4: forhåndsvisningen af brandguidens del 01 ----*/
+.hvem-brandguide {
+  margin: 16px 0 24px;
+  padding: 16px;
+  border: 1px solid var(--rum-kant);
+  border-radius: 16px;
+}
+
+.hvem-brandguide-titel {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.hvem-brandguide-tillaeg {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rum-kant);
+}
+.hvem-brandguide-tillaeg h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.hvem-brandguide-tillaeg p {
+  overflow-wrap: anywhere;
+}
+
+/*---- 7.5: hvert biografi-felt med sin "Med i biografien"-knap under ----*/
+.hvem-biografi-felt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.hvem-biografi-felt .text-input {
+  width: 100%;
+}
+
+.hvem-idebank-linje {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+
+/*---- "Vis som post-it" (js/components/postIt.js): et lag over siden med en lys orange seddel ----*/
+.postit-baggrund {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background-color: rgba(15, 32, 27, 0.45);
+}
+
+.postit-panel {
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 16px;
+  background-color: #FEF3E8;
+  box-shadow: 0 4px 12px rgba(15, 32, 27, 0.4);
+}
+
+.postit {
+  padding: 24px 22px;
+  background-color: #FFE6D6;
+  box-shadow: 0 4px 6px rgba(15, 32, 27, 0.4);
+  transform: rotate(-1deg);
+}
+.postit p {
+  overflow-wrap: anywhere;
+}
+
+.postit-overskrift {
+  margin: 0 0 12px;
+  font-family: "Manrope", sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.postit-label {
+  margin: 12px 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.postit-tekst {
+  margin: 0;
+}
+
+.postit-status {
+  min-height: 1.2em;
+  font-size: 14px;
+}
+
+/*---- Print: når "Print" er trykket, er kun sedlen synlig ----*/
+@media print {
+  body.postit-print > *:not(.postit-baggrund) {
+    display: none !important;
+  }
+  body.postit-print .postit-baggrund {
+    position: static;
+    background: none;
+    padding: 0;
+  }
+  body.postit-print .postit-panel {
+    box-shadow: none;
+    max-height: none;
+    overflow: visible;
+  }
+  body.postit-print .postit-knapper,
+  body.postit-print .postit-status {
+    display: none;
+  }
+  body.postit-print .postit {
+    transform: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/*---- 5.5: lange valg står under hinanden, og teksten må brydes over flere linjer (vigtigt på mobil) ----*/
+.hvem-valg-lodret {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.hvem-valg-lodret .keyword-chip {
+  white-space: normal;
+  text-align: left;
+  border-radius: 16px;
+}
+
+/*---- 4.2 og 4.4: det, der kommer fra "Sådan lyder din praksis" ----*/
+.hvem-fra-stemme {
+  margin: 12px 0;
+}
+.hvem-fra-stemme p {
+  margin: 0 0 4px;
+}
+
+.hvem-fra-stemme-hint p {
+  margin: 0 0 4px;
+}
+
+/*---- 4.2: et træk, der er foreslået ud fra hendes ord (ikke valgt - hun vælger selv) ----*/
+.ord-chip--forslag {
+  border-style: dashed;
+  border-width: 2px;
 }
 
 #site-header {
@@ -3218,4 +3742,6 @@ main {
   flex-direction: column;
   gap: 16px;
   margin-top: 24px;
-}/*# sourceMappingURL=style.css.map */
+}
+
+/*# sourceMappingURL=style.css.map */
