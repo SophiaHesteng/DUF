@@ -1414,6 +1414,14 @@ a.doer-kort-indhold:focus-visible {
   margin-top: 0;
 }
 
+/*---- Valgfri lille tekst mellem overskriften og punkterne (`intro`, første brug: Sådan lyder din praksis 3.4) ----*/
+.tjekliste-intro {
+  margin: 0 0 12px;
+}
+.tjekliste-intro + .tjekliste {
+  margin-top: 0;
+}
+
 /*---- "Send listen til mig selv" (mailto:) - bevidst diskret, så den ikke konkurrerer med rummets "Videre"-knapper ----*/
 .tjekliste-mail {
   margin: 16px 0 8px;
@@ -3416,6 +3424,239 @@ h3.contrast-level--stor {
 .ord-chip--forslag {
   border-style: dashed;
   border-width: 2px;
+}
+
+/*---- Sådan lyder din praksis (Branding, BRA-TONE-001) ----*/
+/*---- Rummet genbruger Hvem er du's hvem-*-klasser ovenfor (de deles nu af begge Branding-rum). Her står kun det, der er nyt: lyder-*-klasserne (js/engine/saadanLyderUi.js) ----*/
+/*---- 1.1: den lille linje under titlen, "(det, man også kalder tone of voice)" ----*/
+.lyder-undertitel {
+  margin: -8px 0 16px;
+  font-size: 15px;
+  color: var(--rum-daempet-tekst);
+}
+
+/*---- 1.6: tip-linjen står lige over feltet ----*/
+.lyder-tip {
+  margin: 16px 0 4px;
+}
+
+/*---- 1.6: refleksionen, der foldes ud under feltet. Fokus flyttes hertil, så den får en synlig ramme, når den har fokus ----*/
+.lyder-refleksion {
+  margin-top: 20px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 32, 27, 0.6);
+}
+.lyder-refleksion:focus {
+  outline: 2px solid rgba(15, 32, 27, 0.6);
+  outline-offset: 4px;
+}
+
+/*---- Beskeder, der dukker op (fx "Vælg de to, der betyder mest") ----*/
+.lyder-besked:empty {
+  display: none;
+}
+
+/*---- 2.2 og 2.3: hendes "sådan / ikke sådan" fra Hvem er du ----*/
+.lyder-traek-linje {
+  margin: 0 0 4px;
+}
+
+/*---- 2.3: feltet "Mit ord på skrift" og linjen om Billeder ----*/
+.lyder-andet-ord {
+  margin: 12px 0;
+}
+
+.lyder-billeder-linje {
+  margin-top: 16px;
+}
+
+/*---- 2.4: tekstprøverne, hver med tre knapper. Knapperne må bryde over flere linjer på smal skærm ----*/
+.lyder-proever {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.lyder-proeve {
+  border: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: #E8ECD1;
+}
+
+.lyder-proeve-tekst {
+  float: left;
+  width: 100%;
+  margin-bottom: 10px;
+  font-family: "Manrope", sans-serif;
+  font-size: 16px;
+  font-style: italic;
+}
+.lyder-proeve-tekst + * {
+  clear: both;
+}
+
+.lyder-vurdering {
+  flex-wrap: wrap;
+}
+
+/*---- 2.7: retning og ord side om side - under hinanden på smal skærm ----*/
+.lyder-side-om-side {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+.lyder-side-om-side ul {
+  margin: 0;
+  padding-left: 20px;
+}
+@media (max-width: 600px) {
+  .lyder-side-om-side {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*---- 3.1 og 3.6: de to lister med egne ord-kort ----*/
+.lyder-ordliste {
+  margin: 16px 0;
+}
+.lyder-ordliste h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+.lyder-ordliste .keyword-list {
+  margin: 8px 0;
+}
+
+/*---- Et ord-kort, der slettes ved tryk. Krydset viser, at det kan fjernes ----*/
+.lyder-ord-kort {
+  white-space: normal;
+  text-align: left;
+}
+
+/*---- 3.6: invitation og fagsprog under listerne ----*/
+.lyder-ekstra-linjer {
+  margin: 8px 0 16px;
+}
+.lyder-ekstra-linjer p {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+/*---- 3.4: luft over tjeklisten med sælger-udtryk ----*/
+.lyder-tjekliste {
+  margin-top: 8px;
+}
+
+/*---- 5.2: kort uddrag af teksten under valget, og "Det, rummet foreslår" over det første ----*/
+.lyder-uddrag {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--rum-daempet-tekst);
+}
+
+.lyder-forslag-label {
+  margin: 0 0 -4px;
+}
+
+/*---- 5.3: teksten, hun læser højt, står stort ----*/
+.lyder-hoejt-tekst {
+  margin: 12px 0 20px;
+  padding: 14px 16px;
+  border-left: 4px solid #B1BCA0;
+  border-radius: 0 12px 12px 0;
+  background-color: #E8ECD1;
+  font-size: 19px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lyder-hoejt-tekst--udefra {
+  font-size: 17px;
+  font-style: italic;
+}
+
+/*---- 5.3: hendes ord i lille skrift ved justeringen ----*/
+.lyder-stemme-linjer p {
+  margin: 0 0 4px;
+}
+
+/*---- 6.2: huskesedlen er altid synlig, hele briefen foldes ud ----*/
+.lyder-huskeseddel {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background-color: #E8ECD1;
+}
+.lyder-huskeseddel h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.lyder-huskeseddel .hvem-felter {
+  margin: 8px 0 0;
+}
+
+.lyder-husk-label {
+  margin: 4px 0 0;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.lyder-husk-linje p {
+  margin: 0;
+}
+
+/*---- "Hele briefen": samme fold-ud-link som "Se et eksempel", men med fed tekst ----*/
+.lyder-brief {
+  margin: 12px 0;
+}
+.lyder-brief summary {
+  cursor: pointer;
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lyder-brief summary:focus-visible {
+  outline: 3px solid #0C3A2D;
+  outline-offset: 2px;
+}
+
+/*---- 6.2: kopiér- og gem-knapperne står ved siden af hinanden og brydes på smal skærm ----*/
+.lyder-brief-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+/*---- 6.3: "Det har du ikke arbejdet med endnu" og 6.5's rolige markeringer ----*/
+.lyder-ikke-arbejdet,
+.lyder-markering {
+  margin: 16px 0;
+}
+.lyder-ikke-arbejdet h3,
+.lyder-markering h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.lyder-ikke-arbejdet ul,
+.lyder-markering ul {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+
+/*---- 6.6: de andre rum om branding ----*/
+.lyder-videre {
+  padding-left: 20px;
+}
+.lyder-videre li {
+  margin-bottom: 8px;
 }
 
 #site-header {

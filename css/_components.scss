@@ -1337,6 +1337,15 @@ a.doer-kort-indhold {
     }
 }
 
+/*---- Valgfri lille tekst mellem overskriften og punkterne (`intro`, første brug: Sådan lyder din praksis 3.4) ----*/
+.tjekliste-intro {
+    margin: 0 0 12px;
+
+    + .tjekliste {
+        margin-top: 0;
+    }
+}
+
 /*---- "Send listen til mig selv" (mailto:) - bevidst diskret, så den ikke konkurrerer med rummets "Videre"-knapper ----*/
 .tjekliste-mail {
     margin: 16px 0 8px;

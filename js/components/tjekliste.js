@@ -23,12 +23,20 @@
  * med titel, punkter ([x]/[ ]) og en evt. `afslutning` udfyldt. Ingen server,
  * ingen mailtjeneste. Afkrydsningerne læses i det øjeblik, der trykkes.
  *
- *   renderTjekliste(container, {
+ *   const liste = renderTjekliste(container, {
  *       gemNoegle, punkter,
- *       titel,       // valgfri, standard "Tjekliste"
- *       afslutning,  // valgfri: afsluttende linje, der kommer med nederst i mailen
- *       mailKnap     // valgfri, standard true
+ *       titel,        // valgfri, standard "Tjekliste"
+ *       afslutning,   // valgfri: afsluttende linje, der kommer med nederst i mailen
+ *       mailKnap,     // valgfri, standard true
+ *       // Tilføjet 2026-12-02 til "Sådan lyder din praksis" (Branding). Alle
+ *       // valgfrie - rum, der ikke sender dem med (Billeder, Logo), ser ud og
+ *       // virker som før:
+ *       forvalgt,     // punkt-id'er, der er afkrydset, når der IKKE er gemt noget under gemNoegle
+ *       onAendring,   // funktion, der kaldes med listen af afkrydsede id'er ved hvert kryds
+ *       mailAfsender, // sidste linje i mailen, standard "Sendt fra DUF, Visuelt udtryk for din praksis."
+ *       intro         // lille tekst mellem overskriften og punkterne
  *   });
+ *   liste.afkrydsede()  // de afkrydsede id'er lige nu
  * ----------------------------------------------------------------------------
  */
 
@@ -38,14 +46,15 @@ function storageKey(gemNoegle) {
     return `duf-tjekliste-${gemNoegle}`;
 }
 
-function loadCheckedIds(gemNoegle) {
-    if (isStorageOptedOut()) return new Set();
+/*---- Er intet gemt under nøglen endnu (raw === null), bruges `forvalgt`. Et gemt, tomt valg ("[]") er hendes eget valg og vinder over forvalgt ----*/
+function loadCheckedIds(gemNoegle, forvalgt = []) {
+    if (isStorageOptedOut()) return new Set(forvalgt);
 
     try {
         const raw = localStorage.getItem(storageKey(gemNoegle));
-        return raw ? new Set(JSON.parse(raw)) : new Set();
+        return raw !== null ? new Set(JSON.parse(raw)) : new Set(forvalgt);
     } catch {
-        return new Set();
+        return new Set(forvalgt);
     }
 }
 
@@ -62,7 +71,7 @@ function plainText(value) {
 }
 
 /*---- encodeURIComponent koder æ/ø/å som UTF-8, mellemrum som %20 (ikke +) og linjeskift (\r\n) som %0D%0A - det læser Outlook, Gmail og Apple Mail korrekt ----*/
-function buildMailtoHref(titel, punkter, checkedIds, afslutning) {
+function buildMailtoHref(titel, punkter, checkedIds, afslutning, mailAfsender) {
     const linjer = [
         plainText(titel),
         "",
@@ -70,18 +79,22 @@ function buildMailtoHref(titel, punkter, checkedIds, afslutning) {
     ];
 
     if (afslutning) linjer.push("", plainText(afslutning));
-    linjer.push("", "Sendt fra DUF, Visuelt udtryk for din praksis.");
+    linjer.push("", mailAfsender);
 
     const emne = `Min tjekliste fra DUF: ${plainText(titel)}`;
     return `mailto:?subject=${encodeURIComponent(emne)}&body=${encodeURIComponent(linjer.join("\r\n"))}`;
 }
 
-export function renderTjekliste(container, { gemNoegle, punkter, titel = "Tjekliste", afslutning = "", mailKnap = true }) {
-    const checkedIds = loadCheckedIds(gemNoegle);
+export function renderTjekliste(container, {
+    gemNoegle, punkter, titel = "Tjekliste", afslutning = "", mailKnap = true,
+    forvalgt = [], onAendring = null, mailAfsender = "Sendt fra DUF, Visuelt udtryk for din praksis.", intro = ""
+}) {
+    const checkedIds = loadCheckedIds(gemNoegle, forvalgt);
 
     function render() {
         container.innerHTML = `
             <h3 class="section-subheading tjekliste-titel">${titel}</h3>
+            ${intro ? `<p class="tjekliste-intro">${intro}</p>` : ""}
             <ul class="tjekliste">
                 ${punkter.map((punkt) => `
                     <li class="tjekliste-punkt">
@@ -103,7 +116,7 @@ export function renderTjekliste(container, { gemNoegle, punkter, titel = "Tjekli
 
         /*---- href bygges først ved klik, så det, brugeren lige har krydset af, kommer med ----*/
         container.querySelector(".tjekliste-mail-knap")?.addEventListener("click", (event) => {
-            event.currentTarget.href = buildMailtoHref(titel, punkter, checkedIds, afslutning);
+            event.currentTarget.href = buildMailtoHref(titel, punkter, checkedIds, afslutning, mailAfsender);
         });
 
         container.querySelectorAll(".tjekliste-checkbox").forEach((checkbox) => {
@@ -117,10 +130,14 @@ export function renderTjekliste(container, { gemNoegle, punkter, titel = "Tjekli
                 }
 
                 saveCheckedIds(gemNoegle, checkedIds);
+                if (onAendring) onAendring([...checkedIds]);
                 render();
             });
         });
     }
 
     render();
+
+    /*---- Så rummet kan læse, hvad der er afkrydset, når hun trykker "Videre" (også det forvalgte, hun ikke har rørt) ----*/
+    return { afkrydsede: () => [...checkedIds] };
 }

@@ -36,11 +36,22 @@ export const SE_OGSAA_MAAL = {
         emne: "Branding",
         farveKlasse: "branding"
     },
-    /*---- Nøglen er det kommende rums side-id (filnavnet uden .html). Hed "tone-of-voice" før 2026-12-01 ----*/
+    /*---- Nøglen er rummets side-id (filnavnet uden .html). Hed "tone-of-voice" før 2026-12-01 ----*/
     "saadan-lyder-din-praksis": {
         navn: "Sådan lyder din praksis",
         emne: "Branding",
         farveKlasse: "branding"
+    },
+    /*---- Brugt i "Sådan lyder din praksis" (2.4 og 6.6) ----*/
+    "hvem-er-du": {
+        navn: "Hvem er du som behandler?",
+        emne: "Branding",
+        farveKlasse: "branding"
+    },
+    /*---- Brugt i "Sådan lyder din praksis" (3.5). Manuskriptet siger ikke, hvilket emne den hører under, så den står som sit eget emne uden farve (som Produktudvikling). Ikke bygget endnu - skiltet er kun informativt ----*/
+    "den-gode-praksis": {
+        navn: "Den gode praksis",
+        emne: "Den gode praksis"
     },
     produktudvikling: {
         navn: "Produktudvikling",
