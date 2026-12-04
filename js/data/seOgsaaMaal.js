@@ -53,6 +53,11 @@ export const SE_OGSAA_MAAL = {
         navn: "Den gode praksis",
         emne: "Den gode praksis"
     },
+    /*---- Brugt i "Hvem kan du bedst hjælpe?" (5.3). Emnets egen side findes (sociale-medier.html), men skiltet er kun informativt og har ingen farveklasse endnu (som Den gode praksis) ----*/
+    "sociale-medier": {
+        navn: "Sociale medier",
+        emne: "Sociale medier"
+    },
     produktudvikling: {
         navn: "Produktudvikling",
         emne: "Produkter & ydelser"

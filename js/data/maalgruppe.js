@@ -1,0 +1,432 @@
+/*----------------------------------------------------------------------------
+ * DUF — Indhold til rummet "Hvem kan du bedst hjælpe?" (uddybende, hjem:
+ * Branding, rum-kode BRA-MAALGRUPPE-001, internt også kaldt "målgruppe")
+ * ----------------------------------------------------------------------------
+ * Jf. docs/duf-manuskript-maalgruppe.md (godkendt af Heidi 2026-12-04).
+ * Ret teksterne her - motoren (js/engine/maalgruppeEngine.js) og skærmene
+ * (js/engine/maalgruppeUi.js) skal ikke røres for at ændre ordlyd.
+ *
+ * Samme opbygning som Sådan lyder din praksis (js/data/saadanLyder.js):
+ * `BOBLER` er et objekt keyet på boble-id, og filen er ren DATA (ingen
+ * funktioner). Hvor næste boble afhænger af svar, står `next: null` og en
+ * kommentar om, hvor motoren afgør det (customNext() i maalgruppeEngine.js).
+ *
+ * Typer (én skærm-funktion hver i maalgruppeUi.js). De fire første er de
+ * samme skærme som i Hvem er du (genbrugt fra hvemErDuUi.js):
+ *   text          - læseskærm
+ *   choice        - ét valg (kort), evt. med `response` pr. valg
+ *   eftersyn      - ja/nej-spørgsmål (`spoergsmaal`); motoren giver svaret
+ *   skriv         - tekstfelter (`fields`)
+ * Nye i dette rum:
+ *   bange         - 1.7: ét felt + "Der er ingen", svaret skifter med det, hun gør
+ *   kortFelter    - 2.2: korte felter som små kort, der kan slettes (højst `max`)
+ *   overlap       - 2.4: de tre cirkler, feltet "Det, der går igen" og ét valg
+ *
+ * MANUSKRIPTETS NUMRE: boble-id'et er det samme som i manuskriptet. Bruges af
+ * testtilstanden (?test=1, se js/components/testTilstand.js).
+ *
+ * NYSTARTEDE: en boble kan have feltet `nystartet` med de felter, der skal
+ * skiftes ud, når brugeren er nystartet (svaret `erfaring`, se
+ * js/storage/brandingUdgangspunkt.js). Det er to udgaver af SAMME boble, ikke
+ * to bobler. Et spørgsmål, et valg, et felt eller et punkt i en liste kan
+ * også have sin egen `nystartet`-tekst. Motoren lægger dem oven på i
+ * resolveContent().
+ *
+ * FIKTIVE EKSEMPLER: alle eksempler med et navn (fx Lise) er opdigtede og
+ * står med mærkatet "Fiktivt eksempel" (klassen maal-fiktiv).
+ *
+ * INGEN OPLYSNINGER OM ENKELTPERSONER (DUF's juridiske retningslinjer, afsnit
+ * 4): rummet har ingen felter pr. klient eller person - heller ikke skjulte.
+ * Hun tænker de enkelte mennesker igennem for sig selv (2.1) og skriver kun
+ * det, der går igen hos flere (2.2). Kort-felterne har en maks-længde
+ * (KORT_MAKS), så de forbliver korte træk og ikke bliver til små historier om
+ * én person. Hjælpelinjerne ved felterne siger det samme til hende.
+ *
+ * Valgfrie påhæng (virker på alle typer):
+ *   guideLine + guideAvatar  - 💬-linje som guide-boble (js/components/guide.js)
+ *   seOgsaa                  - { maal: <nøgle i js/data/seOgsaaMaal.js>, tekst }
+ *   ideBank                  - idé-bank-hint: { tekst } (gemmes via js/storage/ideBank.js)
+ *
+ * Brugerteksten må aldrig nævne modul- eller boblenumre, "vækstrum" eller
+ * "vækstområde" (jf. CLAUDE.md og manuskriptet).
+ * ----------------------------------------------------------------------------
+ */
+
+export const RUM_NAVN = "Hvem kan du bedst hjælpe?";
+
+/*---- Højst 80 tegn i et kort-felt (2.2, senere 3.3, 5.2 "Mit eget" og V.1). Hvorfor: se "INGEN OPLYSNINGER OM ENKELTPERSONER" øverst ----*/
+export const KORT_MAKS = 80;
+
+/*---- Boble 1.1 vises som rummets velkomstskærm (som i Sådan lyder), ikke som en boble i rammen. `fraBranding` bruges, når brugeren kommer fra Brandings åbningsrum (?fra=velkommen-branding), hvor hun svarede, at hendes praksis er for alle ----*/
+export const velkomst = {
+    heading: "Hvem kan du bedst hjælpe?",
+    fraBranding: "Du svarede, at din praksis er for alle. Det er et af de mest almindelige svar, vi får – og det kommer et godt sted fra. Her finder vi ud af, hvem du helst vil tale til, uden at du skal lukke døren for nogen.",
+    standard: "Velkommen. Her skal det handle om de mennesker, din praksis er der for. Ikke for at lukke nogen ude, men for at finde ud af, hvem du bedst kan hjælpe – og hvem du skal tale til, så de kan finde dig.",
+    pauseLinje: "Du kan holde pause, når du vil, og komme tilbage. Det, du har lavet, bliver gemt.",
+    startKnap: "Lad os begynde",
+    /*---- Ikke fra manuskriptet: vises, når hun kommer tilbage til et rum, hun er gået ud af undervejs. Samme ordlyd som i de andre Branding-rum ----*/
+    genoptag: {
+        tekst: "Velkommen tilbage. Dine svar fra sidst er gemt, så du kan fortsætte, hvor du slap. Starter du forfra, bliver svarene fra sidst slettet.",
+        fortsaetKnap: "Fortsæt, hvor jeg slap",
+        forfraKnap: "Start forfra"
+    }
+};
+
+/*---- Exit-bekræftelsen ("Gå ud"-døren) ----*/
+export const udgang = {
+    heading: "Vil du gå ud af Hvem kan du bedst hjælpe?",
+    gemt: "Dine svar indtil nu er gemt i din browser, så du kan fortsætte, hvor du slap, næste gang.",
+    ikkeGemt: "Du har slået gemning i browseren fra, så dine svar bliver ikke gemt, hvis du går ud nu.",
+    bliv: "Bliv i rummet",
+    gaaUd: "Ja, gå ud"
+};
+
+/*---- Modulernes titler til navigationslinjerne (js/components/rumRamme.js) ----*/
+export const moduler = [
+    { titel: "Men jeg kan jo hjælpe alle" },
+    { titel: "Hvad har de til fælles?" },
+    { titel: "Fra demografi til mennesker" },
+    { titel: "Din primære målgruppe" },
+    { titel: "Prøv dit bud af" },
+    { titel: "Ind i din brandguide" }
+];
+
+/*---- Overskrifterne på opsamlinger, der vises øverst på en skærm ----*/
+export const RECAP = {
+    /*---- Eftersynet, der arbejder videre: hendes beskrivelse i en lille boks øverst i Modul 2-3 ----*/
+    ditBud: "Dit bud",
+    dinBeskrivelse: "Din beskrivelse",
+    moenstre: "Det, du så gå igen",
+    oenske: "Dem, du gerne vil hjælpe"
+};
+
+/*---- 1E.2 "Den er god nok for nu": ét punkt pr. nej-svar i `vendeTilbage[]` (aftalt med Heidi 2026-12-04). Nøglerne er spørgsmålenes id'er i 1E.2 - ret kun teksterne ----*/
+export const VENDE_TILBAGE_TEKSTER = {
+    mennesker: "Beskrive dem som mennesker i en situation",
+    livssituation: "Beskrive deres livssituation og behov frem for en diagnose eller min metode",
+    konkret: "Kunne se et konkret menneske for mig",
+    bedsteMatch: "Mærke efter, om jeg er det bedste match – også fagligt",
+    hoert: "Lytte efter, hvad de selv siger",
+    hoertNystartet: "Finde ud af, hvad jeg vil lytte efter"
+};
+
+/*---- Små tekster, der ikke står i manuskriptet ----*/
+export const SMAA_TEKSTER = {
+    /*---- Læses kun op af skærmlæsere, når knappen er grå ----*/
+    bangeKraever: "Skriv dem, du er bange for at lukke ude, eller tryk på \"Der er ingen\" for at gå videre.",
+    kortFelterKraever: "Skriv mindst én ting, der går igen, eller brug linket under felterne for at gå videre.",
+    overlapKraever: "Vælg et af de to svar for at gå videre.",
+    tilfoej: "Tilføj",
+    /*---- Skærmlæser-tekst på et kort, der kan slettes ("Slet: mange står midt i et skifte") ----*/
+    slet: "Slet",
+    /*---- Når der står `max` kort, skjules feltet, og denne linje vises ----*/
+    maxNaaet: "Du har skrevet fem. Slet et, hvis du vil skrive et andet.",
+    /*---- Skærmlæser-tekst: hvor mange tegn der er tilbage i et kort-felt ----*/
+    tegnTilbage: "tegn tilbage",
+    /*---- 2.4: de tre cirklers titler. Står som tekst i grafikken, så budskabet ikke kun bæres af farver ----*/
+    cirkelLyst: "Lyst",
+    cirkelForstaar: "Forstår",
+    cirkelStyrker: "Styrker",
+    cirklerBeskrivelse: "Dine tre svar som tre cirkler, der overlapper. Det, der går igen, står i midten.",
+    /*---- Målskiven (pladsholder, indtil Marcus' grafik er klar) ----*/
+    maalskiveBeskrivelse: "En målskive. Hele skiven er alle, der kan komme hos dig. Ringene i midten er dem, du taler direkte til. Nogle pile rammer midten, andre rammer længere ude på skiven.",
+    /*---- MIDLERTIDIG, kun mens rummet bygges (fjernes, før rummet merges til branding-setup) ----*/
+    ikkeByggetOverskrift: "Her slutter det, der er bygget indtil videre",
+    ikkeByggetTekst: "Resten af rummet kommer i næste fase. Brug \"Tilbage\" for at prøve en anden vej."
+};
+
+export const BOBLER = {
+
+    /*---- Modul 1 — Men jeg kan jo hjælpe alle (alle) ----*/
+
+    "1.2": {
+        id: "1.2", modul: 1, type: "choice",
+        heading: "Hvor står du?",
+        paragraphs: [
+            "Nogle ved allerede, hvem de helst vil hjælpe, og har måske endda talt med dem. Andre har et bud, men er ikke helt sikre. Nogle har så mange bud, at de ikke kan vælge. Nogle tænker: jeg kan jo hjælpe alle. Og nogle tænker ærligt talt, at det her med målgrupper er noget, man kunne bruge sin tid bedre på. Hvor er du?"
+        ],
+        /*---- Id'erne er værdierne i `harMaalgruppe` og styrer eftersyn (lyttet, bud) eller hele vejen (flereBud, alle, spildAfTid) - ret kun teksterne ----*/
+        options: [
+            { id: "lyttet", text: "Jeg har en målgruppe, og jeg har lyttet til den", response: "Godt. Så tager vi et kort eftersyn af det, du har, så du ikke laver arbejdet to gange." },
+            { id: "bud", text: "Jeg har et bud, men jeg er ikke helt sikker", response: "Godt. Et bud er et rigtig godt sted at starte. Vi kigger på det, du har, og finder ud af, om der mangler noget." },
+            { id: "flereBud", text: "Jeg har flere bud og kan ikke vælge", response: "Det er faktisk et godt problem at have. Det betyder, at der er mange, du har lyst til at hjælpe. Vi skal bare finde ud af, hvor du er det bedste match." },
+            { id: "alle", text: "Jeg kan jo hjælpe alle", response: "Så er du i godt selskab. Det er nok den sætning, vi hører oftest fra behandlere. Lad os kigge på den sammen." },
+            { id: "spildAfTid", text: "Jeg kan ikke helt se, hvad jeg skal bruge en målgruppe til", response: "Tak for ærligheden. Det er der mange, der tænker – og din tid er dyrebar. Så lad os starte med det vigtigste: hvad du får ud af det." }
+        ],
+        answerKey: "harMaalgruppe",
+        nextButtonText: "Videre",
+        next: null /* motoren: spildAfTid → 1.2a; ellers 1.3, hvis erfaring ikke er kendt; ellers 1E.1 (lyttet, bud) eller 1.4 */
+    },
+    "1.2a": {
+        id: "1.2a", modul: 1, type: "choice",
+        heading: "Hvad får du ud af det?",
+        paragraphs: [
+            "Her er det ærlige svar: arbejdet med en målgruppe er ikke ekstra arbejde. Det er noget, der sparer dig arbejde senere.",
+            "Når du har et bud på, hvem du taler til:"
+        ],
+        list: [
+            "<strong>sparer du tid.</strong> Du bruger mindre tid på at finde ud af, hvad du skal skrive og fortælle – for du skriver til nogen, du kan se for dig, i stedet for at lede efter ord, der skal passe til alle.",
+            "<strong>bliver du tydeligere.</strong> Det bliver lettere for de rigtige mennesker at forstå, at du er relevant for dem.",
+            "<strong>får du en retning.</strong> Det bliver lettere at prioritere, hvad du vil bruge din tid og energi på i din praksis.",
+            "<strong>får du et bedre grundlag for dine ydelser</strong> – fordi du ved mere om, hvad dem, du gerne vil hjælpe, søger."
+        ],
+        afterList: "Du skal ikke lukke nogen ude. Du skal bare bruge din tid og dine ord der, hvor de gør mest gavn.",
+        /*---- Note fra manuskriptet: ingen løfter om flere klienter eller større omsætning ----*/
+        options: [
+            { id: "proev", text: "Okay, lad os prøve" },
+            { id: "smaaBidder", text: "Jeg tager det i små bidder", response: "Det er helt fint. Du kan holde pause når som helst, og det, du har lavet, bliver gemt." }
+        ],
+        answerKey: "pointeValg",
+        guideLine: "Den tid, du bruger her, får du igen, hver gang du skal skrive noget om din praksis.",
+        guideAvatar: "Marcus",
+        nextButtonText: "Videre",
+        next: null /* motoren: 1.3, hvis erfaring ikke er kendt; ellers 1.4 */
+    },
+    "1.3": {
+        id: "1.3", modul: 1, type: "choice",
+        heading: "Har du allerede klienter?",
+        paragraphs: ["Et lille spørgsmål, inden vi går i gang. Har du allerede klienter?"],
+        /*---- Id'erne er værdierne i `erfaring` (js/storage/brandingUdgangspunkt.js) - ret ikke id'erne ----*/
+        options: [
+            { id: "klienter", text: "Ja", response: "Godt. Så har du allerede mennesker at kigge på, når vi leder efter mønstre." },
+            { id: "nystartet", text: "Jeg er lige startet, eller er stadig ved at lære faget", response: "Så kigger vi et andet sted hen: på dem, du har øvet dig på, dem, der plejer at spørge dig til råds, og dem, du drømmer om at hjælpe. Det er lige så godt et udgangspunkt – og dit bud bliver skarpere, når dine klienter kommer." }
+        ],
+        /*---- Vises, når et svar er valgt på forhånd (hun har svaret og er gået tilbage hertil) ----*/
+        tidligereSvar: "Du har svaret tidligere. Du kan ændre det her.",
+        seOgsaa: { maal: "velkommen-branding", tekst: "Hvor du står med din praksis, og hvad det betyder for resten af dit arbejde med branding." },
+        answerKey: "erfaring",
+        nextButtonText: "Lad os gå i gang",
+        next: null /* motoren: 1E.1 (lyttet, bud) eller 1.4 */
+    },
+
+    /*---- Vej: Eftersyn (hun har en målgruppe - lyttet til eller et bud) ----*/
+
+    "1E.1": {
+        id: "1E.1", modul: 1, type: "skriv",
+        heading: "Skriv den her",
+        paragraphs: ["Skriv din målgruppe, sådan som du ville beskrive den for en kollega. Det må gerne være stikord."],
+        /*---- Bruges i stedet, når hun valgte "et bud" i 1.2 (motoren skifter i resolveContent()) ----*/
+        paragraphsBud: ["Skriv dit bud, sådan som det er nu – også selvom du ikke er helt sikker. Stikord og halve sætninger er helt fint."],
+        fields: [
+            { id: "beskrivelse", label: "Min målgruppe", rows: 4 }
+        ],
+        hjaelpelinje: "Beskriv dem som en gruppe – ikke en bestemt klient.",
+        kraeverTekst: true,
+        answerKey: "maalgruppeEftersyn",
+        nextButtonText: "Lad os kigge på den",
+        next: "1E.2"
+    },
+    "1E.2": {
+        id: "1E.2", modul: 1, type: "eftersyn",
+        heading: "Holder den?",
+        paragraphs: ["Fem små spørgsmål. Svar ærligt – det er kun dig, der ser det."],
+        /*---- Id'erne er nøglerne i `maalgruppeEftersyn.svar` og i VENDE_TILBAGE_TEKSTER. Det sidste spørgsmål (hoert) har sin egen rolle i motoren: "kun det sidste nej" - ret kun teksterne ----*/
+        spoergsmaal: [
+            { id: "mennesker", tekst: "Er den beskrevet som mennesker i en bestemt situation – ikke kun en alder, et køn eller et postnummer?" },
+            { id: "livssituation", tekst: "Handler den om deres livssituation og behov – ikke om en diagnose eller min metode?" },
+            { id: "konkret", tekst: "Kan jeg se et konkret menneske for mig, når jeg læser den?" },
+            { id: "bedsteMatch", tekst: "Er jeg det bedste match for dem – også fagligt?" },
+            { id: "hoert", tekst: "Bygger den på noget, jeg har hørt dem sige – ikke kun på noget, jeg tror?", nystartet: "Ved jeg, hvad jeg vil lytte efter, når jeg møder dem?" }
+        ],
+        /*---- Svaret afgøres af motoren (eftersynRespons()), jf. manuskriptets tabel "Eftersynets udfald". Knappernes id'er bruges i customNext() - ret kun teksterne ----*/
+        responser: {
+            alleJa: {
+                tekst: "Så har du allerede en målgruppe, der holder. Lad os prøve at skrive direkte til den.",
+                knapper: [{ id: "videre", text: "Videre" }]
+            },
+            /*---- Erstatter "Så har du allerede en målgruppe, der holder." når hun valgte "et bud" i 1.2 ----*/
+            alleJaBud: "Dit bud er mere færdigt, end du troede. Lad os prøve at skrive direkte til den.",
+            kunHoertNej: {
+                tekst: "Så har du en idé om, hvem de er, og hvad der fylder for dem. Det er et rigtig godt sted at være – og det betyder, at det er tid til at prøve idéen af. Tænk på den som en prototype: et første bud, du tester tidligt, før du bygger mere oven på den. Det behøver ikke være stort. En samtale, en lille afstemning eller et par spørgsmål kan fortælle dig meget. Vi viser dig hvordan om lidt.",
+                knapper: [{ id: "videre", text: "Videre" }]
+            },
+            nogleNej: {
+                tekst: "Det er helt almindeligt. De fleste beskrivelser mangler en lille del – og et bud er netop et bud. Vil du arbejde lidt med den, eller er den god nok for nu?",
+                knapper: [
+                    { id: "arbejd", text: "Ja, lad os arbejde med den" },
+                    { id: "godtNok", text: "Den er god nok for nu" }
+                ]
+            }
+        },
+        answerKey: "eftersynSvar",
+        next: null /* motoren: "arbejd" → 2.1; ellers → 4.4 */
+    },
+
+    /*---- Vej: Hele vejen ----*/
+
+    "1.4": {
+        id: "1.4", modul: 1, type: "text",
+        heading: "Men jeg kan jo hjælpe alle",
+        paragraphs: [
+            "Den sætning hører vi tit. Og den er sand: du kan sikkert hjælpe mange forskellige mennesker. Det er derfor, det føles forkert at skulle vælge. For hvem skal du så sige nej til?",
+            "Her er den gode nyhed: det skal du ikke. Din målgruppe handler ikke om, hvem du tager imod. Den handler om, hvem du taler til.",
+            "Når du skriver på din hjemmeside, laver et opslag eller fortæller om din praksis, taler du til nogen. Spørgsmålet er bare, om du taler til alle på én gang – eller til nogen bestemte. Og når man taler til alle, er der sjældent nogen, der hører, at det er dem."
+        ],
+        /*---- Lille linje øverst, når hun kom via "Jeg kan ikke helt se, hvad jeg skal bruge en målgruppe til" ----*/
+        spildAfTidLinje: "Det her er grunden til, at det lønner sig.",
+        nextButtonText: "Vis mig, hvad du mener",
+        next: "1.5"
+    },
+    "1.5": {
+        id: "1.5", modul: 1, type: "text",
+        heading: "Målskiven",
+        /*---- Målskiven står over teksten (js/components/maalskive.js, pladsholder indtil Marcus' grafik er klar) ----*/
+        maalskive: { pile: true },
+        paragraphs: [
+            "Forestil dig en målskive. Hele skiven er alle, der kan komme hos dig. De er velkomne, allesammen. Ringene i midten er dem, du taler direkte til: de mennesker, du er det bedste match for.",
+            "Læg mærke til pilene. Også dem, der ikke rammer midten, rammer stadig skiven. Det er sådan, det fungerer i din praksis: du taler til nogen bestemte, og alle andre kan stadig finde vej til dig.",
+            "For du kan godt hjælpe mange. Men at kunne hjælpe nogen er ikke det samme som at være det bedste match for dem. Der er nogle, hvor din erfaring, din forståelse og din lyst mødes. Det er dem, der står i midten."
+        ],
+        guideLine: "Du skal ikke vælge nogen fra. Du skal bare beslutte, hvem du taler til.",
+        guideAvatar: "Heidi",
+        nextButtonText: "Hvordan lyder det i praksis?",
+        next: "1.6"
+    },
+    "1.6": {
+        id: "1.6", modul: 1, type: "choice",
+        heading: "Hvilken taler til dig?",
+        paragraphs: ["Her er to små tekster fra den samme behandler. Læs dem begge. Hvilken af dem fik dig til at tænke \"det er mig\"?"],
+        /*---- Lise er den samme fiktive zoneterapeut som i Sådan lyder din praksis. Teksterne beskriver situationen og hvad der sker i sessionen - ingen løfter om virkning (juridisk tjek 2026-12-03). Hold det sådan, hvis de justeres ----*/
+        boks: {
+            paragraphs: [
+                "<span class=\"maal-fiktiv\">Fiktivt eksempel · Lise, zoneterapeut</span>",
+                "<strong>Tekst 1:</strong> \"Hos mig kan man få zoneterapi. Behandlingerne er for alle, der ønsker mere ro og balance i hverdagen. Man er velkommen uanset alder og livssituation.\"",
+                "<strong>Tekst 2:</strong> \"Kender du det, når børnene endelig sover, og hovedet stadig kører med madpakker, mails og alt det, du ikke nåede i dag? Hos mig får du en time, hvor ingen har brug for noget fra dig.\""
+            ]
+        },
+        /*---- Kun første linje af svaret skifter (`forsteLinje`); resten (`faellesRespons`) står under alle tre. Motoren sætter dem sammen i resolveContent(). Id'erne gemmes i `duManValg` - ret kun teksterne ----*/
+        options: [
+            { id: "foerste", text: "Den første", forsteLinje: "Det er helt i orden – den er også venlig og ærlig." },
+            { id: "anden", text: "Den anden", forsteLinje: "Det gør de fleste." },
+            { id: "ingen", text: "Ingen af dem – jeg er ikke i målgruppen", forsteLinje: "Godt set. Så mærkede du, at den anden taler til nogen bestemte – og at det ikke er dig. Det er netop pointen." }
+        ],
+        faellesRespons: [
+            "Læg mærke til, hvad der sker i den anden tekst. Den skriver \"du\" i stedet for \"man\", og det gør den personlig. Men det, der virkelig rammer, er, at hun kan genkende sin egen aften. Det kan Lise kun skrive, fordi hun har et bud på, hvem hun taler til.",
+            "Og ingen bliver lukket ude. En mand uden børn, hvis hoved heller aldrig slukker, kan sagtens genkende sig selv og booke en tid.",
+            "Lises målgruppe er bare ét eksempel. Din kan se helt anderledes ud – det vigtige er, at du kan se dem for dig.",
+            "Den første tekst er ikke forkert. Den er bare så bred, at ingen føler, den handler om dem. Ligner din egen tekst den første? Så er du langt fra den eneste – og det er nemt at ændre, når du har et bud på, hvem du skriver til."
+        ],
+        seOgsaa: { maal: "saadan-lyder-din-praksis", tekst: "Hvordan din praksis lyder, når du skriver – også hvornår du skriver \"du\"." },
+        answerKey: "duManValg",
+        nextButtonText: "Videre",
+        next: "1.7"
+    },
+    "1.7": {
+        id: "1.7", modul: 1, type: "bange",
+        heading: "Hvem er du bange for at afvise?",
+        paragraphs: ["Et lille spørgsmål, før vi går videre. Når du tænker på at vælge en målgruppe, er der så nogen, du er bange for at lukke ude? Skriv dem ned. Så kigger vi på dem igen, når du har et bud på din målgruppe."],
+        feltLabel: "Dem, jeg er bange for at lukke ude",
+        hjaelpelinje: "Skriv en type menneske eller en situation – fx \"ældre\", \"mænd\", \"dem, der bare vil slappe af\" – ikke en bestemt person.",
+        ingenKnap: "Der er ingen",
+        responser: {
+            skrevet: "Tak, fordi du satte ord på det. Vi tager dem med – og du vil se, at de stadig står på skiven.",
+            ingen: "Så meget desto bedre. Så kan vi gå direkte i gang."
+        },
+        answerKey: "bangeForAtAfvise",
+        nextButtonText: "Lad os finde dem, du bedst kan hjælpe",
+        next: "2.1"
+    },
+
+    /*---- Modul 2 — Hvad har de til fælles? (hele vejen + eftersyn, der arbejder videre) ----*/
+
+    "2.1": {
+        id: "2.1", modul: 2, type: "text",
+        heading: "Tænk dem igennem",
+        paragraphs: [
+            "Det falder os mennesker naturligt at se mønstre. Det skal vi bruge nu.",
+            "Tænk på fem til ti af dine klienter. Gerne nogle af dem, hvor det gav rigtig god mening at hjælpe – men ikke kun dem. Gå dem igennem én ad gangen, i tankerne eller på et stykke papir ved siden af dig. Her er nogle ting, du kan kigge efter:"
+        ],
+        list: [
+            { tekst: "Hvor er de i livet lige nu?" },
+            { tekst: "Hvad fylder i deres hverdag?" },
+            { tekst: "Hvad søgte de hos dig?", nystartet: "Hvad tror du, de ville søge hos dig?" },
+            { tekst: "Hvad laver de, og hvor bor de?" },
+            { tekst: "Hvordan fandt de dig?", nystartet: "Hvordan kender du dem?" }
+        ],
+        /*---- Skærmen har INGEN felter: hun tænker de enkelte mennesker igennem for sig selv. Se "INGEN OPLYSNINGER OM ENKELTPERSONER" øverst ----*/
+        boks: { paragraphs: ["Du skal ikke skrive noget om den enkelte her. Det er deres historier, og de bliver hos dig. Her skal du kun bruge det, der går igen."] },
+        nystartet: {
+            paragraphs: [
+                "Det falder os mennesker naturligt at se mønstre. Det skal vi bruge nu – også selvom du ikke har klienter endnu.",
+                "Tænk på fem til ti mennesker: dem, du har øvet dig på, dem, der plejer at spørge dig til råds, og dem, du drømmer om at kunne hjælpe. Gå dem igennem én ad gangen, i tankerne eller på et stykke papir ved siden af dig. Her er nogle ting, du kan kigge efter:"
+            ]
+        },
+        nextButtonText: "Jeg har tænkt dem igennem",
+        next: null /* motoren: 2.2 - eller 2.4, når hun kommer fra eftersynet og arbejder videre */
+    },
+    "2.2": {
+        id: "2.2", modul: 2, type: "kortFelter",
+        heading: "Hvad går igen?",
+        paragraphs: ["Kig nu på dem samlet. Er der noget, der går igen hos flere af dem? Skriv det her."],
+        feltLabel: "Det, der går igen",
+        max: 5,
+        hjaelpelinje: "fx \"mange står midt i et skifte i deres arbejdsliv\", \"flere er meget fysisk aktive i fritiden\", \"de fleste har fundet mig via en, de kender\".",
+        hjaelpelinjeUnder: "Skriv det, der gælder for flere – ikke noget om en bestemt person. Har du kun få klienter, eller er de i en meget særlig situation, så skriv det helt overordnet, så ingen kan genkendes.",
+        /*---- Det lille link under felterne. Har klienter: "Jeg kan ikke se et mønster". Nystartet: "Jeg har et ønske …", som også viser feltet `oenskeFelt` ----*/
+        ingenMoenster: {
+            link: "Jeg kan ikke se et mønster",
+            respons: "Det er helt almindeligt, især hvis du har mange forskellige klienter. Så lader vi tre spørgsmål pege i stedet."
+        },
+        responsMoenstre: "Godt. Det er råmaterialet til din målgruppe. Og demografi – alder, job, hvor de bor – må gerne være en del af det. Det må bare ikke være det eneste.",
+        nystartet: {
+            ingenMoenster: {
+                link: "Jeg har et ønske, men ikke et mønster endnu",
+                oenskeFelt: "Hvem vil du gerne hjælpe?",
+                respons: "Det er et helt legitimt sted at starte. Du skal ikke opfinde et mønster, du ikke har grundlag for. Et ønske er en god første hypotese – og den bliver skarpere, når du begynder at møde dem."
+            }
+        },
+        nextButtonText: "Videre",
+        next: "2.3"
+    },
+    "2.3": {
+        id: "2.3", modul: 2, type: "skriv",
+        heading: "Tre spørgsmål, der lyder ens",
+        paragraphs: ["Her er tre spørgsmål, der lyder ens, men ikke er det. Svar kort på hvert af dem – et par ord er nok. De behøver ikke give samme svar."],
+        /*---- Kun hvis hun har værdier fra Hvem er du: en lille boks med dem (motoren sætter dem ind ved {vaerdier}) ----*/
+        vaerdiBoks: "Dine værdier: {vaerdier}. De kan pege på, hvem du helst vil arbejde med.",
+        /*---- Id'erne er nøglerne i `treSpoergsmaal` og bruges af cirklerne i 2.4 - ret kun teksterne ----*/
+        fields: [
+            { id: "lyst", label: "Hvem har jeg lyst til at arbejde med?", kort: true },
+            { id: "forstaar", label: "Hvem oplever jeg, at jeg forstår godt?", nystartet: "Hvem tror jeg, jeg forstår godt?", kort: true },
+            { id: "styrker", label: "Hvor kommer mine styrker bedst i spil?", kort: true }
+        ],
+        hjaelpelinje: "Beskriv typer af mennesker eller situationer – ikke bestemte personer.",
+        kraeverTekst: true,
+        /*---- Kun hvis hun ikke har været i Hvem er du (motoren fjerner det ellers) ----*/
+        seOgsaa: { maal: "hvem-er-du", tekst: "Dine værdier og din brandpersonlighed – de kan pege på, hvem du helst vil arbejde med." },
+        answerKey: "treSpoergsmaal",
+        nextButtonText: "Hvor mødes de?",
+        next: "2.4"
+    },
+    "2.4": {
+        id: "2.4", modul: 2, type: "overlap",
+        heading: "Hvor mødes de?",
+        paragraphs: [
+            "Kig på dine tre svar. Er der nogen, der går igen i dem alle – eller i to af dem? Det er der, din målgruppe gemmer sig.",
+            "Læg mærke til, at de tre ikke er det samme. De klienter, du bedst kan lide, eller som giver dig mest energi, er ikke altid dem, du hjælper bedst – og omvendt. Begge dele tæller. Det er bare godt at vide, hvilken én af dem du kigger på."
+        ],
+        /*---- Tilføjes, når hun er nystartet, eller når hun skrev et ønske i 2.2 ----*/
+        oenskeTillaeg: "Og en ting mere: har du selv stået i den situation, du gerne vil hjælpe andre med, giver det dig en særlig forståelse. Men forståelse er ikke det samme som faglige kompetencer. Spørg dig selv, om det, du har lært, også passer til det, de søger.",
+        feltLabel: "Det, der går igen",
+        /*---- Feltets overskrift, når hun vælger "De peger i hver sin retning" ----*/
+        feltLabelHverSin: "Det, jeg vælger at starte med",
+        /*---- Id'erne gemmes i `overlapSvar` - ret kun teksterne ----*/
+        options: [
+            { id: "overlap", text: "Jeg kan se et overlap", response: ["Så har du fundet midten af din målskive – i hvert fald dit første bud på den. Den skal vi sætte ord på om lidt."] },
+            {
+                id: "hverSinRetning",
+                text: "De peger i hver sin retning",
+                response: [
+                    "Det sker, og det er ikke en fejl. Vores anbefaling er, at du går med dine naturlige styrker og evner – det, du er god til uden at skulle anstrenge dig – frem for den vej, der ser smartest ud. Det er tit der, du gør den største forskel – og der, du holder længst.",
+                    "Det betyder ikke, at du kun må vælge det, du allerede kan. Det, du gerne vil udvikle dig inden for, hører også med – det står bare stærkest, når det bygger på det, du er god til.",
+                    "Kig på dine svar igen med det i tankerne, og vælg, hvor du vil starte. Du kan altid justere senere."
+                ]
+            }
+        ],
+        guideLine: "Et mønster er ikke noget, du skal opfinde. Det er noget, du får øje på.",
+        guideAvatar: "Sophia",
+        answerKey: "overlapSvar",
+        nextButtonText: "Videre",
+        next: "3.1"
+    }
+};

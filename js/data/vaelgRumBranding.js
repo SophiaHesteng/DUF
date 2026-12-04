@@ -68,7 +68,7 @@ export const grupper = [
                 id: "hvem-kan-du-hjaelpe",
                 titel: "Hvem kan du bedst hjælpe?",
                 beskrivelse: "Hvem du helst vil arbejde med, og hvem du gør den største forskel for.",
-                href: null
+                href: "hvem-kan-du-hjaelpe.html"
             }
         ]
     },

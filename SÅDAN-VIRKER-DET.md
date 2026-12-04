@@ -18,7 +18,7 @@ Indholdsregler, tone og strukturen bag rummene står i `docs/` (start med `docs/
 | Emnesider (en dør hver) | `visuelt-udtryk.html`, `branding.html`, `markedsfoering.html`, `den-gode-praksis.html`, `produktudvikling.html`, `hjemmeside.html`, `det-gode-indhold.html`, `sociale-medier.html`, `ai.html` |
 | Dørvalget | `vaelg-din-dor.html`: viser alle emnesider som døre |
 | Inde i Visuelt udtryk | `vaelg-rum-visuelt-udtryk.html` (vælg rum), `velkommen-visuelt-udtryk.html` (første rum), `farver.html`, `logo.html`, `billeder.html`, `byggesten.html`, `visuel-style-guide.html` (samler det hele til sidst) |
-| Inde i Branding | `vaelg-rum-branding.html` (vælg rum, med overblik over gennemførte og påbegyndte rum), `hvem-er-du.html` (Hvem er du som behandler?), `saadan-lyder-din-praksis.html` (Sådan lyder din praksis). Åbningsrummet, de to andre rum og brandguiden er ikke bygget endnu og står som "Kommer snart" |
+| Inde i Branding | `vaelg-rum-branding.html` (vælg rum, med overblik over gennemførte og påbegyndte rum), `hvem-er-du.html` (Hvem er du som behandler?), `saadan-lyder-din-praksis.html` (Sådan lyder din praksis), `hvem-kan-du-hjaelpe.html` (Hvem kan du bedst hjælpe?, under opbygning). Åbningsrummet, Din værdi og plads på markedet og brandguiden er ikke bygget endnu og står som "Kommer snart" |
 
 **Ny emneside?** Kopiér fx `ai.html`, og udfyld `href` i `js/data/doerkarrusel.js`, så døren kan klikkes.
 
@@ -165,6 +165,28 @@ Hele rummet (Modul 1-6) er bygget 2026-12-02 i tre faser.
 - **Plads til senere:** målgruppens egne ord fra "Hvem kan du bedst hjælpe?" (3.2). `hentMaalgruppeOrd()` returnerer i dag en tom liste. Når rummet findes, så læs ordene dér, så skifter 3.2 selv til udgaven `medMaalgruppe` (vælg blandt ordene i stedet for at skrive dem).
 
 **Hvad andre rum kan læse herfra** (når rummet er gennemført): `(await getSideOutput("saadan-lyder-din-praksis"))?.data`, med `toneOrd` (`[{ ord, kilde, saadan, ikkeSaadan }]`) øverst, fordi Hvem er du læser det (se nedenfor). Desuden bl.a. `retning`, `ordPasser`, `ordUndgaa`, `klientOrd`, `fagsprog`, `invitation`, `situationTekster`, `toneBrief`, `stemmeTjekliste` og `biografi`. Se kommentaren ved `saveAndFinish()` i `js/engine/saadanLyderEngine.js`.
+
+## Hvem kan du bedst hjælpe? (Branding, BRA-MAALGRUPPE-001): veje og data
+
+Teksterne står i `js/data/maalgruppe.js`, logikken i `js/engine/maalgruppeEngine.js` og skærmene i `js/engine/maalgruppeUi.js`. Manuskriptet er `docs/duf-manuskript-maalgruppe.md`. Rummet er en kopi af Sådan lyder din praksis' motor (bobler keyet på id, `customNext()`, kø, `svar`/`husk`, gemning efter hver boble, hop med retur), så læs afsnittet ovenfor for de fælles greb.
+
+**Bygges i tre faser** på branchen `bra-maalgruppe-001-hvem-kan-du-hjaelpe` (fra `branding-setup`). Fase 1 (2026-12-04): siden, kortet på vælg rum-siden og Modul 1-2. **Midlertidigt:** når flowet når en boble, der ikke er bygget endnu, viser `visIkkeBygget()` skærmen "Her slutter det, der er bygget indtil videre" (med boblens nummer ved `?test=1`). Den skal fjernes, før rummet merges til `branding-setup`.
+
+- **Skærmene deles med Hvem er du**: de fælles typer (`text`, `choice`, `eftersyn`, `skriv`) importeres fra `js/engine/hvemErDuUi.js`. To små indpakninger i `maalgruppeUi.js` lægger målskiven over teksten (1.5) og værdi-boksen ind (2.3). Nye typer: `bange` (1.7), `kortFelter` (2.2, senere 3.3 og V.1) og `overlap` (2.4).
+- **Eftersyn eller hele vejen**: `harMaalgruppe` (1.2). "lyttet" og "bud" giver eftersynet (1E.1-1E.2); "flereBud", "alle" og "spildAfTid" giver hele vejen (1.4-1.7 og Modul 2-6). "spildAfTid" (kan ikke se pointen) får 1.2a først og en lille linje øverst i 1.4.
+- **Eftersynets fire udfald** følger manuskriptets tabel. Se `eftersynRespons()` (svaret) og `efterEftersyn()` (det, der gemmes):
+  - fem gange ja → 4.4, `formulering` = beskrivelsen ("Dit bud er mere færdigt, end du troede.", når hun valgte "bud")
+  - kun det sidste nej (hørt) → prototype-svaret → 4.4, `formulering` = beskrivelsen
+  - et af de første fire nej + "Ja, lad os arbejde med den" → 2.1 → 2.4 → Modul 3 (med "Dit bud" øverst i Modul 2-3, `svar.fraEftersyn`); `formulering` skrives i 4.1
+  - et af de første fire nej + "Den er god nok for nu" → 4.4, `formulering` = beskrivelsen og ét punkt i `vendeTilbage[]` pr. nej. Teksterne står i `VENDE_TILBAGE_TEKSTER` i datafilen.
+- **Nystartede**: `erfaring` fra `js/storage/brandingUdgangspunkt.js`. 1.3 vises kun, hvis svaret ikke er kendt, når hun starter rummet (som i Sådan lyder). Nystartet-tekster står i feltet `nystartet` på boblen, på et spørgsmål, et valg, et felt eller et punkt i en liste, og lægges oven på i `resolveContent()`.
+- **Ingen oplysninger om enkeltpersoner** (DUF's juridiske retningslinjer, afsnit 4): der er ingen felter pr. klient eller person. 2.1 har ingen felter; 2.2 gemmer kun det, der går igen (`moenstre[]`). Kort-felterne har `maxlength` = `KORT_MAKS` (80) i datafilen, og hjælpelinjerne ved felterne siger det samme til hende.
+- **Grafik (pladsholdere, indtil Marcus' tegninger er klar)**: målskiven er `js/components/maalskive.js` og de tre cirkler `js/components/treCirkler.js`, med klasserne `.maalskive-*` og `.tre-cirkler-*` i `css/_components.scss`. Skift kun dem, når den rigtige grafik kommer. Teksterne står som rigtig tekst oven på tegningen, og cirklerne har titler ("Lyst", "Forstår", "Styrker"), så budskabet ikke kun bæres af farver. På smalle skærme står cirklerne under hinanden med midten som en fjerde boks.
+- **CSS**: rummets egne klasser hedder `maal-*` og står nederst i `css/_rum.scss`.
+
+**Læser fra andre rum (kun som forslag, rummet virker uden):**
+- Værdierne fra Hvem er du (`vaerdier[].navn`) i en lille boks i 2.3, kun når de findes: det endelige resultat, ellers den gemte plads. Se `hentVaerdier()`.
+- Se også-skiltet om Hvem er du i 2.3 vises kun, hvis hun ikke har været der (`harVaeretIHvemErDu()`).
 
 ## Hvad andre rum kan læse fra Hvem er du
 

@@ -2677,6 +2677,197 @@ h3.contrast-level--stor {
   margin-top: 16px;
 }
 
+/*---- Målskiven (js/components/maalskive.js) - PLADSHOLDER, indtil Marcus' grafik er klar. Hele skiven i en rolig farve, ringene i midten fremhævet. Teksten i midten og mærkaterne er rigtig tekst oven på tegningen ----*/
+.maalskive {
+  margin: 8px auto 24px;
+  max-width: 300px;
+}
+
+.maalskive--lille {
+  max-width: 180px;
+}
+
+.maalskive-flade {
+  position: relative;
+}
+.maalskive-flade svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.maalskive-ring {
+  stroke: rgba(15, 32, 27, 0.6);
+  stroke-width: 1;
+}
+
+.maalskive-ring--1 {
+  fill: #E8ECD1;
+}
+
+.maalskive-ring--2 {
+  fill: #D5DCBC;
+}
+
+.maalskive-ring--3 {
+  fill: #B1BCA0;
+}
+
+.maalskive-ring--4 {
+  fill: #FBCEB1;
+  stroke-width: 2;
+}
+
+.maalskive-pil {
+  stroke: #0C3A2D;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.maalskive-pil-spids {
+  fill: #0C3A2D;
+}
+
+.maalskive-midte {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40%;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.maalskive-etiketter {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.maalskive-etiket {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  max-width: 38%;
+  padding: 2px 8px;
+  font-family: "Manrope", sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 32, 27, 0.6);
+  border-radius: 100px;
+  overflow-wrap: anywhere;
+}
+
+/*---- Tre overlappende cirkler (js/components/treCirkler.js) - PLADSHOLDER, indtil Marcus' grafik er klar. Hver cirkel har sin titel som tekst, så budskabet ikke kun bæres af farver. På smalle skærme står de under hinanden som bokse, og midten bliver en fjerde boks ----*/
+.tre-cirkler {
+  margin: 8px auto 24px;
+  max-width: 440px;
+}
+
+.tre-cirkler-flade {
+  position: relative;
+  aspect-ratio: 1/0.92;
+}
+
+.tre-cirkler-cirkel {
+  position: absolute;
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(15, 32, 27, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tre-cirkler-cirkel--1 {
+  left: 2%;
+  top: 0;
+  padding: 16% 26% 20% 10%;
+  background: rgba(251, 206, 177, 0.6);
+}
+
+.tre-cirkler-cirkel--2 {
+  right: 2%;
+  top: 0;
+  padding: 16% 10% 20% 26%;
+  align-items: flex-end;
+  text-align: right;
+  background: rgba(177, 188, 160, 0.55);
+}
+
+.tre-cirkler-cirkel--3 {
+  left: 21%;
+  bottom: 0;
+  padding: 44% 14% 6%;
+  align-items: center;
+  text-align: center;
+  background: rgba(232, 236, 209, 0.75);
+}
+
+.tre-cirkler-titel {
+  font-family: "Outfit", sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+}
+
+.tre-cirkler-tekst {
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tre-cirkler-midte {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: 30%;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  background: #FFFFFF;
+  border: 2px solid #0C3A2D;
+  border-radius: 12px;
+}
+.tre-cirkler-midte .tre-cirkler-titel {
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .tre-cirkler-flade {
+    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tre-cirkler-cirkel,
+  .tre-cirkler-midte {
+    position: static;
+    width: auto;
+    aspect-ratio: auto;
+    transform: none;
+    border-radius: 16px;
+    padding: 10px 14px;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .tre-cirkler-tekst {
+    -webkit-line-clamp: unset;
+    display: block;
+  }
+}
 /*---- Rummenes fælles ramme (js/components/rumRamme.js) ----*/
 /*---- Topbjælke, navigationslinjer (js/components/navLinje.js), indholdskort, guide-boble (js/components/guide.js) og knaprække. Layout, afstande og former fra rum-mockuppen (2026-10-09); skrifttyper og farver er sitets egne. Exit-døren styles fortsat i _flow.scss ----*/
 /*---- Områdets farve sættes én gang pr. område og bruges kun som tynd markør: prikken i topbjælken, guide-navnet, guide-boblens lyse baggrund og kant, og primærknappen. Aldrig som stor flade ----*/
@@ -3109,6 +3300,7 @@ h3.contrast-level--stor {
 /*---- Eksemplet, der kan foldes ud (3.4, 4.4) ----*/
 .hvem-eksempel {
   margin: 12px 0;
+  /*---- "Se et eksempel" (3.4 og 4.4): samme udseende som rummets andre små links (fx "Jeg springer denne over for nu"), uden browserens trekant og kasse (Heidi 2026-12-02) ----*/
 }
 .hvem-eksempel summary {
   display: inline-block;
@@ -3656,6 +3848,82 @@ h3.contrast-level--stor {
   padding-left: 20px;
 }
 .lyder-videre li {
+  margin-bottom: 8px;
+}
+
+/*---- Hvem kan du bedst hjælpe? (Branding, BRA-MAALGRUPPE-001) ----*/
+/*---- Rummet genbruger hvem-*-klasserne ovenfor. Her står kun det, der er nyt: maal-*-klasserne (js/engine/maalgruppeUi.js). Målskiven og de tre cirkler står i _components.scss ----*/
+/*---- Mærkatet "Fiktivt eksempel · …" over et opdigtet eksempel (1.6) ----*/
+.maal-fiktiv {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 13px;
+  border: 1px solid rgba(15, 32, 27, 0.6);
+  border-radius: 100px;
+  background: #FFE6D6;
+}
+
+/*---- 1.4: den lille linje øverst ("Det her er grunden til, at det lønner sig.") ----*/
+.maal-foer-linje {
+  font-style: italic;
+}
+
+/*---- 1E.2: de fem spørgsmål som rolige kort - ikke som en test med et samlet resultat (manuskriptets note til design) ----*/
+body[data-side=hvem-kan-du-hjaelpe] .eftersyn-spoergsmaal {
+  padding: 12px 16px;
+  border: 1px solid var(--rum-kant);
+  border-radius: 12px;
+  background: #FEF3E8;
+  margin-bottom: 12px;
+}
+
+/*---- 2.2 (senere 3.3 og V.1): de korte felter som små kort, der kan slettes ----*/
+.maal-kortliste {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.maal-kortliste:empty {
+  margin: 0;
+}
+
+.maal-kort {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  background: #E8ECD1;
+  border: 1px solid rgba(15, 32, 27, 0.6);
+  border-radius: 10px;
+}
+
+.maal-kort-tekst {
+  font-family: "Manrope", sans-serif;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.maal-kort-slet {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(15, 32, 27, 0.6);
+  border-radius: 50%;
+  background: #FFFFFF;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.maal-kort-slet:focus-visible {
+  outline: 3px solid #0C3A2D;
+  outline-offset: 2px;
+}
+
+.maal-nyt-kort {
   margin-bottom: 8px;
 }
 

@@ -1053,3 +1053,82 @@
         margin-bottom: 8px;
     }
 }
+
+/*---- Hvem kan du bedst hjælpe? (Branding, BRA-MAALGRUPPE-001) ----*/
+/*---- Rummet genbruger hvem-*-klasserne ovenfor. Her står kun det, der er nyt: maal-*-klasserne (js/engine/maalgruppeUi.js). Målskiven og de tre cirkler står i _components.scss ----*/
+
+/*---- Mærkatet "Fiktivt eksempel · …" over et opdigtet eksempel (1.6) ----*/
+.maal-fiktiv {
+    display: inline-block;
+    padding: 2px 10px;
+    font-size: 13px;
+    border: 1px solid colors.$outlineColor;
+    border-radius: 100px;
+    background: colors.$stickerBgColor;
+}
+
+/*---- 1.4: den lille linje øverst ("Det her er grunden til, at det lønner sig.") ----*/
+.maal-foer-linje {
+    font-style: italic;
+}
+
+/*---- 1E.2: de fem spørgsmål som rolige kort - ikke som en test med et samlet resultat (manuskriptets note til design) ----*/
+body[data-side="hvem-kan-du-hjaelpe"] .eftersyn-spoergsmaal {
+    padding: 12px 16px;
+    border: 1px solid var(--rum-kant);
+    border-radius: 12px;
+    background: colors.$primaryBgColor;
+    margin-bottom: 12px;
+}
+
+/*---- 2.2 (senere 3.3 og V.1): de korte felter som små kort, der kan slettes ----*/
+.maal-kortliste {
+    list-style: none;
+    padding: 0;
+    margin: 16px 0 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    &:empty {
+        margin: 0;
+    }
+}
+
+.maal-kort {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 8px 8px 14px;
+    background: colors.$contactBgColor;
+    border: 1px solid colors.$outlineColor;
+    border-radius: 10px;
+}
+
+.maal-kort-tekst {
+    font-family: colors.$regularFont, sans-serif;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.maal-kort-slet {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: 1px solid colors.$outlineColor;
+    border-radius: 50%;
+    background: #FFFFFF;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:focus-visible {
+        outline: 3px solid colors.$navCTAColor;
+        outline-offset: 2px;
+    }
+}
+
+.maal-nyt-kort {
+    margin-bottom: 8px;
+}
