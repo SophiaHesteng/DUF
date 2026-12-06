@@ -597,6 +597,8 @@ function showSpoergeskemaBoble(boble, ctx, onNext, onExit) {
 function del03Html(boble, del, dato) {
     const d = boble.del;
     const tom = `<span class="hvem-daempet">${boble.tom}</span>`;
+    /*---- "Skriv det ind nu": et lille link ved en tom del (del.skrivInd giver boblen) ----*/
+    const skrivInd = (bobleId) => (bobleId ? `<p><button type="button" class="hvem-spring-over" data-skriv-ind="${bobleId}">${boble.skrivInd}</button></p>` : "");
     const tekst = (t) => (t ? brugerTekstHtml(t) : tom);
     const ord = (liste) => (liste.length ? `<div class="keyword-list">${liste.map((o) => `<span class="keyword-chip maal-ord">${escapeHtml(o)}</span>`).join("")}</div>` : `<p>${tom}</p>`);
     return `
@@ -606,10 +608,11 @@ function del03Html(boble, del, dato) {
             <article class="hvem-samlingskort">
                 <h3 class="section-subheading">${d.mennesker}</h3>
                 ${del.mennesker.map((m) => `<p><strong>${m.label}:</strong> ${tekst(m.tekst)}</p>`).join("")}
+                ${skrivInd(del.skrivInd?.mennesker)}
             </article>
-            <article class="hvem-samlingskort"><h3 class="section-subheading">${d.hoert}</h3>${ord(del.hoert)}</article>
+            <article class="hvem-samlingskort"><h3 class="section-subheading">${d.hoert}</h3>${ord(del.hoert)}${skrivInd(del.skrivInd?.ord)}</article>
             ${del.foreloebige.length ? `<article class="hvem-samlingskort"><h3 class="section-subheading">${d.foreloebige}</h3>${ord(del.foreloebige)}</article>` : ""}
-            <article class="hvem-samlingskort"><h3 class="section-subheading">${d.saetning}</h3><p>${tekst(del.saetning)}</p></article>
+            <article class="hvem-samlingskort"><h3 class="section-subheading">${d.saetning}</h3><p>${tekst(del.saetning)}</p>${skrivInd(del.skrivInd?.saetning)}</article>
             ${del.vendeTilbage.length ? `<div class="lyder-markering"><p class="hvem-status">${d.vendeTilbage}</p><ul class="maal-punkter">${del.vendeTilbage.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>` : ""}
             <p class="hvem-hjaelpelinje" id="brandguide-dato">${d.dato}: ${formatDato(dato || new Date().toISOString())}</p>
         </section>`;
@@ -628,7 +631,8 @@ function markeringValgHtml(markeringer, valgt, forslag, forslagMaerke) {
 /*---- type: "del03" - 6.1. Forhåndsvisning af del 03, hvordan den bruges, markeringen og "Gem i min brandguide". Gem-knappen er grå, til hun har valgt en markering. "Videre" kommer frem, når hun har gemt (eller hvis den er gemt før) - som i Sådan lyder.
  * MARKERINGEN vælger hun selv: intet er valgt på forhånd (kun hendes eget tidligere valg). ctx.forslag giver "afklaret" mærket "Forslag".
  * ctx.gemBrandguide(markering) gemmer og returnerer { ok, dato }.
- * Svaret: { markering } ----*/
+ * "Skriv det ind nu" (ved tomme dele) går til boblen, hvor delen laves, og tilbage hertil - en markering, hun har nået at vælge, huskes.
+ * Svaret: { markering, skrivInd } ----*/
 function showDel03Boble(boble, ctx, onNext, onExit) {
     let markering = ctx.prefill?.markering ?? null;
     const bodyHtml = `
@@ -676,6 +680,7 @@ function showDel03Boble(boble, ctx, onNext, onExit) {
     });
 
     next.addEventListener("click", () => onNext({ markering }));
+    document.querySelectorAll("[data-skriv-ind]").forEach((k) => k.addEventListener("click", () => onNext({ markering, skrivInd: k.dataset.skrivInd })));
 }
 
 /*---- type: "biografiMaal" - 6.2. Et lille felt med startsætningen "Jeg arbejder især med …". "Med i min biografi" slås til, første gang hun skriver noget (medmindre hun selv har slået den fra). Hendes bud står i lille skrift. Hele øvelsen er valgfri ("Spring over").

@@ -1,5 +1,5 @@
 import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation, setRumNavn } from "./maalgruppeUi.js";
-import { velkomst, udgang, moduler, BOBLER, RUM_NAVN, RECAP, VENDE_TILBAGE_TEKSTER, VEND_TILBAGE } from "../data/maalgruppe.js";
+import { velkomst, udgang, moduler, BOBLER, RUM_NAVN, RECAP, VENDE_TILBAGE_TEKSTER, VEND_TILBAGE, SMAA_TEKSTER } from "../data/maalgruppe.js";
 import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, getSideOutput, saveSideOutput } from "../storage/storage.js";
 import { gemBrandguideDel, hentBrandguide } from "../storage/brandingBrandguide.js";
 import { hentBrandingUdgangspunkt, gemErfaring, ERFARING } from "../storage/brandingUdgangspunkt.js";
@@ -340,7 +340,7 @@ export class MaalgruppeEngine {
 
             /*---- Kommer hun fra "Ja, jeg vil skrive det om" (3.2), står linjen øverst, og knappen hedder "Nu er det en situation" ----*/
             case "3.1":
-                if (this.aktivRetur("3.1")) {
+                if (this.aktivRetur("3.1")?.til === "3.2") {
                     boble.foerLinje = base.omskriv.linje;
                     boble.nextButtonText = base.omskriv.nextButtonText;
                 }
@@ -359,6 +359,9 @@ export class MaalgruppeEngine {
             default:
                 break;
         }
+
+        /*---- Kom hun hertil fra "Skriv det ind nu" i 6.1 (3.1, 3.3 eller 4.4), fører den sidste knap tilbage til brandguiden ----*/
+        if (this.aktivRetur(id)?.til === "6.1") boble.nextButtonText = SMAA_TEKSTER.tilbageTilBrandguide;
 
         return boble;
     }
@@ -573,7 +576,7 @@ export class MaalgruppeEngine {
 
             /*---- 3.1 efter "skriv det om": huskes, så 3.2 kan gemme "omskrevet". Felterne gemmes som almindelige tekstfelter nedenfor ----*/
             case "3.1":
-                if (this.aktivRetur("3.1")) this.svar.omskrevet = true;
+                if (this.aktivRetur("3.1")?.til === "3.2") this.svar.omskrevet = true;
                 break;
 
             /*---- 3.2: `situationFremforDiagnose` (ok / omskrevet). "skrivOm" huskes ikke som valg, så intet er valgt, når hun kommer tilbage fra felterne ----*/
@@ -709,6 +712,11 @@ export class MaalgruppeEngine {
                 if (raw.handling === "juster") this.hopMedRetur("4.2", "4.1");
                 break;
 
+            /*---- "Skriv det ind nu" ved en tom del: boblen, hvor delen laves, og så tilbage hertil ----*/
+            case "6.1":
+                if (raw.skrivInd) this.hopMedRetur("6.1", raw.skrivInd);
+                break;
+
             /*---- Biografiens linjer gemmes i brandguiden med det samme (som Sådan lyder's 6.4). "Spring over" rører ikke det, der evt. er gemt før ----*/
             case "6.2":
                 if (this.svar.biografi) gemBrandguideDel("biografi.maalgruppe", { ...this.svar.biografi, dato: new Date().toISOString() });
@@ -780,6 +788,9 @@ export class MaalgruppeEngine {
             case "4.2":
                 return raw.handling === "juster" ? "4.1" : "4.3";
 
+            case "6.1":
+                return raw.skrivInd || "6.2";
+
             /*---- Kun de valgte måder at lytte på, i fast rækkefølge, og så 5.5 ----*/
             case "5.1": {
                 const ids = Object.keys(LYTTE_BOBLER).filter((m) => raw.valgte.includes(m)).map((m) => LYTTE_BOBLER[m]);
@@ -809,6 +820,8 @@ export class MaalgruppeEngine {
         const retur = this.aktivRetur(boble.id);
         if (retur) {
             this.svar.retur = this.svar.retur.slice(0, -1);
+            /*---- Tilbage i 6.1 efter "Skriv det ind nu": har hun allerede gemt del 03, gemmes den igen med det nye indhold, så brandguiden ikke viser den gamle udgave. Markeringen er hendes egen og ændres ikke ----*/
+            if (retur.til === "6.1" && this.svar.brandguideGemt && this.svar.markering) await this.gemBrandguide(this.svar.markering);
             this.showBoble(retur.til);
             return;
         }
@@ -871,7 +884,14 @@ export class MaalgruppeEngine {
             hoert: f.maalgruppeOrd.filter((o) => o.kilde !== "foreloebigt").map((o) => o.ord),
             foreloebige: f.maalgruppeOrd.filter((o) => o.kilde === "foreloebigt").map((o) => o.ord),
             saetning: this.svar.saetningTilDem || "",
-            vendeTilbage: f.vendeTilbage.map((p) => p.tekst)
+            vendeTilbage: f.vendeTilbage.map((p) => p.tekst),
+            /*---- "Skriv det ind nu" ved tomme dele: hvilken boble linket hopper til, eller null.
+             * Ordene: kun når der hverken er hørte eller foreløbige ord. Har hun foreløbige (nystartet), bliver de først hørte i V.1 - 3.3 ville kun give flere foreløbige ----*/
+            skrivInd: {
+                mennesker: ["livet", "hverdag", "oensker", "soeger"].some((id) => !String(m[id] ?? "").trim()) ? "3.1" : null,
+                ord: f.maalgruppeOrd.length ? null : "3.3",
+                saetning: this.svar.saetningTilDem ? null : "4.4"
+            }
         };
     }
 

@@ -153,7 +153,9 @@ export const SMAA_TEKSTER = {
     maalskiveBeskrivelse: "En målskive. Hele skiven er alle, der kan komme hos dig. Ringene i midten er dem, du taler direkte til. Nogle pile rammer midten, andre rammer længere ude på skiven.",
     lytteNotatKraever: "Vælg mindst ét spørgsmål, eller skriv dit eget, for at gå videre.",
     markeringKraever: "Vælg, hvordan du vil markere din målgruppe, for at gemme.",
-    ideBankLinje: "Du har {antal} ting i din idé-bank."
+    ideBankLinje: "Du har {antal} ting i din idé-bank.",
+    /*---- Den sidste knap i 3.1, 3.3 og 4.4, når hun er kommet dertil fra "Skriv det ind nu" i 6.1 ----*/
+    tilbageTilBrandguide: "Tilbage til din brandguide"
 };
 
 export const BOBLER = {
@@ -788,6 +790,8 @@ export const BOBLER = {
             dato: "Senest gemt"
         },
         tom: "Kan skrives ind senere",
+        /*---- Linket ved en tom del. Det hopper til den boble, hvor delen laves (3.1, 3.3 eller 4.4), og tilbage hertil bagefter ----*/
+        skrivInd: "Skriv det ind nu",
         markeringSpoergsmaal: "Hvordan vil du markere din målgruppe? Uanset hvad du vælger, er den altid åben for justering. Du kan ændre den, hver gang du bliver klogere.",
         brug: {
             intro: "Sådan kan du bruge den:",
@@ -809,7 +813,7 @@ export const BOBLER = {
         ikkeGemt: "Det lykkedes ikke at gemme. Har du slået gemning i browseren fra, bliver din brandguide ikke gemt.",
         answerKey: "markering",
         nextButtonText: "Videre",
-        next: "6.2"
+        next: null /* motoren: "Skriv det ind nu" → 3.1, 3.3 eller 4.4 (og tilbage hertil); ellers → 6.2 */
     },
     "6.2": {
         id: "6.2", modul: 6, type: "biografiMaal",
