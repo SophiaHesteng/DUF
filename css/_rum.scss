@@ -1132,3 +1132,28 @@ body[data-side="hvem-kan-du-hjaelpe"] .eftersyn-spoergsmaal {
 .maal-nyt-kort {
     margin-bottom: 8px;
 }
+
+/*---- 4.4: Lises sætning som et lille eksempel over feltet ----*/
+.maal-lise {
+    margin: 16px 0;
+    padding: 12px 16px;
+    border-left: 3px solid colors.$outlineColor;
+    font-size: 15px;
+
+    p {
+        margin: 8px 0 0;
+        font-style: italic;
+    }
+}
+
+/*---- 4.4: svaret, der foldes ud under feltet. Fokus flyttes hertil, så det får en synlig ramme (som .lyder-refleksion i Sådan lyder) ----*/
+.maal-fold {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid colors.$outlineColor;
+
+    &:focus {
+        outline: 2px solid colors.$outlineColor;
+        outline-offset: 4px;
+    }
+}

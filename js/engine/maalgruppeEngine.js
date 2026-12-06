@@ -47,6 +47,34 @@ async function harVaeretIHvemErDu() {
     }
 }
 
+/*---- Fjerner tomme ord og dubletter (uden forskel på store og små bogstaver; det første beholdes) ----*/
+function unikke(liste) {
+    const ud = [];
+    (liste || []).forEach((o) => {
+        const ren = String(o ?? "").trim();
+        if (ren && !ud.some((u) => u.toLowerCase() === ren.toLowerCase())) ud.push(ren);
+    });
+    return ud;
+}
+
+/*---- 4.3: dem, hun var bange for at lukke ude (1.7), som små mærkater. Feltet er fri tekst, så det deles ved linjeskift, semikolon, komma og " og ", højst fem.
+ * Et stykke, der begynder med fx "der" eller "som", hører til det foregående - ellers blev manuskriptets eget eksempel "dem, der bare vil slappe af" til to mærkater ----*/
+const HAENGER_VED = /^(der|som|hvor|hvis|når|fordi|men)\b/i;
+
+function bangeEtiketter(tekst) {
+    const stykker = [];
+    String(tekst ?? "").split(/[;\n]/).forEach((linje) => {
+        linje.split(/(,| og )/).forEach((del, i, alle) => {
+            if (i % 2 === 1) return;
+            const ren = del.trim();
+            if (!ren) return;
+            if (stykker.length && i > 0 && HAENGER_VED.test(ren)) stykker[stykker.length - 1] += `${alle[i - 1]} ${ren}`.replace(/\s+,/, ",").replace(/\s{2,}/g, " ");
+            else stykker.push(ren);
+        });
+    });
+    return unikke(stykker).slice(0, 5);
+}
+
 /*---- Modulet er tallet foran boble-id'et ("1E.2" ligger i Modul 1, "4.4" i Modul 4) ----*/
 function modulAf(id) {
     return Number(String(id).match(/^\d+/)?.[0]) || 1;
@@ -64,8 +92,11 @@ function modulAf(id) {
  *     `this.husk` er det, felterne udfyldes med, så det, hun har skrevet, er
  *     der igen, når hun går frem.
  *   - Svarene gemmes efter hver boble (gemPosition()), så hun kan holde pause.
- *   - Køen (runSequence()/advanceSequence()) og hop med retur (`svar.retur`)
- *     er med fra start, selvom de først bruges i Modul 3-5 (fase 2-3).
+ *   - Hop med retur (`svar.retur`, hopMedRetur()/aktivRetur()): "Ja, jeg vil
+ *     skrive det om" i 3.2 sender til felterne i 3.1 og tilbage til 3.2, og
+ *     "Justér" i 4.2 sender til 4.1 og tilbage til 4.2.
+ *   - Køen (runSequence()/advanceSequence()) er med fra start, selvom den
+ *     først bruges i Modul 5 (fase 3).
  *
  * HVAD STYRER HVAD:
  *   - Eftersyn eller hele vejen: `harMaalgruppe` (1.2). "lyttet"/"bud" →
@@ -276,6 +307,24 @@ export class MaalgruppeEngine {
                 if (nystartet || this.svar.oenske) boble.paragraphs = [...boble.paragraphs, base.oenskeTillaeg];
                 break;
 
+            /*---- Kommer hun fra "Ja, jeg vil skrive det om" (3.2), står linjen øverst, og knappen hedder "Nu er det en situation" ----*/
+            case "3.1":
+                if (this.aktivRetur("3.1")) {
+                    boble.foerLinje = base.omskriv.linje;
+                    boble.nextButtonText = base.omskriv.nextButtonText;
+                }
+                break;
+
+            /*---- Eftersynet, der arbejder videre: linjen om, at beskrivelsen allerede står i feltet ----*/
+            case "4.1":
+                if (this.svar.fraEftersyn) boble.paragraphs = [...boble.paragraphs, base.eftersynLinje];
+                break;
+
+            /*---- Skrev hun ingen i 1.7, står kun hendes bud i midten ----*/
+            case "4.3":
+                if (!bangeEtiketter(this.svar.bangeForAtAfvise).length) boble.paragraphs = [...base.paragraphsIngen];
+                break;
+
             default:
                 break;
         }
@@ -304,6 +353,10 @@ export class MaalgruppeEngine {
 
         if (boble.id === "2.4") ctx.treSvar = { ...(this.svar.treSpoergsmaal || {}) };
 
+        if (boble.id === "4.2") ctx.tjekRespons = (svar) => this.tjekRespons(boble, svar);
+
+        if (boble.id === "4.3") ctx.maalskive = { midte: this.budTekst(), etiketter: bangeEtiketter(this.svar.bangeForAtAfvise) };
+
         return ctx;
     }
 
@@ -319,6 +372,33 @@ export class MaalgruppeEngine {
         return this.svar.harMaalgruppe === "bud" ? { ...r.alleJa, tekst: r.alleJaBud } : r.alleJa;
     }
 
+    /*---- Hendes bud, som det står nu: formuleringen (4.1) - eller beskrivelsen fra eftersynet, før/uden 4.1 ----*/
+    budTekst() {
+        return this.svar.formulering || this.svar.maalgruppeEftersyn?.beskrivelse || "";
+    }
+
+    /*---- Svaret i 4.2. Teksterne lægges efter hinanden, og knapperne afhænger af, hvad der var "Ikke helt":
+     *   begge ja                 → "Videre"
+     *   kun det første ikke helt → "Justér" / "Videre"
+     *   det andet ikke helt      → "Justér" / "Jeg noterer det"
+     * Den lille linje står under alle svar. Hun kan altid gå videre - rummet bestemmer ikke for hende ----*/
+    tjekRespons(boble, svar) {
+        const r = boble.responser;
+        const k = boble.knapper;
+        const tekster = [];
+        if (svar.konkret === false) tekster.push(r.konkretIkkeHelt);
+        if (svar.fagligt === false) tekster.push(r.fagligtIkkeHelt);
+        if (svar.konkret && svar.fagligt) tekster.push(r.beggeJa);
+        tekster.push(r.linje);
+
+        const knapper = svar.konkret && svar.fagligt
+            ? [{ id: "videre", text: k.videre }]
+            : svar.fagligt === false
+                ? [{ id: "juster", text: k.juster }, { id: "noter", text: k.noter }]
+                : [{ id: "juster", text: k.juster }, { id: "videre", text: k.videre }];
+        return { tekster, knapper };
+    }
+
     /*---- Det, hun tidligere har skrevet eller valgt i boblen. Kommer fra `this.husk`, så det også er der efter et hop tilbage ----*/
     prefillFor(boble) {
         switch (boble.id) {
@@ -328,6 +408,15 @@ export class MaalgruppeEngine {
                 return this.husk.moenstreFelter || {};
             case "2.4":
                 return { valgt: this.husk.overlapSvar ?? null, overlap: this.husk.overlap ?? "" };
+            case "3.3":
+                return this.husk.ordFelter || {};
+            /*---- 4.1: på eftersynet, der arbejder videre, er feltet udfyldt med hendes beskrivelse første gang ----*/
+            case "4.1":
+                return { felter: { formulering: this.husk.formulering ?? (this.svar.fraEftersyn ? (this.svar.maalgruppeEftersyn?.beskrivelse || "") : "") } };
+            case "4.2":
+                return { svar: this.husk.formuleringTjek || {} };
+            case "4.4":
+                return { tekst: this.husk.saetningTilDem || "" };
             default:
                 break;
         }
@@ -360,7 +449,36 @@ export class MaalgruppeEngine {
             if ((s.moenstre || []).length) recap.push({ label: RECAP.moenstre, values: s.moenstre });
             else if (s.oenske) recap.push({ label: RECAP.oenske, value: s.oenske });
         }
+
+        /*---- 3.1: hendes overlap fra 2.4 ----*/
+        if (boble.id === "3.1") recap.push(...this.overlapRecap());
+
+        /*---- 3.2: "Kig på det, du har skrevet" - hendes fire svar fra 3.1 ----*/
+        if (boble.id === "3.2") recap.push(...this.menneskerRecap());
+
+        /*---- 4.1: det, hun har fundet, samlet. Tomme dele vises ikke ----*/
+        if (boble.id === "4.1") {
+            recap.push(...this.overlapRecap(), ...this.menneskerRecap());
+            const ord = (s.maalgruppeOrd || []).map((o) => o.ord);
+            if (ord.length) recap.push({ label: RECAP.ord, values: ord });
+        }
+
+        /*---- 4.2 og 4.4: hendes bud øverst (formuleringen, eller beskrivelsen på eftersynet) ----*/
+        if ((boble.id === "4.2" || boble.id === "4.4") && this.budTekst()) recap.push({ label: RECAP.formulering, value: this.budTekst() });
         return recap;
+    }
+
+    overlapRecap() {
+        const s = this.svar;
+        if (!s.overlap) return [];
+        return [{ label: s.overlapSvar === "hverSinRetning" ? RECAP.overlapHverSin : RECAP.overlap, value: s.overlap }];
+    }
+
+    menneskerRecap() {
+        const m = this.svar.mennesker || {};
+        return ["livet", "hverdag", "oensker", "soeger"]
+            .filter((id) => String(m[id] ?? "").trim())
+            .map((id) => ({ label: RECAP[id], value: m[id] }));
     }
 
     /*---- Svar-håndtering + flow ----*/
@@ -393,6 +511,62 @@ export class MaalgruppeEngine {
                 this.svar.ingenMoenster = Boolean(raw.ingenMoenster);
                 this.svar.oenske = raw.ingenMoenster ? raw.oenske : "";
                 this.husk.moenstreFelter = { kort: raw.kort, ingenMoenster: raw.ingenMoenster, oenske: raw.oenske };
+                return;
+
+            /*---- 3.1 efter "skriv det om": huskes, så 3.2 kan gemme "omskrevet". Felterne gemmes som almindelige tekstfelter nedenfor ----*/
+            case "3.1":
+                if (this.aktivRetur("3.1")) this.svar.omskrevet = true;
+                break;
+
+            /*---- 3.2: `situationFremforDiagnose` (ok / omskrevet). "skrivOm" huskes ikke som valg, så intet er valgt, når hun kommer tilbage fra felterne ----*/
+            case "3.2":
+                this.svar.situationValg = raw.optionId;
+                if (raw.optionId === "skrivOm") {
+                    delete this.husk.situationValg;
+                } else {
+                    this.husk.situationValg = raw.optionId;
+                    this.svar.situationFremforDiagnose = this.svar.omskrevet ? "omskrevet" : "ok";
+                }
+                return;
+
+            /*---- 3.3: `maalgruppeOrd[]` ({ ord, kilde, dato }). Har klienter: kilde "hoert"; nystartet: "foreloebigt" (et første bud, indtil hun har hørt dem). "Spring over" gemmer ingen ord, men det, hun skrev, huskes. Læses af Sådan lyder din praksis (3.2) ----*/
+            case "3.3": {
+                const kilde = this.erNystartet() ? "foreloebigt" : "hoert";
+                const dato = new Date().toISOString();
+                this.husk.ordFelter = { kort: raw.kort };
+                this.svar.maalgruppeOrd = raw.sprungetOver ? [] : unikke(raw.kort).map((ord) => ({ ord, kilde, dato }));
+                this.svar.ordSprunget = Boolean(raw.sprungetOver);
+                return;
+            }
+
+            /*---- 4.1: `formulering`. Ændrer hun den (fx efter "Justér" i 4.2), lægges den tidligere i `formuleringHistorik[]`, som aldrig tømmes. På eftersynet, der arbejder videre, tæller beskrivelsen som den tidligere ----*/
+            case "4.1": {
+                const ny = raw.felter.formulering;
+                const tidligere = this.svar.formulering ?? (this.svar.fraEftersyn ? this.svar.maalgruppeEftersyn?.beskrivelse : "");
+                if (tidligere && tidligere.trim() !== ny.trim()) {
+                    this.svar.formuleringHistorik = [...(this.svar.formuleringHistorik || []), { tekst: tidligere, dato: new Date().toISOString() }];
+                }
+                this.svar.formulering = ny;
+                this.husk.formulering = ny;
+                return;
+            }
+
+            /*---- 4.2: `formuleringTjek` ({ konkret, fagligt }: true = "Ja", false = "Ikke helt"). "Jeg noterer det" lægger et punkt i `vendeTilbage[]` (kilde "4.2-fagligt"), hvis det ikke allerede findes ----*/
+            case "4.2": {
+                const b = BOBLER["4.2"];
+                this.svar.formuleringTjek = { ...raw.svar };
+                this.husk.formuleringTjek = { ...raw.svar };
+                const liste = this.svar.vendeTilbage || [];
+                if (raw.handling === "noter" && !liste.some((p) => p.kilde === "4.2-fagligt")) {
+                    this.svar.vendeTilbage = [...liste, { id: "4.2-fagligt", tekst: b.vendeTilbageTekst, kilde: "4.2-fagligt", dato: new Date().toISOString() }];
+                }
+                return;
+            }
+
+            /*---- 4.4: `saetningTilDem` ----*/
+            case "4.4":
+                this.svar.saetningTilDem = raw.tekst;
+                this.husk.saetningTilDem = raw.tekst;
                 return;
 
             /*---- 2.4: `overlap` (feltet) og `overlapSvar` (overlap / hverSinRetning) ----*/
@@ -430,6 +604,16 @@ export class MaalgruppeEngine {
 
             case "1E.2":
                 this.efterEftersyn(boble, raw);
+                break;
+
+            /*---- "Ja, jeg vil skrive det om": felterne i 3.1, og så tilbage hertil ----*/
+            case "3.2":
+                if (raw.optionId === "skrivOm") this.hopMedRetur("3.2", "3.1");
+                break;
+
+            /*---- "Justér": 4.1, og så tilbage hertil ----*/
+            case "4.2":
+                if (raw.handling === "juster") this.hopMedRetur("4.2", "4.1");
                 break;
 
             default:
@@ -491,6 +675,12 @@ export class MaalgruppeEngine {
             /*---- Eftersynet, der arbejder videre, går fra 2.1 direkte til 2.4 (manuskriptets tabel) ----*/
             case "2.1":
                 return this.svar.fraEftersyn ? "2.4" : "2.2";
+
+            case "3.2":
+                return raw.optionId === "skrivOm" ? "3.1" : "3.3";
+
+            case "4.2":
+                return raw.handling === "juster" ? "4.1" : "4.3";
 
             default:
                 return null;

@@ -19,8 +19,10 @@
  *   skriv         - tekstfelter (`fields`)
  * Nye i dette rum:
  *   bange         - 1.7: ét felt + "Der er ingen", svaret skifter med det, hun gør
- *   kortFelter    - 2.2: korte felter som små kort, der kan slettes (højst `max`)
+ *   kortFelter    - 2.2, 3.3: korte felter som små kort, der kan slettes (højst `max`)
  *   overlap       - 2.4: de tre cirkler, feltet "Det, der går igen" og ét valg
+ *   tjek          - 4.2: to spørgsmål med "Ja" / "Ikke helt"; motoren giver svaret og knapperne
+ *   skrivTilDem   - 4.4: én sætning; "Sådan vil jeg sige det" folder svaret ud på samme skærm
  *
  * MANUSKRIPTETS NUMRE: boble-id'et er det samme som i manuskriptet. Bruges af
  * testtilstanden (?test=1, se js/components/testTilstand.js).
@@ -97,7 +99,16 @@ export const RECAP = {
     ditBud: "Dit bud",
     dinBeskrivelse: "Din beskrivelse",
     moenstre: "Det, du så gå igen",
-    oenske: "Dem, du gerne vil hjælpe"
+    oenske: "Dem, du gerne vil hjælpe",
+    /*---- 3.1-4.1: det, hun har fundet ----*/
+    overlap: "Det, der går igen",
+    overlapHverSin: "Det, du valgte at starte med",
+    livet: "Hvor de er i livet",
+    hverdag: "Det, der fylder i deres hverdag",
+    oensker: "Det, de ønsker sig",
+    soeger: "Det, de søger hos en behandler",
+    ord: "Deres egne ord",
+    formulering: "Dit bud på din målgruppe"
 };
 
 /*---- 1E.2 "Den er god nok for nu": ét punkt pr. nej-svar i `vendeTilbage[]` (aftalt med Heidi 2026-12-04). Nøglerne er spørgsmålenes id'er i 1E.2 - ret kun teksterne ----*/
@@ -116,6 +127,9 @@ export const SMAA_TEKSTER = {
     bangeKraever: "Skriv dem, du er bange for at lukke ude, eller tryk på \"Der er ingen\" for at gå videre.",
     kortFelterKraever: "Skriv mindst én ting, der går igen, eller brug linket under felterne for at gå videre.",
     overlapKraever: "Vælg et af de to svar for at gå videre.",
+    ordKraever: "Skriv mindst ét ord eller én vending, eller tryk på \"Spring over\".",
+    tjekKraever: "Svar på begge spørgsmål for at gå videre.",
+    skrivTilDemKraever: "Skriv en sætning for at gå videre.",
     tilfoej: "Tilføj",
     /*---- Skærmlæser-tekst på et kort, der kan slettes ("Slet: mange står midt i et skifte") ----*/
     slet: "Slet",
@@ -367,7 +381,7 @@ export const BOBLER = {
             link: "Jeg kan ikke se et mønster",
             respons: "Det er helt almindeligt, især hvis du har mange forskellige klienter. Så lader vi tre spørgsmål pege i stedet."
         },
-        responsMoenstre: "Godt. Det er råmaterialet til din målgruppe. Og demografi – alder, job, hvor de bor – må gerne være en del af det. Det må bare ikke være det eneste.",
+        responsKort: "Godt. Det er råmaterialet til din målgruppe. Og demografi – alder, job, hvor de bor – må gerne være en del af det. Det må bare ikke være det eneste.",
         nystartet: {
             ingenMoenster: {
                 link: "Jeg har et ønske, men ikke et mønster endnu",
@@ -428,5 +442,177 @@ export const BOBLER = {
         answerKey: "overlapSvar",
         nextButtonText: "Videre",
         next: "3.1"
+    },
+
+    /*---- Modul 3 — Fra demografi til mennesker (hele vejen + eftersyn, der arbejder videre) ----*/
+
+    "3.1": {
+        id: "3.1", modul: 3, type: "skriv",
+        heading: "Mennesker, ikke kasser",
+        paragraphs: [
+            "Når man taler om målgrupper, ender man let med noget, der ligner et skema: en aldersgruppe, et køn, en by. Det er ikke forkert, men det er svært at skrive til. For hvem er de egentlig?",
+            "Prøv i stedet at se dem som mennesker i en situation. Se forskellen:"
+        ],
+        /*---- Eksemplet er bevidst valgt uden for DUF's egen målgruppe, så det ikke bliver en skabelon ----*/
+        boks: {
+            paragraphs: [
+                "<span class=\"maal-fiktiv\">Fiktivt eksempel</span>",
+                "<strong>Som et skema:</strong> Mænd og kvinder, 60–70 år.",
+                "<strong>Som mennesker:</strong> Nypensionerede, der savner en ny rytme i hverdagen og tid til noget, der er deres eget.",
+                "Den anden kan du se for dig. Dem kan du skrive til."
+            ]
+        },
+        /*---- Id'erne er nøglerne i `mennesker` - ret kun teksterne. Et par ord i hvert felt om gruppen; ingen felter pr. person ----*/
+        fields: [
+            { id: "livet", label: "Hvor er de i livet?", kort: true },
+            { id: "hverdag", label: "Hvad fylder i deres hverdag?", kort: true },
+            { id: "oensker", label: "Hvad ønsker de sig?", kort: true },
+            { id: "soeger", label: "Hvad søger de hos en behandler – og hvad får dem til at vælge én frem for en anden?", nystartet: "Hvad tror du, de søger hos en behandler?", kort: true }
+        ],
+        hjaelpelinje: "Beskriv dem som en gruppe. Et par ord i hvert felt er nok.",
+        kraeverTekst: true,
+        /*---- Når hun kommer fra "Ja, jeg vil skrive det om" i 3.2 (hop med retur): linjen øverst og knappen ----*/
+        omskriv: {
+            linje: "Prøv at beskrive den situation, de står i – hvordan deres hverdag ser ud, og hvad de savner – frem for diagnosen eller metoden.",
+            nextButtonText: "Nu er det en situation"
+        },
+        answerKey: "mennesker",
+        nextButtonText: "Videre",
+        next: "3.2"
+    },
+    "3.2": {
+        id: "3.2", modul: 3, type: "choice",
+        heading: "Situation, ikke diagnose",
+        paragraphs: [
+            "Når man skal beskrive dem, man hjælper, er det nærliggende at bruge en diagnose eller sin egen metode. \"Kvinder med stress.\" \"Dem, der vil have zoneterapi.\" Men begge dele siger mere om fagets ord end om de mennesker, du taler til.",
+            "En situation er lettere at genkende sig selv i. Det er de færreste, der går rundt og tænker på sig selv som en diagnose – men mange kan genkende en travl hverdag eller et hoved, der ikke vil slukke. Og din metode siger noget om dig, ikke om dem."
+        ],
+        list: [
+            "<em>Sådan:</em> \"Forældre til små børn, der sjældent har en time for sig selv.\"",
+            "<em>Ikke sådan:</em> \"Kvinder med stress.\" / \"Dem, der vil have zoneterapi.\""
+        ],
+        afterList: "Kig på det, du har skrevet. Står der en diagnose eller din metode?",
+        /*---- Standardhenvisningen. Rummet forklarer ikke selv reglerne (vi peger - vi vejleder ikke) ----*/
+        boks: { paragraphs: ["Der er regler for, hvad du må love i din markedsføring. Læs mere hos Forbrugerombudsmanden, eller spørg din brancheforening."] },
+        seOgsaa: { maal: "den-gode-praksis", tekst: "Det, du skal vide om regler og jura, når du driver din praksis." },
+        /*---- Id'erne bruges i motoren: "skrivOm" sender tilbage til felterne i 3.1 og derefter hertil igen - ret kun teksterne ----*/
+        options: [
+            { id: "ok", text: "Nej, det er beskrevet som en situation", response: "Godt. Så har du beskrevet mennesker, ikke en diagnose." },
+            { id: "skrivOm", text: "Ja, jeg vil skrive det om" }
+        ],
+        answerKey: "situationValg",
+        nextButtonText: "Videre",
+        next: null /* motoren: "skrivOm" → 3.1 (og tilbage hertil); ellers → 3.3 */
+    },
+    "3.3": {
+        id: "3.3", modul: 3, type: "kortFelter",
+        heading: "Deres egne ord",
+        paragraphs: [
+            "Når dem, du hjælper, fortæller om det, der fylder – hvilke ord bruger de så? Ikke dine ord for det. Deres. \"Jeg løber stærkt.\" \"Der er ikke plads til mig selv.\" \"Jeg kan ikke slukke hovedet.\"",
+            "Det er nogle af de mest værdifulde ord, du kan have. For når en ny klient møder sine egne ord i din tekst, kan hun lettere føle sig forstået."
+        ],
+        feltLabel: "Ord eller vendinger",
+        max: 5,
+        hjaelpelinje: "Korte ord og vendinger, som flere bruger – ikke lange citater, ikke noget, der kan føres tilbage til en bestemt person, og ingen diagnoser.",
+        responsKort: "De her ord tager du med dig. Når du arbejder med, hvordan din praksis lyder, kan du bruge dem direkte.",
+        springOver: { tekst: "Spring over" },
+        /*---- Nøglen i SMAA_TEKSTER til skærmlæser-forklaringen, når "Videre" er grå ----*/
+        forklaring: "ordKraever",
+        guideLine: "Dine klienter skal kunne genkende sig selv i dine ord – ikke i dine fagbøger.",
+        guideAvatar: "Marcus",
+        seOgsaa: { maal: "saadan-lyder-din-praksis", tekst: "Her bliver dine klienters ord en del af din stemme." },
+        ideBank: { tekst: "Er der en vending, du gerne vil huske til en overskrift eller et opslag? Læg den i idé-banken." },
+        nystartet: {
+            paragraphs: ["Når de mennesker, du gerne vil hjælpe, fortæller om det, der fylder – hvilke ord tror du så, de bruger? Ikke fagets ord. Deres. Det er et første bud, og det bliver skarpere, når du begynder at lytte til dem."],
+            responsTillaeg: "De står som foreløbige bud, indtil du har hørt dem selv."
+        },
+        nextButtonText: "Videre",
+        next: "4.1"
+    },
+
+    /*---- Modul 4 — Din primære målgruppe (alle) ----*/
+
+    "4.1": {
+        id: "4.1", modul: 4, type: "skriv",
+        heading: "Sæt ord på",
+        paragraphs: [
+            "Nu skal det, du har fundet, samles i et par sætninger. Det er dit bud på din målgruppe – for nu.",
+            "Det er din <em>primære</em> målgruppe: dem, du taler mest direkte til. Med tiden kan du få flere – fx én til dine behandlinger og en anden til et kursus. Så taler man om primære, sekundære og tertiære målgrupper. Men det kommer senere. Lige nu er det lettest at vænne sig til at arbejde med én."
+        ],
+        /*---- Tilføjes på eftersynet, der arbejder videre (feltet er udfyldt med hendes beskrivelse) ----*/
+        eftersynLinje: "Din beskrivelse står allerede i feltet. Ret i den med det, du har fundet undervejs – du behøver ikke starte forfra.",
+        fields: [
+            { id: "formulering", label: "Min målgruppe", startsaetning: "Min praksis er især for …", rows: 3 }
+        ],
+        hjaelpelinje: "Den behøver ikke være perfekt. Den skal bare være til at forstå.",
+        kraeverTekst: true,
+        answerKey: "formulering",
+        nextButtonText: "Tjek den",
+        next: "4.2"
+    },
+    "4.2": {
+        id: "4.2", modul: 4, type: "tjek",
+        heading: "Tjek dit bud",
+        paragraphs: ["To små spørgsmål, du kan stille dig selv, før vi går videre."],
+        /*---- Id'erne er nøglerne i `formuleringTjek` - ret kun teksterne ----*/
+        spoergsmaal: [
+            { id: "konkret", tekst: "Kan jeg se et konkret menneske for mig, når jeg læser den?" },
+            { id: "fagligt", tekst: "Kan jeg fagligt stå inde for at hjælpe dem med det, de søger?", nystartet: "Passer det, jeg har lært, til det, de søger?" }
+        ],
+        jaTekst: "Ja",
+        ikkeHeltTekst: "Ikke helt",
+        /*---- Svaret afgøres af motoren (tjekRespons()). Knappernes id'er bruges i customNext(): "juster" → 4.1 og tilbage hertil, "noter" → et punkt i vendeTilbage[] og videre, "videre" → videre ----*/
+        responser: {
+            konkretIkkeHelt: "Så er den måske stadig lidt bred. Prøv at tilføje noget om den situation, de står i – hvordan en helt almindelig dag ser ud for dem.",
+            fagligtIkkeHelt: "Det er klogt at mærke efter. Du kan gøre målgruppen lidt smallere, så den passer til det, du kan stå inde for. Eller du kan beholde den og notere, at det er noget, du vil lære mere om, før du for alvor går efter dem.",
+            beggeJa: "Godt. Så har du et bud, du selv kan stå inde for – for nu.",
+            linje: "Den behøver ikke være en snæver niche, og den behøver ikke være præcis fra start. Den skal bare være konkret nok til, at du kan tale genkendeligt til nogen."
+        },
+        knapper: {
+            juster: "Justér",
+            noter: "Jeg noterer det",
+            videre: "Videre"
+        },
+        /*---- Punktet i vendeTilbage[] ved "Jeg noterer det" ----*/
+        vendeTilbageTekst: "Lære mere om det, de søger",
+        answerKey: "formuleringTjek",
+        next: null /* motoren: "juster" → 4.1 (og tilbage hertil); ellers → 4.3 */
+    },
+    "4.3": {
+        id: "4.3", modul: 4, type: "text",
+        heading: "De står stadig på skiven",
+        /*---- Målskiven med hendes formulering i midten og dem, hun var bange for at lukke ude (1.7), som mærkater. Motoren sætter teksterne ind ----*/
+        maalskive: {},
+        paragraphs: ["Kan du huske dem, du var bange for at lukke ude? Her er de. De står stadig på skiven. De er stadig velkomne hos dig – og mange af dem vil kunne genkende sig selv i det, du skriver, selvom det ikke er skrevet direkte til dem."],
+        /*---- Bruges i stedet, når hun ikke skrev nogen i 1.7 ----*/
+        paragraphsIngen: ["Her er din målskive. Dit bud står i midten – og hele resten af skiven er stadig åben."],
+        nextButtonText: "Nu prøver jeg at skrive til dem",
+        next: "4.4"
+    },
+    "4.4": {
+        id: "4.4", modul: 4, type: "skrivTilDem",
+        heading: "Skriv til dem",
+        /*---- Lises tekst fra 1.6, altid med mærkatet (på eftersynet har hun ikke set den før) ----*/
+        eksempelLise: {
+            maerkat: "Fiktivt eksempel · Lise, zoneterapeut",
+            tekst: "\"Kender du det, når børnene endelig sover, og hovedet stadig kører med madpakker, mails og alt det, du ikke nåede i dag? Hos mig får du en time, hvor ingen har brug for noget fra dig.\""
+        },
+        paragraphs: [
+            "Nu skal du prøve det af. Skriv én sætning direkte til din målgruppe – som Lise gjorde. Skriv \"du\", og beskriv den situation, de står i, og hvad der sker hos dig. Ikke hvad behandlingen gør ved dem.",
+            "Det er ikke en færdig tekst. Det er en lille prøve – en prototype – så du kan mærke, om din målgruppe føles levende."
+        ],
+        feltLabel: "Min sætning til dem",
+        startsaetning: "Kender du det, når …",
+        hjaelpelinje: "Beskriv situationen og hvad der sker hos dig – ikke et resultat.",
+        /*---- "Sådan vil jeg sige det" folder svaret ud under feltet (samme skærm), og knappen skifter til nextButtonText ----*/
+        visKnap: "Sådan vil jeg sige det",
+        respons: [
+            "Læs den igen. Kan du se dem for dig, når du læser den? Så har du fat i noget.",
+            "Du må gerne begynde at bruge dit bud allerede nu – i dine tekster, dine opslag og når du fortæller om din praksis. Du behøver ikke vente, til du er helt sikker. Du bliver klogere, mens du bruger det. Og den bliver bedst, når du har prøvet den af på dem, den er skrevet til. Det er det, vi kigger på nu."
+        ],
+        ideBank: { tekst: "Vil du gemme sætningen til senere? Læg den i idé-banken." },
+        answerKey: "saetningTilDem",
+        nextButtonText: "Hvordan prøver jeg den af?",
+        next: "5.1"
     }
 };

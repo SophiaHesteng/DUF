@@ -8,6 +8,7 @@ import {
     setRumNavigation,
     setRumNavn,
     escapeHtml,
+    startsaetningTilFelt,
     headerHtml,
     footerHtml,
     renderScreen,
@@ -74,21 +75,21 @@ function foerLinjeHtml(boble) {
     return boble.foerLinje ? `<p class="hvem-hjaelpelinje maal-foer-linje">${boble.foerLinje}</p>` : "";
 }
 
-/*---- type: "text" - den fælles læseskærm, med målskiven over teksten, når boblen har `maalskive` (1.5) ----*/
+/*---- type: "text" - den fælles læseskærm, med målskiven over teksten, når boblen har `maalskive` (1.5, 4.3). I 4.3 giver motoren hendes formulering og mærkaterne (ctx.maalskive) ----*/
 function showMaalTextBoble(boble, ctx, onNext, onExit) {
     const skive = boble.maalskive
-        ? maalskiveHtml({ ...boble.maalskive, beskrivelse: SMAA_TEKSTER.maalskiveBeskrivelse })
+        ? maalskiveHtml({ ...boble.maalskive, ...(ctx.maalskive || {}), beskrivelse: SMAA_TEKSTER.maalskiveBeskrivelse })
         : "";
     showTextBoble(boble, { ...ctx, foerTekst: foerLinjeHtml(boble) + skive }, onNext, onExit);
 }
 
-/*---- type: "skriv" - de fælles tekstfelter. I 2.3 står hendes værdier fra Hvem er du i en lille boks, når de findes (ctx.vaerdier fra motoren). Værdierne er hendes egne ord, så de escapes ----*/
+/*---- type: "skriv" - de fælles tekstfelter, med den lille linje øverst, når boblen har `foerLinje` (3.1 efter "skriv det om"). I 2.3 står hendes værdier fra Hvem er du i en lille boks, når de findes (ctx.vaerdier fra motoren). Værdierne er hendes egne ord, så de escapes ----*/
 function showMaalSkrivBoble(boble, ctx, onNext, onExit) {
     const vist = { ...boble };
     if (boble.vaerdiBoks && ctx.vaerdier?.length) {
         vist.boks = { paragraphs: [boble.vaerdiBoks.replace("{vaerdier}", escapeHtml(ctx.vaerdier.join(", ")))] };
     }
-    showSkrivBoble(vist, ctx, onNext, onExit);
+    showSkrivBoble(vist, { ...ctx, foerTekst: foerLinjeHtml(boble) }, onNext, onExit);
 }
 
 /*---- type: "bange" - 1.7. Ét felt og knappen "Der er ingen". Svaret under skifter med det, hun gør: skriver hun noget, takker vi; trykker hun "Der er ingen", tømmes feltet. "Videre" er grå, til hun har gjort det ene eller det andet.
@@ -147,9 +148,12 @@ function egetKortHtml(tekst) {
         </li>`;
 }
 
-/*---- type: "kortFelter" - 2.2 (senere også 3.3 og V.1). Korte felter som små kort, der kan slettes igen, højst `max`. Hvert felt er højst KORT_MAKS tegn: rummet gemmer kun det, der går igen hos flere - ikke historier om én person (DUF's juridiske retningslinjer, afsnit 4; se toppen af js/data/maalgruppe.js).
+/*---- type: "kortFelter" - 2.2 og 3.3 (senere også V.1). Korte felter som små kort, der kan slettes igen, højst `max`. Hvert felt er højst KORT_MAKS tegn: rummet gemmer kun det, der går igen hos flere - ikke historier om én person (DUF's juridiske retningslinjer, afsnit 4; se toppen af js/data/maalgruppe.js).
  * `ingenMoenster` (2.2): et lille link under felterne; for nystartede viser det også et felt til hendes ønske (`oenskeFelt`).
- * Svaret: { kort: [tekst], ingenMoenster, oenske } ----*/
+ * `springOver` (3.3): en knap ved siden af "Videre", der går videre uden kort ({ sprungetOver: true }); det, hun skrev, huskes.
+ * `responsKort` står under kortene, når der er mindst ét; `responsTillaeg` (nystartet) tilføjes under.
+ * `forklaring`: nøglen i SMAA_TEKSTER til skærmlæser-forklaringen, når "Videre" er grå.
+ * Svaret: { kort: [tekst], ingenMoenster, oenske, sprungetOver } ----*/
 function showKortFelterBoble(boble, ctx, onNext, onExit) {
     const kort = [...(ctx.prefill?.kort || [])];
     let ingenMoenster = Boolean(ctx.prefill?.ingenMoenster);
@@ -181,7 +185,11 @@ function showKortFelterBoble(boble, ctx, onNext, onExit) {
         <div id="kort-respons" role="status"></div>
         ${footerHtml(boble)}
     `;
-    renderScreen(boble, ctx, { bodyHtml, ctaHtml: videreKnapHtml(boble.nextButtonText, "kort-forklaring", SMAA_TEKSTER.kortFelterKraever) }, onExit);
+    const springKnap = boble.springOver
+        ? `<button type="button" class="btn btn--regular btn--outline-green" data-spring-over>${boble.springOver.tekst}</button>`
+        : "";
+    const forklaring = SMAA_TEKSTER[boble.forklaring] || SMAA_TEKSTER.kortFelterKraever;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: springKnap + videreKnapHtml(boble.nextButtonText, "kort-forklaring", forklaring) }, onExit);
 
     const next = document.querySelector("#next-button");
     const liste = document.querySelector("[data-kortliste]");
@@ -198,8 +206,9 @@ function showKortFelterBoble(boble, ctx, onNext, onExit) {
         maxNaaet.hidden = !fuld;
         if (linkKnap) linkKnap.setAttribute("aria-pressed", String(ingenMoenster));
         if (oenskeBlok) oenskeBlok.hidden = !ingenMoenster;
-        const tekst = ingenMoenster ? im?.respons : (kort.length ? boble.responsMoenstre : "");
-        respons.innerHTML = tekst ? `<div class="panel"><p>${tekst}</p></div>` : "";
+        const tekster = ingenMoenster ? [im?.respons] : (kort.length ? [boble.responsKort, boble.responsTillaeg] : []);
+        const vist = tekster.filter(Boolean);
+        respons.innerHTML = vist.length ? `<div class="panel">${vist.map((p) => `<p>${p}</p>`).join("")}</div>` : "";
         /*---- Tekst i feltet, hun ikke har trykket "Tilføj" ved, tæller også (den kommer med, når hun trykker "Videre") ----*/
         laasKnap(next, !kort.length && !ingenMoenster && !felt.value.trim(), "kort-forklaring");
     };
@@ -252,6 +261,10 @@ function showKortFelterBoble(boble, ctx, onNext, onExit) {
         if (rest && kort.length < max && !kort.some((k) => k.toLowerCase() === rest.toLowerCase())) kort.push(rest);
         const oenske = ingenMoenster ? (document.querySelector("#oenske-felt")?.value.trim() || "") : "";
         onNext({ kort: [...kort], ingenMoenster, oenske });
+    });
+    document.querySelector("[data-spring-over]")?.addEventListener("click", () => {
+        const rest = felt.value.trim().slice(0, KORT_MAKS);
+        onNext({ kort: rest && !kort.includes(rest) ? [...kort, rest] : [...kort], ingenMoenster: false, oenske: "", sprungetOver: true });
     });
 }
 
@@ -315,6 +328,101 @@ function showOverlapBoble(boble, ctx, onNext, onExit) {
     });
 }
 
+/*---- type: "tjek" - 4.2. To spørgsmål med "Ja" / "Ikke helt". Når begge er besvaret, giver motoren (ctx.tjekRespons) svaret og knapperne (fx "Justér" / "Jeg noterer det"). Retter hun et svar, skifter svaret med. Samme greb som eftersynet, men med andre knap-tekster.
+ * Svaret: { svar: { <id>: true | false }, handling: "juster" | "noter" | "videre" } ----*/
+function showTjekBoble(boble, ctx, onNext, onExit) {
+    const svar = { ...(ctx.prefill?.svar || {}) };
+
+    const spoergsmaalHtml = boble.spoergsmaal.map((s) => `
+        <fieldset class="eftersyn-spoergsmaal">
+            <legend>${s.tekst}</legend>
+            <div class="eftersyn-knapper">
+                <button type="button" class="keyword-chip ord-chip" data-sp="${s.id}" data-vaerdi="ja" aria-pressed="${svar[s.id] === true}">${boble.jaTekst}</button>
+                <button type="button" class="keyword-chip ord-chip" data-sp="${s.id}" data-vaerdi="nej" aria-pressed="${svar[s.id] === false}">${boble.ikkeHeltTekst}</button>
+            </div>
+        </fieldset>`).join("");
+
+    const bodyHtml = `${headerHtml(boble, ctx)}${spoergsmaalHtml}<div id="tjek-respons"></div>${footerHtml(boble)}`;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: "" }, onExit);
+
+    const slot = document.querySelector("#tjek-respons");
+    const visRespons = () => {
+        if (!boble.spoergsmaal.every((s) => typeof svar[s.id] === "boolean")) {
+            slot.innerHTML = "";
+            return;
+        }
+        const r = ctx.tjekRespons(svar);
+        slot.innerHTML = `
+            <div class="panel" role="status">${r.tekster.map((p) => `<p>${p}</p>`).join("")}</div>
+            <div class="section-cta section-cta--column">
+                ${r.knapper.map((k, i) => `<button type="button" class="btn btn--regular ${i === 0 ? "btn--solid-omraade" : "btn--outline-green"}" data-tjek-handling="${k.id}">${k.text}</button>`).join("")}
+            </div>`;
+        slot.querySelectorAll("[data-tjek-handling]").forEach((knap) => {
+            knap.addEventListener("click", () => onNext({ svar: { ...svar }, handling: knap.dataset.tjekHandling }));
+        });
+    };
+
+    document.querySelectorAll("[data-sp]").forEach((knap) => {
+        knap.addEventListener("click", () => {
+            svar[knap.dataset.sp] = knap.dataset.vaerdi === "ja";
+            document.querySelectorAll(`[data-sp="${knap.dataset.sp}"]`).forEach((k) => k.setAttribute("aria-pressed", String(k === knap)));
+            visRespons();
+        });
+    });
+    visRespons();
+}
+
+/*---- type: "skrivTilDem" - 4.4. Lises sætning som eksempel (med mærkatet "Fiktivt eksempel"), ét felt med startsætningen "Kender du det, når …". "Sådan vil jeg sige det" folder svaret ud under feltet (på samme skærm, så det stadig er én boble i historikken), flytter fokus derhen og skifter knappen til nextButtonText. Kommer hun tilbage med tekst i feltet, står svaret allerede fremme. Samme greb som 1.6 i Sådan lyder.
+ * Svaret: { tekst } ----*/
+function showSkrivTilDemBoble(boble, ctx, onNext, onExit) {
+    const foer = ctx.prefill?.tekst || "";
+    let vist = Boolean(foer.trim());
+    const start = startsaetningTilFelt(boble.startsaetning);
+
+    const bodyHtml = `
+        ${headerHtml(boble, ctx)}
+        <div class="maal-lise">
+            <span class="maal-fiktiv">${boble.eksempelLise.maerkat}</span>
+            <p>${boble.eksempelLise.tekst}</p>
+        </div>
+        <label class="section-subheading hvem-felt-label" for="saetning-felt">${boble.feltLabel}</label>
+        <textarea id="saetning-felt" class="text-input" rows="2" placeholder="${escapeHtml(boble.startsaetning)}" aria-describedby="saetning-hjaelp">${escapeHtml(foer)}</textarea>
+        <p class="hvem-hjaelpelinje" id="saetning-hjaelp">${boble.hjaelpelinje}</p>
+        <div class="maal-fold" id="saetning-respons" tabindex="-1"${vist ? "" : " hidden"}>
+            <div class="section-body">${boble.respons.map((p) => `<p>${p}</p>`).join("")}</div>
+        </div>
+        ${footerHtml(boble)}
+    `;
+    renderScreen(boble, ctx, { bodyHtml, ctaHtml: videreKnapHtml(vist ? boble.nextButtonText : boble.visKnap, "saetning-forklaring", SMAA_TEKSTER.skrivTilDemKraever) }, onExit);
+
+    const next = document.querySelector("#next-button");
+    const felt = document.querySelector("#saetning-felt");
+    /*---- En startsætning, hun ikke har skrevet videre på, tæller som tom ----*/
+    const tekst = () => (felt.value.trim() === start.trim() ? "" : felt.value.trim());
+    const opdater = () => laasKnap(next, !tekst(), "saetning-forklaring");
+
+    felt.addEventListener("focus", () => {
+        if (felt.value.trim()) return;
+        felt.value = start;
+        felt.setSelectionRange(felt.value.length, felt.value.length);
+    });
+    felt.addEventListener("input", opdater);
+    opdater();
+
+    next.addEventListener("click", () => {
+        if (erLaast(next)) return;
+        if (!vist) {
+            vist = true;
+            const blok = document.querySelector("#saetning-respons");
+            blok.hidden = false;
+            blok.focus();
+            next.textContent = boble.nextButtonText;
+            return;
+        }
+        onNext({ tekst: tekst() });
+    });
+}
+
 /*---- MIDLERTIDIG - kun mens rummet bygges i faser. Vises, når flowet når en boble, der ikke er bygget endnu, så alle veje kan afprøves. `ctx.manuskriptId` er den boble, der kommer næste gang (ses med ?test=1). SKAL FJERNES, før rummet merges til branding-setup (aftalt med Heidi 2026-12-04) ----*/
 function showIkkeByggetBoble(boble, ctx, onNext, onExit) {
     const bodyHtml = `
@@ -332,6 +440,8 @@ export const RENDERERS = {
     bange: showBangeBoble,
     kortFelter: showKortFelterBoble,
     overlap: showOverlapBoble,
+    tjek: showTjekBoble,
+    skrivTilDem: showSkrivTilDemBoble,
     ikkeBygget: showIkkeByggetBoble
 };
 
