@@ -73,6 +73,7 @@ window.PRAKTIKPLAN = {
         },
         {
             id: 6,
+<<<<<<< Updated upstream
             titel: "Lav intern juridisk guideline for DUF's materiale",
             ejere: ["heidi"],
             dato: "2026-12-02",
@@ -86,6 +87,13 @@ window.PRAKTIKPLAN = {
             dato: null,
             status: "ikke-startet",
             note: "Deadline: ikke sat\nHænger sammen med: opgave 3 (Byg login til DUF vækstunivers) – kun løst. Det er en lille øve-opgave i login og i at gemme data på serveren, som kan give erfaring til den.\nBranch: opgave-7-plan-formular (fra main)\n\nFORMÅL\nTeamet skal kunne tilføje, rette og slette opgaver i planen direkte på nettet (også fra telefonen) uden VS Code og uden at redigere kode. I dag skal man rette i plan/opgaver.js, hvor et manglende komma kan få planen til at gå i stykker.\n\nHVAD SKAL LAVES\nEn lille formular på plan-siden: \"Ny opgave\", \"Ret\" og \"Slet\" med felter til titel, ansvarlig, dato, tid, status, note, links – og nye felter til deadline og sammenhæng med andre opgaver. Opgaverne gemmes på serveren hos Simply, og kun indloggede kan rette.\n\nVIGTIGT AT VIDE FØR START\n- Siden er i dag statiske filer, som GitHub uploader til Simply via FTP ved hvert push til main (.github/workflows/deploy.yml). Uploaden må ikke overskrive de gemte opgaver.\n- Intet kodeord eller login må ligge i repoet (repoet uploades til public_html).\n\nTJEKLISTE\nUndersøg og beslut\n[ ] Tjek, hvad webhotellet hos Simply tilbyder (PHP-version, MySQL-database)\n[ ] Beslut, hvor opgaverne gemmes: en JSON-fil på serveren (enklest) eller en MySQL-tabel\n[ ] Beslut login: ét fælles kodeord for teamet, eller ét login pr. person (god øvelse til opgave 3)\n[ ] Afklar med Heidi: må alle se planen, eller skal den også kræve login?\n[ ] Skriv beslutningerne kort i SÅDAN-VIRKER-DET.md\n\nByg\n[ ] Et lille PHP-script (endpoint) med fire handlinger: hent alle, opret, ret, slet\n[ ] Gem kodeord/forbindelsesoplysninger i en fil på serveren uden for public_html (ikke i repoet)\n[ ] Login med session; tjek login ved hver ændring, ikke kun ved visning\n[ ] Flyt de nuværende opgaver fra plan/opgaver.js over i det nye lager (én gang), og lad plan.js hente derfra\n[ ] Formular i plan/: Ny opgave / Ret / Slet (med \"Er du sikker?\" ved slet)\n[ ] Tjek felterne: titel og ansvarlig skal udfyldes, dato i formatet ÅÅÅÅ-MM-DD\n[ ] Vis deadline og sammenhæng i planen (opdatér plan.js og plan.css)\n[ ] Virker på mobil (store knapper, formular på én kolonne)\n\nSikkerhed\n[ ] Escape al tekst, der vises (så ingen kan indsætte kode via en opgave)\n[ ] Kun HTTPS\n[ ] Backup: gem en kopi af opgaverne før hver ændring, eller en \"Download alle\"-knap\n\nOvergang\n[ ] Ret deploy.yml, så datafilen ikke uploades/overskrives (exclude), hvis den ligger i public_html\n[ ] Opdatér CLAUDE.md: reglen om, at plan/opgaver.js må committes direkte på main, gælder ikke længere, når planen gemmes på serveren\n[ ] Opdatér skillen/dokumentationen om, hvor opgaverne ligger\n\nFærdig når\n[ ] Testet på mobil og desktop: log ind, opret, ret, slet, log ud – og at planen ser rigtig ud bagefter\n[ ] En push til main sletter ikke de gemte opgaver\n[ ] Forklaring i alle tre lag (kommentarer, commit/pull request, SÅDAN-VIRKER-DET.md)\n[ ] Heidi har godkendt"
+=======
+            titel: "Ret lagringsteksten og sikr jsPDF-scriptet",
+            ejere: ["heidi", "sophia"],
+            dato: null,
+            status: "ikke-startet",
+            note: "Formål: Brugeren skal forstå, hvad der gemmes, og ingen fremmed kode må kunne læse hendes gemte svar.\nHænger sammen med opgave 5 (bohemi.dk som portal).\n\nOpgave:\n1. Ret teksten i js/components/storageNotice.js. Den nævner kun Visuel style guide og PDF, men Branding gemmer også nu. Sig, at fravalget gælder hele DUF og sletter alt, der er gemt i browseren.\n2. Tilføj integrity og crossorigin=\"anonymous\" på jsPDF-scriptet i visuel-style-guide.html.\n\nFærdig når:\n- Teksten passer til, hvad der faktisk gemmes, på alle tre sider med knappen (vælg rum Visuelt udtryk, vælg rum Branding, Visuel style guide).\n- jsPDF har integrity, og PDF-download virker stadig.\n- Testet på mobil og desktop, og forklaringen er skrevet."
+>>>>>>> Stashed changes
         }
     ]
 };
