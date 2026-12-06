@@ -4004,6 +4004,12 @@ body[data-side=hvem-kan-du-hjaelpe] .eftersyn-spoergsmaal legend + * {
   cursor: default;
 }
 
+/*---- 6.1: "Gem i min brandguide" er grå, til hun har valgt en markering. Den bruger aria-disabled som "Videre", så den skal have samme udseende (se #next-button ovenfor) ----*/
+#gem-brandguide[aria-disabled=true] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /*---- 6.1 og V.1: markeringen, og det lille "Forslag"-mærke ved "afklaret" (det er ikke valgt - hun vælger selv) ----*/
 .maal-markering {
   margin: 8px 0 16px;
