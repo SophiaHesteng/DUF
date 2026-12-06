@@ -3883,6 +3883,15 @@ body[data-side=hvem-kan-du-hjaelpe] .eftersyn-spoergsmaal {
   border-radius: 12px;
   background: #FEF3E8;
   margin-bottom: 12px;
+  /*---- En <legend> lægger sig altid oven på rammens kant. float + width: 100% trækker den ind i kortet, og knapperne under skal så "clear" den ----*/
+}
+body[data-side=hvem-kan-du-hjaelpe] .eftersyn-spoergsmaal legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+}
+body[data-side=hvem-kan-du-hjaelpe] .eftersyn-spoergsmaal legend + * {
+  clear: both;
 }
 
 /*---- 2.2 (senere 3.3 og V.1): de korte felter som små kort, der kan slettes ----*/
