@@ -1,6 +1,6 @@
 # MANUSKRIPT — Hvem kan du bedst hjælpe?
 
-*Status: Godkendt af Heidi 2026-12-04 efter fire runder og to second opinions fra ChatGPT. Skrevet fra bunden (intet ChatGPT-udkast) ud fra [[DUF Vækstrum Context - Hvem kan du bedst hjælpe]] (udkast 4), [[DUF Vækstområde Context - Branding]] og [[DUF Juridiske retningslinjer for indhold]] (udkast 3/12-2026, ikke verificeret af en jurist), i tonen fra [[DUF Proces - Manuskript-revision og tone]] og med [[DUF Manuskript - Sådan lyder din praksis]] som formforbillede. Ændringslog, besvarede spørgsmål og afvigelser fra Context ligger i [[DUF Manuskript-revision - Hvem kan du bedst hjælpe]]. Vækstrum-ID: BRA-MAALGRUPPE-001 · uddybende · hjem: Branding. Forslag til side: `vaekstrum-maalgruppe.html`. Branch: `BRA-MAALGRUPPE` (ud fra `branding-setup`). Repo-kopi: `docs/duf-manuskript-maalgruppe.md`.*
+*Status: Godkendt af Heidi 2026-12-04; opdateret 2026-12-06 med det, der kom til under bygningen (6.1-links, "Forslag"-mærket, V.1-indgangen, teksterne i `vendeTilbage[]`, en ny gennemgang) og den nye standardhenvisning fra de juridiske retningslinjer v0.9. Godkendt efter fire runder og to second opinions fra ChatGPT. Skrevet fra bunden (intet ChatGPT-udkast) ud fra [[DUF Vækstrum Context - Hvem kan du bedst hjælpe]] (udkast 4), [[DUF Vækstområde Context - Branding]] og [[DUF Juridiske retningslinjer for indhold]] (udkast 3/12-2026, ikke verificeret af en jurist), i tonen fra [[DUF Proces - Manuskript-revision og tone]] og med [[DUF Manuskript - Sådan lyder din praksis]] som formforbillede. Ændringslog, besvarede spørgsmål og afvigelser fra Context ligger i [[DUF Manuskript-revision - Hvem kan du bedst hjælpe]]. Vækstrum-ID: BRA-MAALGRUPPE-001 · uddybende · hjem: Branding. Side: `hvem-kan-du-hjaelpe.html`. Bygget på `bra-maalgruppe-001-hvem-kan-du-hjaelpe` og merget til `branding-setup` 2026-12-06. Repo-kopi: `docs/duf-manuskript-maalgruppe.md`.*
 
 *Bygget 2026-12-04 til 2026-12-06 som `hvem-kan-du-hjaelpe.html` (side-id `hvem-kan-du-hjaelpe`, som rummet allerede havde på vælg rum-siden) på branchen `bra-maalgruppe-001-hvem-kan-du-hjaelpe` – ikke de foreslåede `vaekstrum-maalgruppe.html` og `BRA-MAALGRUPPE` ovenfor (Heidis brief). "Vend tilbage" åbnes med `hvem-kan-du-hjaelpe.html?vend=tilbage`. Se SÅDAN-VIRKER-DET.md.*
 
@@ -72,7 +72,7 @@ Alt gemmes lokalt på brugerens enhed *(skal bekræftes af Sophia, se "Spørgsm�
 - `formulering` (1–3 sætninger) (4.1) – udfyldt på forhånd med `maalgruppeEftersyn.beskrivelse`, hvis den findes
 - `formuleringHistorik[]` ({ tekst, dato }) – den tidligere formulering gemmes her, hver gang hun ændrer den (4.1 ved justering, V.1). Historikken forsvinder aldrig.
 - `formuleringTjek` ({ konkret, fagligt }) (4.2)
-- `vendeTilbage[]` ({ id, tekst, kilde, dato }) – det, hun vil vende tilbage til. Oprettes af: nej-svar i 1E.2 på vejen "Den er god nok for nu" (ét punkt pr. nej, `kilde: "1E.2-<spørgsmål>"`, tekst fx *"Beskrive dem som mennesker i en situation"*) og "Jeg noterer det" i 4.2 (`kilde: "4.2-fagligt"`, tekst *"Lære mere om det, de søger"*). Vises med en rolig markering i del 03 og øverst i V.1. **Hun kan selv fjerne et punkt** (lille "Fjern"-knap). Punkter forsvinder ikke automatisk, når formuleringen ændres.
+- `vendeTilbage[]` ({ id, tekst, kilde, dato }) – det, hun vil vende tilbage til. Oprettes af: nej-svar i 1E.2 på vejen "Den er god nok for nu" (ét punkt pr. nej, `kilde: "1E.2-<spørgsmål>"`, teksterne: mennesker → *"Beskrive dem som mennesker i en situation"*, livssituation → *"Beskrive deres livssituation og behov frem for en diagnose eller min metode"*, konkret → *"Kunne se et konkret menneske for mig"*, bedste match → *"Mærke efter, om jeg er det bedste match – også fagligt"*, hørt → *"Lytte efter, hvad de selv siger"* (nystartet: *"Finde ud af, hvad jeg vil lytte efter"*)) og "Jeg noterer det" i 4.2 (`kilde: "4.2-fagligt"`, tekst *"Lære mere om det, de søger"*). Vises med en rolig markering i del 03 og øverst i V.1. **Hun kan selv fjerne et punkt** (lille "Fjern"-knap). Punkter forsvinder ikke automatisk, når formuleringen ændres.
 - `saetningTilDem` (4.4)
 - `lytteMaader[]` (samtaler / afstemning / spoergeskema) (5.1)
 - `lytteNotat` ({ spoergsmaal[], gemt }) (5.2)
@@ -359,7 +359,7 @@ Modulets formål: at gøre målgruppen menneskelig – fra tal og kasser til men
   - *Ikke sådan:* "Kvinder med stress." / "Dem, der vil have zoneterapi."
 
   Kig på det, du har skrevet. Står der en diagnose eller din metode?
-  - *Lille, rolig boks under (standardhenvisning):* Der er regler for, hvad du må love i din markedsføring. Læs mere hos Forbrugerombudsmanden, eller spørg din brancheforening.
+  - *Lille, rolig boks under (standardhenvisning):* Der gælder særlige regler for, hvordan behandlinger må markedsføres. Læs mere hos Styrelsen for Patientsikkerhed, eller spørg din brancheforening.
   - **Se også:** Den gode praksis. *Det, du skal vide om regler og jura, når du driver din praksis.*
 - **Eventuel interaktion:** "Nej, det er beskrevet som en situation" / "Ja, jeg vil skrive det om".
 - **Eventuel respons eller feedback:**
@@ -545,7 +545,7 @@ Modulets formål: at lære målgruppen bedre at kende – ikke at indsamle data 
 
 ### Boble 6.1 — Din brandguide · Målgruppe
 
-- **Hvad brugeren møder på denne skærm:** Her er den del af din brandguide, der handler om, hvem din praksis bedst kan hjælpe. *(Forhåndsvisning af del 03 · Målgruppe: hendes formulering øverst; under den menneskerne – hvor de er i livet, hvad der fylder, hvad de ønsker, hvad de søger; deres egne ord, delt i "hørt" og "foreløbige bud"; hendes sætning til dem; dato; og punkterne i `vendeTilbage[]` med en rolig markering. Tomme dele vises som "Kan skrives ind senere" – ikke som en fejl.)*
+- **Hvad brugeren møder på denne skærm:** Her er den del af din brandguide, der handler om, hvem din praksis bedst kan hjælpe. *(Forhåndsvisning af del 03 · Målgruppe: hendes formulering øverst; under den menneskerne – hvor de er i livet, hvad der fylder, hvad de ønsker, hvad de søger; deres egne ord, delt i "hørt" og "foreløbige bud"; hendes sætning til dem; dato; og punkterne i `vendeTilbage[]` med en rolig markering. Tomme dele vises som "Kan skrives ind senere" – ikke som en fejl – med linket **"Skriv det ind nu"**: menneskerne → 3.1, deres egne ord → 3.3 (kun når der hverken er hørte eller foreløbige ord), sætningen til dem → 4.4. Hoppet har retur: boblens sidste knap hedder "Tilbage til din brandguide" og fører til 6.1; en valgt markering huskes, og er del 03 allerede gemt, gemmes den igen med det nye indhold (markeringen uændret). Boblerne virker også på eftersynsvejen.)*
 
   Hvordan vil du markere din målgruppe? Uanset hvad du vælger, er den altid åben for justering. Du kan ændre den, hver gang du bliver klogere.
 
@@ -557,12 +557,12 @@ Modulets formål: at lære målgruppen bedre at kende – ikke at indsamle data 
   - "Det er den målgruppe, jeg bruger nu" → *afklaret*
   - "Det er et bud, jeg vil prøve af først" → *hypotese*
 
-  *(Intet er valgt på forhånd. Kom hun ind ad eftersynet med ja til, at den bygger på noget, hun har hørt, står "Det er den målgruppe, jeg bruger nu" øverst som forslag – men hun vælger selv.)* Derefter knappen "Gem i min brandguide".
+  *(Intet er valgt på forhånd. Kom hun ind ad eftersynet med ja til, at den bygger på noget, hun har hørt, står "Det er den målgruppe, jeg bruger nu" øverst med et lille mærke "Forslag" – men uden at være valgt. Hun vælger altid selv.)* Derefter knappen "Gem i min brandguide" – inaktiv (og synligt grå), til en markering er valgt.
 - **Eventuel respons eller feedback:**
   - *Afklaret:* Godt. Så er det den, du skriver til fra nu af – og du justerer, når du hører noget nyt.
   - *Et bud:* Godt. Så ved du, at det er noget, du vil prøve af. Du kan ændre markeringen, når du har lyttet.
   - *Efter gem (begge):* Gemt. De andre dele af din brandguide fylder du ud i de andre rum om branding – i den rækkefølge, du selv vil.
-- **Hvad der leder videre:** Knappen "Videre".
+- **Hvad der leder videre:** Knappen "Videre" (vises først efter Gem).
 - **Gemmes/får betydning senere:** `brandguide.del03`. **Markeringen vælger hun selv** – systemet ændrer den aldrig automatisk. "Afklaret" betyder "den, jeg bruger nu", ikke "færdig". Samles i Brandings fælles samling.
 
 ### Boble 6.2 — To linjer til din biografi *(valgfri)*
@@ -594,6 +594,8 @@ Modulets formål: at lære målgruppen bedre at kende – ikke at indsamle data 
 *Boblen åbnes, når hun vender tilbage til rummet, efter det er gennemført – fra "vælg rum"-siden eller fra del 03 i brandguiden ("Opdatér med det, jeg har hørt"). Den kan bruges så mange gange, hun vil.*
 
 ### Boble V.1 — Det har jeg hørt
+
+*Til udvikling: åbnes med `hvem-kan-du-hjaelpe.html?vend=tilbage` (konstanten `MAALGRUPPE_VEND_TILBAGE`); parameteren ignoreres, hvis rummet ikke er gennemført. Linket "Opdatér med det, jeg har hørt" står på kortet på vælg rum-siden, kun når rummet er gennemført. V.1 vises i rammen med overskriften "Det har jeg hørt" i stedet for modul- og boblelinje og bruger kun det gemte resultat. "Gem" sender til `BRANDING_HUB`.*
 
 - **Hvad brugeren møder på denne skærm:** Velkommen tilbage. *(Hendes formulering, hendes markering, lytte-notatets spørgsmål og evt. punkterne i `vendeTilbage[]` vises øverst. Har hun været her før, vises de tidligere poster som en lille, sammenfoldet liste med dato.)* Hvad har du hørt, siden sidst? Skriv det, der går igen – de ord og vendinger, flere bruger, og det, der overraskede dig.
 - **Eventuel interaktion:** To lister med korte kort:
@@ -639,4 +641,5 @@ Modulets formål: at lære målgruppen bedre at kende – ikke at indsamle data 
 - **Juridisk:** eksemplerne (Lise, nypensionerede, forældre til små børn, afstemningen, spørgeskemaets eksempelspørgsmål) er skrevet efter de juridiske retningslinjer, som endnu ikke er verificeret af en jurist. Tjek dem igen, når retningslinjerne er verificeret.
 - **Se også-skilte** peger på rum, der ikke er bygget endnu (Velkommen til Branding, Den gode praksis, Sociale medier). De er kun informative.
 - **Mobil:** målskiven, de tre cirkler, kort-felterne og brandguide-forhåndsvisningen skal testes på smal skærm.
+- **Når et gennemført rum tages igen** (bygget 2026-12-06): rummet starter med tomme felter, som de andre rum. Ved afslutningen lægges historikken sammen: `hoert[]` og `formuleringHistorik[]` bevares (en ændret formulering lægges oveni), `maalgruppeOrd[]` lægges sammen (et hørt ord forbliver hørt), ikke-fjernede punkter i `vendeTilbage[]` bevares (uden dubletter), og markeringen er den, hun vælger i 6.1. *At vise svarene fra sidst i felterne er en opgave på tværs af alle rum (Heidi 2026-12-06).*
 - **Context-dokumenterne** (Vækstrum Context for rummet og Branding Context) opdateres ved næste gennemgang. Manuskriptet her er gældende. Det skal rettes dér: lytningen er ikke et krav for at blive færdig; markeringen vælger hun selv; "supplement"-budskabet er flyttet fra Modul 4 til Den gode praksis; målskiven, persona i Det gode indhold, "bedste match", styrkebaseret anbefaling og `maalgruppeOrd[]`.

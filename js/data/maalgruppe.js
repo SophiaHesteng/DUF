@@ -502,7 +502,7 @@ export const BOBLER = {
         ],
         afterList: "Kig på det, du har skrevet. Står der en diagnose eller din metode?",
         /*---- Standardhenvisningen. Rummet forklarer ikke selv reglerne (vi peger - vi vejleder ikke) ----*/
-        boks: { paragraphs: ["Der er regler for, hvad du må love i din markedsføring. Læs mere hos Forbrugerombudsmanden, eller spørg din brancheforening."] },
+        boks: { paragraphs: ["Der gælder særlige regler for, hvordan behandlinger må markedsføres. Læs mere hos Styrelsen for Patientsikkerhed, eller spørg din brancheforening."] },
         seOgsaa: { maal: "den-gode-praksis", tekst: "Det, du skal vide om regler og jura, når du driver din praksis." },
         /*---- Id'erne bruges i motoren: "skrivOm" sender tilbage til felterne i 3.1 og derefter hertil igen - ret kun teksterne ----*/
         options: [
