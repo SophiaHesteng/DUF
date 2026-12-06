@@ -577,13 +577,19 @@ function showOrdListerBoble(boble, ctx, onNext, onExit) {
     });
 }
 
-/*---- type: "ordValg" - 3.2, når målgruppens egne ord findes (fra "Hvem kan du bedst hjælpe?", ikke bygget endnu). Hun trykker på de ord, hun vil bruge. "Spring over" går videre uden ord.
+/*---- type: "ordValg" - 3.2, når målgruppens egne ord findes (fra "Hvem kan du bedst hjælpe?"). Ordene står i to grupper: dem, hun har hørt, og de foreløbige bud (nystartede). En gruppe uden ord vises ikke. Hun trykker på de ord, hun vil bruge. "Spring over" går videre uden ord.
+ * ctx.kort = [{ ord, kilde: "hoert" | "foreloebigt" }]
  * Svaret: { valgte: [ord], sprungetOver } ----*/
 function showOrdValgBoble(boble, ctx, onNext, onExit) {
     const foer = new Set(ctx.prefill?.valgte || []);
+    const kort = ctx.kort || [];
+    const gruppe = (titel, liste) => (liste.length
+        ? `<h3 class="section-subheading hvem-felt-label">${titel}</h3><div class="keyword-list">${liste.map((o) => chipHtml(o.ord, foer.has(o.ord))).join("")}</div>`
+        : "");
     const bodyHtml = `
         ${headerHtml(boble, ctx)}
-        <div class="keyword-list">${(ctx.kort || []).map((o) => chipHtml(o, foer.has(o))).join("")}</div>
+        ${gruppe(boble.gruppeHoert, kort.filter((o) => o.kilde !== "foreloebigt"))}
+        ${gruppe(boble.gruppeForeloebige, kort.filter((o) => o.kilde === "foreloebigt"))}
         ${boble.hjaelpelinje ? `<p class="hvem-hjaelpelinje">${boble.hjaelpelinje}</p>` : ""}
         ${footerHtml(boble)}
     `;

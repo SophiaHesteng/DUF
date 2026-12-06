@@ -20,7 +20,12 @@
  *                  { toneBrief, tjekliste, markering, dato }
  *   toneBrief    - fra "Sådan lyder din praksis" (6.5):
  *                  { huskeseddel, karakter, retning, sprog, saadanIkkeSaadan, tekstproeve, dato }
- *   biografi     - { hvemErDu: {...} (Hvem er du 7.5), stemme: {...} (Sådan lyder din praksis 6.4) }
+ *   del03        - Målgruppe, fra "Hvem kan du bedst hjælpe?" (6.1, opdateres i V.1):
+ *                  { formulering, mennesker, maalgruppeOrd, saetningTilDem, markering,
+ *                    vendeTilbage, hoert, dato }. `markering` vælger brugeren selv -
+ *                  koden ændrer den aldrig.
+ *   biografi     - { hvemErDu: {...} (Hvem er du 7.5), stemme: {...} (Sådan lyder din praksis 6.4),
+ *                    maalgruppe: { toLinjer, medIBiografi, dato } (Hvem kan du bedst hjælpe? 6.2) }
  *
  * Brug:
  *   await gemBrandguideDel("del01", data);

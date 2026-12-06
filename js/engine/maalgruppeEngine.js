@@ -1,6 +1,7 @@
 import { RENDERERS, showWelcome, showExitConfirmation, setRumNavigation, setRumNavn } from "./maalgruppeUi.js";
-import { velkomst, udgang, moduler, BOBLER, RUM_NAVN, RECAP, VENDE_TILBAGE_TEKSTER } from "../data/maalgruppe.js";
-import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, getSideOutput } from "../storage/storage.js";
+import { velkomst, udgang, moduler, BOBLER, RUM_NAVN, RECAP, VENDE_TILBAGE_TEKSTER, VEND_TILBAGE } from "../data/maalgruppe.js";
+import { getSidePosition, saveSidePosition, clearSidePosition, isStorageOptedOut, getSideOutput, saveSideOutput } from "../storage/storage.js";
+import { gemBrandguideDel, hentBrandguide } from "../storage/brandingBrandguide.js";
 import { hentBrandingUdgangspunkt, gemErfaring, ERFARING } from "../storage/brandingUdgangspunkt.js";
 import { BRANDING_HUB } from "./brandingExit.js";
 import { RumHistorik } from "./rumHistorik.js";
@@ -75,9 +76,27 @@ function bangeEtiketter(tekst) {
     return unikke(stykker).slice(0, 5);
 }
 
-/*---- Modulet er tallet foran boble-id'et ("1E.2" ligger i Modul 1, "4.4" i Modul 4) ----*/
-function modulAf(id) {
-    return Number(String(id).match(/^\d+/)?.[0]) || 1;
+/*---- 5.1: hvilken boble hver lytte-måde viser. Rækkefølgen her er rækkefølgen i køen ----*/
+const LYTTE_BOBLER = { samtaler: "5.2", afstemning: "5.3", spoergeskema: "5.4" };
+
+/*---- Lægger nye ord til en ordliste ({ ord, kilde, dato }), jf. manuskriptets regel for `maalgruppeOrd[]`: et ord, der allerede findes (uden forskel på store og små bogstaver), tilføjes ikke igen - men et foreløbigt ord, der senere er hørt, skifter kilde til "hoert". Et hørt ord bliver aldrig foreløbigt igen ----*/
+function fletOrd(gamle, nye) {
+    const ud = (gamle || []).filter((o) => o && String(o.ord ?? "").trim()).map((o) => ({ ...o }));
+    (nye || []).forEach((n) => {
+        const findes = ud.find((o) => o.ord.toLowerCase() === n.ord.toLowerCase());
+        if (!findes) ud.push({ ...n });
+        else if (findes.kilde === "foreloebigt" && n.kilde === "hoert") findes.kilde = "hoert";
+    });
+    return ud;
+}
+
+/*---- Lægger punkter sammen uden dubletter (samme id = samme punkt; det første beholdes, med sin dato) ----*/
+function fletPunkter(gamle, nye) {
+    const ud = [...(gamle || [])];
+    (nye || []).forEach((p) => {
+        if (!ud.some((x) => x.id === p.id)) ud.push(p);
+    });
+    return ud;
 }
 
 /*----------------------------------------------------------------------------
@@ -108,9 +127,17 @@ function modulAf(id) {
  *   - 1.3 ("Har du allerede klienter?") springes over, når `erfaring` er kendt
  *     ved start - uanset hvilket rum svaret kom fra (som i Sådan lyder).
  *
- * MIDLERTIDIGT (fase 1-2): når flowet når en boble, der ikke er bygget endnu,
- * vises en skærm, der siger det (visIkkeBygget()). Den SKAL fjernes, før
- * rummet merges til branding-setup (aftalt med Heidi 2026-12-04).
+ *   - 5.1 viser kun de valgte af 5.2-5.4 (en kø, LYTTE_BOBLER) og går så til 5.5.
+ *
+ * NÅR RUMMET ER GENNEMFØRT:
+ *   - saveAndFinish() (6.3) gemmer resultatet og lægger det sammen med et
+ *     tidligere resultat (fletMedTidligere()), så historikken aldrig forsvinder.
+ *   - V.1 "Det har jeg hørt" åbnes med ?vend=tilbage (linket på vælg rum-siden,
+ *     VEND_TILBAGE_HREF i js/engine/brandingExit.js). Se visVendTilbage().
+ *
+ * MARKERINGEN (afklaret / hypotese) vælger hun selv i 6.1 og V.1. Koden ændrer
+ * den ALDRIG automatisk - heller ikke når formuleringen ændres, eller når hun
+ * har hørt noget i V.1.
  * ----------------------------------------------------------------------------
  */
 
@@ -124,6 +151,16 @@ export class MaalgruppeEngine {
     /*---- Fra andre rum, læst frisk ved start (kun til visning, ikke gemt i svarene) ----*/
     vaerdier = [];
     vaeretIHvemErDu = false;
+    /*---- Rummets eget resultat fra en tidligere gennemgang (eller null). Lægges sammen med det nye i saveAndFinish() og vises i del 03 ----*/
+    tidligere = null;
+
+    async hentTidligere() {
+        try {
+            return (await getSideOutput(MAALGRUPPE_ID))?.data || null;
+        } catch {
+            return null;
+        }
+    }
 
     async start() {
         setRumNavn(RUM_NAVN);
@@ -133,6 +170,13 @@ export class MaalgruppeEngine {
         this.fraBranding = params.get("fra") === "velkommen-branding";
         this.vaerdier = await hentVaerdier();
         this.vaeretIHvemErDu = await harVaeretIHvemErDu();
+        this.tidligere = await this.hentTidligere();
+
+        /*---- V.1 "Det har jeg hørt": kun når rummet er gennemført. Uden et resultat ignoreres ?vend=tilbage, og rummet starter som normalt ----*/
+        if (params.get("vend") === "tilbage" && this.tidligere) {
+            this.visVendTilbage();
+            return;
+        }
 
         let gemt = null;
         try {
@@ -213,12 +257,6 @@ export class MaalgruppeEngine {
     }
 
     async showBoble(id) {
-        /*---- MIDLERTIDIGT (fase 1-2): boblen er ikke bygget endnu ----*/
-        if (!BOBLER[id]) {
-            this.visIkkeBygget(id);
-            return;
-        }
-
         const tilstand = { svar: structuredClone(this.svar), sequenceQueue: structuredClone(this.sequenceQueue), bobleId: id };
         /*---- Hopper hun ind for at rette noget (3.2 → 3.1, 4.2 → 4.1), ligger boblen allerede tidligere i ruten. Historikken ville så se det som et hop tilbage og skære resten af ruten væk. Derfor får besøget sit eget navn i ruten ("3.1-ret-3.2"), som i Sådan lyder ----*/
         const retur = this.aktivRetur(id);
@@ -236,13 +274,6 @@ export class MaalgruppeEngine {
         const render = RENDERERS[boble.type];
 
         render(boble, ctx, (rawAnswer) => this.advance(boble, rawAnswer), () => this.exitRoom());
-    }
-
-    /*---- MIDLERTIDIGT (fase 1-2): skærmen "Her slutter det, der er bygget indtil videre". Ligger i ruten, så "Tilbage" virker, men pladsen gemmes ikke her - så "Fortsæt, hvor jeg slap" altid lander på en bygget boble. SKAL FJERNES (med showIkkeByggetBoble i maalgruppeUi.js og teksterne i SMAA_TEKSTER), før rummet merges til branding-setup ----*/
-    visIkkeBygget(id) {
-        const tilstand = { svar: structuredClone(this.svar), sequenceQueue: structuredClone(this.sequenceQueue), bobleId: id };
-        this.historik.besoeg(modulAf(id), id, () => this.visIkkeBygget(id), tilstand);
-        RENDERERS.ikkeBygget({ id, type: "ikkeBygget" }, { manuskriptId: id, ideBankKilde: `${MAALGRUPPE_ID} ${id}` }, () => {}, () => this.exitRoom());
     }
 
     /*---- Gemmer pladsen efter hver boble. Fejler stille (fx ved fravalgt browserlagring) - rummet virker stadig, svarene huskes bare ikke ----*/
@@ -357,6 +388,20 @@ export class MaalgruppeEngine {
 
         if (boble.id === "4.3") ctx.maalskive = { midte: this.budTekst(), etiketter: bangeEtiketter(this.svar.bangeForAtAfvise) };
 
+        if (boble.id === "5.2") ctx.gemNotat = (raw) => this.gemNotat(raw);
+
+        /*---- 6.1: forslaget ("Forslag" ved "afklaret") gives kun, når hun kom ind ad eftersynet og svarede ja til, at den bygger på noget, hun har hørt. Det er IKKE et valg - hun vælger selv ----*/
+        if (boble.id === "6.1") {
+            ctx.del03 = this.del03Visning();
+            ctx.dato = this.svar.brandguideGemt || null;
+            ctx.forslag = this.erEftersyn() && this.svar.maalgruppeEftersyn?.svar?.hoert === true;
+            ctx.gemBrandguide = (markering) => this.gemBrandguide(markering);
+        }
+
+        if (boble.id === "6.2" || boble.id === "6.3") ctx.bud = this.budTekst();
+
+        if (boble.id === "6.3") ctx.rum = boble.rum.filter((r) => !(r.kunHvisIkkeBesoegt && this.vaeretIHvemErDu));
+
         return ctx;
     }
 
@@ -417,6 +462,17 @@ export class MaalgruppeEngine {
                 return { svar: this.husk.formuleringTjek || {} };
             case "4.4":
                 return { tekst: this.husk.saetningTilDem || "" };
+            case "5.2":
+                return this.husk.lytteNotat || {};
+            case "5.3":
+                return this.husk.afstemning || {};
+            case "5.4":
+                return { spoergsmaal: this.husk.spoergeskema || [] };
+            /*---- 6.1: kun hendes EGET tidligere valg (fx efter "Tilbage"). Ellers er intet valgt ----*/
+            case "6.1":
+                return { markering: this.husk.markering ?? null };
+            case "6.2":
+                return this.husk.biografi || {};
             default:
                 break;
         }
@@ -424,6 +480,8 @@ export class MaalgruppeEngine {
         switch (boble.type) {
             case "choice":
                 return { valgt: this.husk[boble.answerKey] ?? null };
+            case "multiChoice":
+                return { valgte: this.husk[boble.answerKey] || [] };
             case "eftersyn":
                 return { svar: this.husk[boble.answerKey] || {} };
             case "skriv":
@@ -569,6 +627,37 @@ export class MaalgruppeEngine {
                 this.husk.saetningTilDem = raw.tekst;
                 return;
 
+            /*---- 5.2: `lytteNotat` ({ spoergsmaal[], gemt }). KUN de spørgsmål, hun vil lytte efter - aldrig svar fra samtaler ----*/
+            case "5.2":
+                this.notatSvar(raw);
+                return;
+
+            /*---- 5.3: `afstemningSpoergsmaal` ({ spoergsmaal, svarmuligheder[] }), eller null, når hun ikke har skrevet et spørgsmål ----*/
+            case "5.3":
+                this.husk.afstemning = { ...raw };
+                this.svar.afstemningSpoergsmaal = raw.spoergsmaal ? { ...raw } : null;
+                return;
+
+            /*---- 5.4: `spoergeskema` ({ spoergsmaal[], tjekliste[] }). Kun hendes spørgsmål - aldrig svar ----*/
+            case "5.4":
+                this.husk.spoergeskema = raw.spoergsmaal;
+                this.svar.spoergeskema = { spoergsmaal: raw.spoergsmaal, tjekliste: raw.tjekliste };
+                return;
+
+            /*---- 6.1: markeringen, som HUN har valgt ----*/
+            case "6.1":
+                if (raw.markering) {
+                    this.svar.markering = raw.markering;
+                    this.husk.markering = raw.markering;
+                }
+                return;
+
+            /*---- 6.2: `biografi.maalgruppe` ({ toLinjer, medIBiografi }). "Spring over" gemmer intet, men det, hun skrev, huskes ----*/
+            case "6.2":
+                this.husk.biografi = { toLinjer: raw.toLinjer, medIBiografi: raw.medIBiografi };
+                this.svar.biografi = raw.sprungetOver || !raw.toLinjer ? null : { toLinjer: raw.toLinjer, medIBiografi: raw.medIBiografi };
+                return;
+
             /*---- 2.4: `overlap` (feltet) og `overlapSvar` (overlap / hverSinRetning) ----*/
             case "2.4":
                 this.svar.overlap = raw.overlap;
@@ -585,6 +674,10 @@ export class MaalgruppeEngine {
             case "choice":
                 this.svar[key] = raw.optionId;
                 this.husk[key] = raw.optionId;
+                break;
+            case "multiChoice":
+                this.svar[key] = raw.valgte;
+                this.husk[key] = raw.valgte;
                 break;
             case "skriv":
                 this.svar[key] = { ...(this.svar[key] || {}), ...raw.felter };
@@ -614,6 +707,11 @@ export class MaalgruppeEngine {
             /*---- "Justér": 4.1, og så tilbage hertil ----*/
             case "4.2":
                 if (raw.handling === "juster") this.hopMedRetur("4.2", "4.1");
+                break;
+
+            /*---- Biografiens linjer gemmes i brandguiden med det samme (som Sådan lyder's 6.4). "Spring over" rører ikke det, der evt. er gemt før ----*/
+            case "6.2":
+                if (this.svar.biografi) gemBrandguideDel("biografi.maalgruppe", { ...this.svar.biografi, dato: new Date().toISOString() });
                 break;
 
             default:
@@ -682,6 +780,12 @@ export class MaalgruppeEngine {
             case "4.2":
                 return raw.handling === "juster" ? "4.1" : "4.3";
 
+            /*---- Kun de valgte måder at lytte på, i fast rækkefølge, og så 5.5 ----*/
+            case "5.1": {
+                const ids = Object.keys(LYTTE_BOBLER).filter((m) => raw.valgte.includes(m)).map((m) => LYTTE_BOBLER[m]);
+                return ids.length ? { sekvens: ids, efter: "5.5" } : "5.5";
+            }
+
             default:
                 return null;
         }
@@ -690,6 +794,11 @@ export class MaalgruppeEngine {
     async advance(boble, raw) {
         this.gemSvar(boble, raw);
         this.applySideEffects(boble, raw);
+
+        if (boble.id === "6.3") {
+            await this.saveAndFinish();
+            return;
+        }
 
         if (this.sequenceQueue) {
             this.advanceSequence();
@@ -710,6 +819,202 @@ export class MaalgruppeEngine {
             return;
         }
         this.showBoble(naeste);
+    }
+
+    /*---- Modul 5-6: hjælpere ----*/
+
+    /*---- 5.2: spørgsmålene (de valgte + "Mit eget") i `lytteNotat.spoergsmaal`. `gemt` (datoen for "Gem i rummet") bevares ----*/
+    notatSvar(raw) {
+        const spoergsmaal = raw.eget ? [...raw.valgte, raw.eget] : [...raw.valgte];
+        this.husk.lytteNotat = { valgte: raw.valgte, eget: raw.eget };
+        this.svar.lytteNotat = { spoergsmaal, gemt: this.svar.lytteNotat?.gemt ?? null };
+    }
+
+    /*---- "Gem i rummet" i 5.2: gemmer uden at gå videre ----*/
+    async gemNotat(raw) {
+        this.notatSvar(raw);
+        this.svar.lytteNotat.gemt = new Date().toISOString();
+        await this.gemPosition("5.2");
+    }
+
+    /*---- Det nye lagt sammen med et tidligere resultat (hun har været hele rummet igennem før). Historikken må aldrig forsvinde (Heidi 2026-12-04):
+     *   hoert[]               - bevares, som det er (nye poster kommer kun fra V.1)
+     *   formuleringHistorik[] - bevares; er formuleringen ændret siden sidst, lægges den gamle oveni
+     *   maalgruppeOrd[]       - lægges sammen (fletOrd()); et hørt ord forbliver hørt
+     *   vendeTilbage[]        - de gamle punkter, hun ikke har fjernet, + de nye (uden dubletter)
+     * Markeringen er IKKE med her: den er altid den, hun vælger i 6.1 ----*/
+    fletMedTidligere() {
+        const s = this.svar;
+        const g = this.tidligere || {};
+        const formulering = s.formulering ?? g.formulering ?? "";
+        const historik = [...(g.formuleringHistorik || [])];
+        if (g.formulering && g.formulering.trim() !== formulering.trim()) historik.push({ tekst: g.formulering, dato: new Date().toISOString() });
+        (s.formuleringHistorik || []).forEach((h) => {
+            if (!historik.some((x) => x.tekst === h.tekst)) historik.push(h);
+        });
+        return {
+            formulering,
+            formuleringHistorik: historik,
+            maalgruppeOrd: fletOrd(g.maalgruppeOrd, s.maalgruppeOrd),
+            vendeTilbage: fletPunkter(g.vendeTilbage, s.vendeTilbage),
+            hoert: [...(g.hoert || [])]
+        };
+    }
+
+    /*---- Det, 6.1 viser af del 03: formuleringen, menneskerne (alle fire, også de tomme - de står som "Kan skrives ind senere"), ordene delt i hørt og foreløbige, sætningen og punkterne i vendeTilbage[] ----*/
+    del03Visning() {
+        const f = this.fletMedTidligere();
+        const m = this.svar.mennesker || {};
+        return {
+            formulering: f.formulering,
+            mennesker: ["livet", "hverdag", "oensker", "soeger"].map((id) => ({ label: RECAP[id], tekst: String(m[id] ?? "").trim() })),
+            hoert: f.maalgruppeOrd.filter((o) => o.kilde !== "foreloebigt").map((o) => o.ord),
+            foreloebige: f.maalgruppeOrd.filter((o) => o.kilde === "foreloebigt").map((o) => o.ord),
+            saetning: this.svar.saetningTilDem || "",
+            vendeTilbage: f.vendeTilbage.map((p) => p.tekst)
+        };
+    }
+
+    /*---- 6.1 "Gem i min brandguide": del 03 i js/storage/brandingBrandguide.js. MARKERINGEN er den, hun selv har valgt - koden vælger den aldrig. Returnerer { ok, dato } ----*/
+    async gemBrandguide(markering) {
+        const dato = new Date().toISOString();
+        const f = this.fletMedTidligere();
+        this.svar.markering = markering;
+        this.husk.markering = markering;
+        const ok = await gemBrandguideDel("del03", {
+            formulering: f.formulering,
+            mennesker: { ...(this.svar.mennesker || {}) },
+            maalgruppeOrd: f.maalgruppeOrd,
+            saetningTilDem: this.svar.saetningTilDem || "",
+            markering,
+            vendeTilbage: f.vendeTilbage,
+            hoert: f.hoert,
+            dato
+        });
+        if (ok) {
+            this.svar.brandguideGemt = dato;
+            await this.gemPosition("6.1");
+        }
+        return { ok, dato };
+    }
+
+    /*---- 6.3 "Tilbage til Branding": gemmer rummets endelige resultat (det giver "✓ Gennemført" og linket til V.1 på vælg rum-siden), rydder den gemte plads og sender til Brandings vælg rum-side. Resultatet og brandguiden bliver liggende. Har hun været igennem før, lægges det nye sammen med det gamle (fletMedTidligere()).
+     *
+     * HVAD ANDRE RUM KAN LÆSE HERFRA:
+     *   const resultat = (await getSideOutput("hvem-kan-du-hjaelpe"))?.data;
+     *   resultat.maalgruppeOrd - [{ ord, kilde: "hoert" | "foreloebigt", dato }]
+     *   resultat.formulering   - hendes bud på målgruppen (1-3 sætninger)
+     *   De to STÅR ØVERST MED VILJE: Sådan lyder din praksis læser maalgruppeOrd
+     *   i 3.2 (hentMaalgruppeOrd() i js/engine/saadanLyderEngine.js), og
+     *   formuleringen skal senere læses af Brandings fælles samling og Det gode
+     *   indhold. Omdøb dem ikke uden at rette dér.
+     *   + mennesker, hoert[], formuleringHistorik[], vendeTilbage[], markering m.fl.
+     * Del 03 og biografi.maalgruppe ligger desuden i js/storage/brandingBrandguide.js. ----*/
+    async saveAndFinish() {
+        const s = this.svar;
+        const f = this.fletMedTidligere();
+        const resultat = {
+            maalgruppeOrd: f.maalgruppeOrd,
+            formulering: f.formulering,
+            mennesker: s.mennesker ?? this.tidligere?.mennesker ?? null,
+            markering: s.markering ?? this.tidligere?.markering ?? null,
+            hoert: f.hoert,
+            formuleringHistorik: f.formuleringHistorik,
+            vendeTilbage: f.vendeTilbage,
+            erfaring: s.erfaring ?? null,
+            harMaalgruppe: s.harMaalgruppe ?? null,
+            maalgruppeEftersyn: s.maalgruppeEftersyn ?? null,
+            duManValg: s.duManValg ?? null,
+            bangeForAtAfvise: s.bangeForAtAfvise || "",
+            moenstre: s.moenstre || [],
+            ingenMoenster: Boolean(s.ingenMoenster),
+            oenske: s.oenske || "",
+            treSpoergsmaal: s.treSpoergsmaal ?? null,
+            overlap: s.overlap || "",
+            overlapSvar: s.overlapSvar ?? null,
+            situationFremforDiagnose: s.situationFremforDiagnose ?? null,
+            formuleringTjek: s.formuleringTjek ?? null,
+            saetningTilDem: s.saetningTilDem || "",
+            lytteMaader: s.lytteMaader || [],
+            lytteNotat: s.lytteNotat ?? null,
+            afstemningSpoergsmaal: s.afstemningSpoergsmaal ?? null,
+            spoergeskema: s.spoergeskema ?? null,
+            biografi: s.biografi ?? null,
+            rumFaerdigt: new Date().toISOString()
+        };
+        const dokumentation = resultat.formulering ? `Min målgruppe: ${resultat.formulering}` : "";
+
+        try {
+            await saveSideOutput(MAALGRUPPE_ID, resultat, dokumentation);
+            await clearSidePosition(MAALGRUPPE_ID);
+        } catch {
+            /* Kan det ikke gemmes (fx fravalgt browserlagring), sendes hun alligevel videre */
+        }
+        window.location.href = BRANDING_HUB;
+    }
+
+    /*---- V.1 "Det har jeg hørt": åbnes med ?vend=tilbage, når rummet er gennemført. Kan kaldes igen, fx fra brandguide-siden senere (som linker til samme adresse, VEND_TILBAGE_HREF i js/engine/brandingExit.js). Skærmen er ikke en del af ruten, så der er ingen navigationslinjer og ingen "Tilbage" ----*/
+    visVendTilbage() {
+        const g = this.tidligere || {};
+        setRumNavigation(() => null);
+        document.body.classList.add("in-flow");
+        RENDERERS.vendTilbage(VEND_TILBAGE, {
+            manuskriptId: VEND_TILBAGE.id,
+            ideBankKilde: `${MAALGRUPPE_ID} ${VEND_TILBAGE.id}`,
+            markeringer: BOBLER["6.1"].markeringer,
+            v: {
+                formulering: g.formulering || "",
+                markering: g.markering ?? null,
+                lytteNotat: g.lytteNotat?.spoergsmaal || [],
+                vendeTilbage: g.vendeTilbage || [],
+                hoert: g.hoert || []
+            }
+        }, async (raw) => {
+            const ok = await this.gemVendTilbage(raw);
+            if (ok) window.location.href = BRANDING_HUB;
+            return ok;
+        }, () => this.exitRoom(() => this.visVendTilbage()));
+    }
+
+    /*---- "Gem" i V.1. Opdaterer både rummets resultat og del 03 i brandguiden:
+     *   hoert[]             - én NY post pr. besøg ({ dato, moenstre[], ord[] }), kun hvis hun har skrevet noget. Tidligere poster bevares; dem, hun selv har slettet, fjernes
+     *   maalgruppeOrd[]     - de hørte ord lægges til med kilde "hoert" (et foreløbigt ord bliver hørt)
+     *   formulering         - kun ved "Jeg vil justere mit bud"; den gamle lægges i formuleringHistorik[]
+     *   vendeTilbage[]      - de punkter, hun har fjernet, forsvinder. Intet fjernes automatisk
+     *   markering           - KUN hvis hun selv har valgt en anden. Koden ændrer den aldrig
+     * Returnerer true, hvis det blev gemt ----*/
+    async gemVendTilbage(raw) {
+        try {
+            const output = await getSideOutput(MAALGRUPPE_ID);
+            const g = output?.data || {};
+            const dato = new Date().toISOString();
+
+            const hoert = (g.hoert || []).filter((_, i) => !raw.slettet.includes(i));
+            if (raw.moenstre.length || raw.ord.length) hoert.push({ dato, moenstre: raw.moenstre, ord: raw.ord });
+
+            let formulering = g.formulering || "";
+            const historik = [...(g.formuleringHistorik || [])];
+            if (raw.valg === "juster" && raw.formulering && raw.formulering !== formulering) {
+                if (formulering) historik.push({ tekst: formulering, dato });
+                formulering = raw.formulering;
+            }
+
+            const markering = raw.markering && raw.markering !== g.markering ? raw.markering : (g.markering ?? null);
+            const maalgruppeOrd = fletOrd(g.maalgruppeOrd, raw.ord.map((ord) => ({ ord, kilde: "hoert", dato })));
+            const vendeTilbage = (g.vendeTilbage || []).filter((p) => !raw.fjernet.includes(p.id));
+
+            /*---- maalgruppeOrd og formulering står stadig øverst (se saveAndFinish()) ----*/
+            const { maalgruppeOrd: _o, formulering: _f, ...resten } = g;
+            const ny = { maalgruppeOrd, formulering, ...resten, hoert, formuleringHistorik: historik, vendeTilbage, markering, senestOpdateret: dato };
+            const gemt = await saveSideOutput(MAALGRUPPE_ID, ny, formulering ? `Min målgruppe: ${formulering}` : "");
+            if (gemt?.ok === false) return false;
+
+            const del03 = (await hentBrandguide())?.del03 || {};
+            await gemBrandguideDel("del03", { ...del03, formulering, maalgruppeOrd, vendeTilbage, markering, hoert, dato });
+            return true;
+        } catch {
+            return false;
+        }
     }
 
     hopMedRetur(til, fra) {
@@ -737,11 +1042,12 @@ export class MaalgruppeEngine {
         this.showBoble(after);
     }
 
-    exitRoom() {
+    /*---- "Bliv i rummet" viser den skærm, hun kom fra. I V.1 er der ingen rute, så skærmen tegnes igen med `bliv` ----*/
+    exitRoom(bliv = () => this.historik.genvis()) {
         showExitConfirmation({
             ...udgang,
             tekst: isStorageOptedOut() ? udgang.ikkeGemt : udgang.gemt
-        }, () => this.historik.genvis(), () => {
+        }, bliv, () => {
             window.location.href = BRANDING_HUB;
         });
     }

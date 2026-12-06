@@ -10,6 +10,7 @@ import { RumHistorik } from "./rumHistorik.js";
 const SAADAN_LYDER_ID = "saadan-lyder-din-praksis";
 const HVEM_ER_DU_ID = "hvem-er-du";
 const BILLEDER_ID = "billeder";
+const MAALGRUPPE_ID = "hvem-kan-du-hjaelpe";
 
 /*----------------------------------------------------------------------------
  * LÆSNING FRA ANDRE RUM - kun som forslag. Rummet skal virke fuldt ud, også
@@ -84,9 +85,17 @@ async function hentArenaNotat() {
     }
 }
 
-/*---- PLADS TIL SENERE: målgruppens egne ord fra "Hvem kan du bedst hjælpe?" (3.2). Rummet findes ikke endnu, så listen er altid tom, og 3.2 viser felterne. Når rummet er bygget, så læs dets ord her (fx getSideOutput("hvem-kan-du-hjaelpe")?.data.<feltnavn>) og returnér en liste af ord - så skifter 3.2 selv til at vise dem som valg ----*/
+/*---- Målgruppens egne ord fra "Hvem kan du bedst hjælpe?" (3.2), kun når det rum er gennemført: [{ ord, kilde: "hoert" | "foreloebigt" }]. Findes der ord, skifter 3.2 selv til at vise dem som valg, delt i hørt og foreløbige. Ellers er listen tom, og 3.2 viser felterne som før. Navnet maalgruppeOrd står øverst i det rums resultat (se saveAndFinish() i js/engine/maalgruppeEngine.js) ----*/
 async function hentMaalgruppeOrd() {
-    return [];
+    try {
+        const ord = (await getSideOutput(MAALGRUPPE_ID))?.data?.maalgruppeOrd;
+        if (!Array.isArray(ord)) return [];
+        return ord
+            .filter((o) => o && typeof o.ord === "string" && o.ord.trim())
+            .map((o) => ({ ord: o.ord.trim(), kilde: o.kilde === "foreloebigt" ? "foreloebigt" : "hoert" }));
+    } catch {
+        return [];
+    }
 }
 
 /*---- PLADS TIL SENERE: formuleringen af, hvad der gør praksissen til noget særligt, fra "Din værdi og plads på markedet" (5.2). Rummet findes ikke endnu, så teksten er altid tom, og valget vises ikke. Når rummet er bygget, så returnér formuleringen her ----*/
@@ -950,13 +959,15 @@ export class SaadanLyderEngine {
                 this.husk.ordUndgaaEgne = raw.lister.undgaa;
                 return;
 
-            /*---- 3.2: `klientOrd[]` ({ ord, kilde }). Nystartedes ord er et første bud ("foreloebigt") og står for sig i tone-briefen. "Spring over" gemmer ingen ord, men det, hun nåede at skrive, huskes ----*/
+            /*---- 3.2: `klientOrd[]` ({ ord, kilde }). Nystartedes ord er et første bud ("foreloebigt") og står for sig i tone-briefen. "Spring over" gemmer ingen ord, men det, hun nåede at skrive, huskes.
+             * Vælger hun blandt målgruppens ord (ordValg), følger kilden det enkelte ord fra "Hvem kan du bedst hjælpe?" - så et ord, hun har hørt, ikke bliver foreløbigt, fordi hun er nystartet ----*/
             case "3.2": {
                 const kilde = this.erNystartet() ? "foreloebigt" : "hoert";
+                const kildeFor = (o) => (boble.type === "ordValg" ? (this.maalgruppeOrd.find((m) => smaa(m.ord) === smaa(o))?.kilde ?? kilde) : kilde);
                 const ord = boble.type === "ordValg" ? raw.valgte : Object.values(raw.felter || {});
                 if (boble.type === "ordValg") this.husk.klientOrdValgte = raw.valgte;
                 else this.husk.klientOrdFelter = { ...raw.felter };
-                this.svar.klientOrd = raw.sprungetOver ? [] : unikkeOrd(ord).map((o) => ({ ord: o, kilde }));
+                this.svar.klientOrd = raw.sprungetOver ? [] : unikkeOrd(ord).map((o) => ({ ord: o, kilde: kildeFor(o) }));
                 this.svar.klientOrdSprunget = Boolean(raw.sprungetOver);
                 return;
             }

@@ -12,6 +12,11 @@
  *   href        = rummets side, eller null, hvis rummet ikke er bygget endnu.
  *                 Så vises kortet med "Kommer snart" og kan ikke klikkes.
  *
+ *   ekstraLink  = (valgfri) et ekstra link under knappen: { tekst, href,
+ *                 kunNaarGennemfoert }. Med kunNaarGennemfoert: true vises det
+ *                 kun, når rummet er gennemført (fx "Opdatér med det, jeg har
+ *                 hørt" i Hvem kan du bedst hjælpe?).
+ *
  * Grupperne vises i den rækkefølge, de står her. `taelles: true` betyder, at
  * gruppens rum tæller med i overblikket øverst ("Du har været igennem 1 af 4").
  *
@@ -19,6 +24,8 @@
  * (jf. CLAUDE.md) - siden er brugertekst.
  * ----------------------------------------------------------------------------
  */
+
+import { VEND_TILBAGE_HREF } from "../engine/brandingExit.js";
 
 export const tekster = {
     overblik: "Du har været igennem {antal} af {total} rum om branding.",
@@ -68,7 +75,8 @@ export const grupper = [
                 id: "hvem-kan-du-hjaelpe",
                 titel: "Hvem kan du bedst hjælpe?",
                 beskrivelse: "Hvem du helst vil arbejde med, og hvem du gør den største forskel for.",
-                href: "hvem-kan-du-hjaelpe.html"
+                href: "hvem-kan-du-hjaelpe.html",
+                ekstraLink: { tekst: "Opdatér med det, jeg har hørt", href: VEND_TILBAGE_HREF, kunNaarGennemfoert: true }
             }
         ]
     },

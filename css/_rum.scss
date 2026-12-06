@@ -1168,3 +1168,72 @@ body[data-side="hvem-kan-du-hjaelpe"] .eftersyn-spoergsmaal {
         outline-offset: 4px;
     }
 }
+
+/*---- 5.2: den rolige boks om, hvad lytte-notatet er til, og de tre knapper ----*/
+.maal-privat {
+    margin: 16px 0;
+
+    ul {
+        margin: 4px 0 0;
+        padding-left: 20px;
+    }
+}
+
+.maal-notat-knapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 8px 0 16px;
+}
+
+/*---- 5.3: svarmulighederne står tæt under spørgsmålet ----*/
+.maal-svarmulighed {
+    margin-top: 0;
+}
+
+/*---- 6.1: ordene i del 03 er kun til at se på (ikke knapper) ----*/
+.maal-ord {
+    cursor: default;
+}
+
+/*---- 6.1 og V.1: markeringen, og det lille "Forslag"-mærke ved "afklaret" (det er ikke valgt - hun vælger selv) ----*/
+.maal-markering {
+    margin: 8px 0 16px;
+}
+
+.maal-forslag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 8px;
+    font-size: 12px;
+    border: 1px dashed colors.$outlineColor;
+    border-radius: 100px;
+}
+
+/*---- 6.1: punkterne, hun vil vende tilbage til. Listepunkter arver ikke sitets skrift (den sættes på <p>), så den sættes her ----*/
+.maal-punkter li {
+    font-family: colors.$regularFont, sans-serif;
+}
+
+/*---- V.1: linjen om markeringen står for sig, med luft til valget over ----*/
+.maal-markering-linje {
+    margin-top: 24px;
+}
+
+/*---- V.1: de to lister og de tidligere besøg ----*/
+.maal-v-liste {
+    margin: 16px 0;
+}
+
+.maal-vende-tilbage,
+.maal-tidligere ul {
+    padding-left: 20px;
+
+    li {
+        margin-bottom: 6px;
+    }
+}
+
+.maal-tidligere {
+    margin: 8px 0 16px;
+}

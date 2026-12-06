@@ -14,3 +14,6 @@
  */
 
 export const BRANDING_HUB = "vaelg-rum-branding.html";
+
+/*---- "Opdatér med det, jeg har hørt": åbner V.1 i "Hvem kan du bedst hjælpe?", når rummet er gennemført (ellers starter rummet som normalt). Bruges af kortet på vælg rum-siden (js/data/vaelgRumBranding.js) og senere af brandguidens del 03 - link til denne adresse i stedet for at skrive den igen ----*/
+export const VEND_TILBAGE_HREF = "hvem-kan-du-hjaelpe.html?vend=tilbage";

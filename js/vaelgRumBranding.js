@@ -49,12 +49,18 @@ function kortHtml(kort, { gennemfoerte, paabegyndte }) {
         ? `<div class="section-cta"><a href="${kort.href}" class="btn btn--slim btn--solid-green">${tekster.gaaTil.replace("{titel}", kort.titel)}</a></div>`
         : `<p class="value-card-description value-card-description--pending">${tekster.kommerSnart}</p>`;
 
+    /*---- Et ekstra link under knappen (fx V.1 i Hvem kan du bedst hjælpe?). `kunNaarGennemfoert`: kun når rummet er gennemført ----*/
+    const ekstra = kort.ekstraLink && kort.href && (!kort.ekstraLink.kunNaarGennemfoert || gennemfoerte.has(kort.id))
+        ? `<p class="value-card-ekstra"><a href="${kort.ekstraLink.href}">${kort.ekstraLink.tekst}</a></p>`
+        : "";
+
     return `
         <div class="value-card${kort.href ? "" : " value-card--kommer-snart"}" data-room-id="${kort.id}">
             <span class="value-card-label">${kort.titel}</span>
             <p class="value-card-description">${kort.beskrivelse}</p>
             ${status}
             ${handling}
+            ${ekstra}
         </div>
     `;
 }

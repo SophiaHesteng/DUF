@@ -2876,6 +2876,17 @@ h3.contrast-level--stor {
     display: block;
   }
 }
+/*---- Vælg rum-siden: et ekstra link under kortets knap (fx "Opdatér med det, jeg har hørt", js/vaelgRumBranding.js) ----*/
+.value-card-ekstra {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 15px;
+}
+.value-card-ekstra a {
+  color: #0F201B;
+  text-underline-offset: 3px;
+}
+
 /*---- Rummenes fælles ramme (js/components/rumRamme.js) ----*/
 /*---- Topbjælke, navigationslinjer (js/components/navLinje.js), indholdskort, guide-boble (js/components/guide.js) og knaprække. Layout, afstande og former fra rum-mockuppen (2026-10-09); skrifttyper og farver er sitets egne. Exit-døren styles fortsat i _flow.scss ----*/
 /*---- Områdets farve sættes én gang pr. område og bruges kun som tynd markør: prikken i topbjælken, guide-navnet, guide-boblens lyse baggrund og kant, og primærknappen. Aldrig som stor flade ----*/
@@ -3965,6 +3976,74 @@ body[data-side=hvem-kan-du-hjaelpe] .eftersyn-spoergsmaal legend + * {
 .maal-fold:focus {
   outline: 2px solid rgba(15, 32, 27, 0.6);
   outline-offset: 4px;
+}
+
+/*---- 5.2: den rolige boks om, hvad lytte-notatet er til, og de tre knapper ----*/
+.maal-privat {
+  margin: 16px 0;
+}
+.maal-privat ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.maal-notat-knapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+/*---- 5.3: svarmulighederne står tæt under spørgsmålet ----*/
+.maal-svarmulighed {
+  margin-top: 0;
+}
+
+/*---- 6.1: ordene i del 03 er kun til at se på (ikke knapper) ----*/
+.maal-ord {
+  cursor: default;
+}
+
+/*---- 6.1 og V.1: markeringen, og det lille "Forslag"-mærke ved "afklaret" (det er ikke valgt - hun vælger selv) ----*/
+.maal-markering {
+  margin: 8px 0 16px;
+}
+
+.maal-forslag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 8px;
+  font-size: 12px;
+  border: 1px dashed rgba(15, 32, 27, 0.6);
+  border-radius: 100px;
+}
+
+/*---- 6.1: punkterne, hun vil vende tilbage til. Listepunkter arver ikke sitets skrift (den sættes på <p>), så den sættes her ----*/
+.maal-punkter li {
+  font-family: "Manrope", sans-serif;
+}
+
+/*---- V.1: linjen om markeringen står for sig, med luft til valget over ----*/
+.maal-markering-linje {
+  margin-top: 24px;
+}
+
+/*---- V.1: de to lister og de tidligere besøg ----*/
+.maal-v-liste {
+  margin: 16px 0;
+}
+
+.maal-vende-tilbage,
+.maal-tidligere ul {
+  padding-left: 20px;
+}
+.maal-vende-tilbage li,
+.maal-tidligere ul li {
+  margin-bottom: 6px;
+}
+
+.maal-tidligere {
+  margin: 8px 0 16px;
 }
 
 #site-header {

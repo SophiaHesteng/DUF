@@ -2,6 +2,8 @@
 
 *Status: Godkendt af Heidi 2026-12-04 efter fire runder og to second opinions fra ChatGPT. Skrevet fra bunden (intet ChatGPT-udkast) ud fra [[DUF Vækstrum Context - Hvem kan du bedst hjælpe]] (udkast 4), [[DUF Vækstområde Context - Branding]] og [[DUF Juridiske retningslinjer for indhold]] (udkast 3/12-2026, ikke verificeret af en jurist), i tonen fra [[DUF Proces - Manuskript-revision og tone]] og med [[DUF Manuskript - Sådan lyder din praksis]] som formforbillede. Ændringslog, besvarede spørgsmål og afvigelser fra Context ligger i [[DUF Manuskript-revision - Hvem kan du bedst hjælpe]]. Vækstrum-ID: BRA-MAALGRUPPE-001 · uddybende · hjem: Branding. Forslag til side: `vaekstrum-maalgruppe.html`. Branch: `BRA-MAALGRUPPE` (ud fra `branding-setup`). Repo-kopi: `docs/duf-manuskript-maalgruppe.md`.*
 
+*Bygget 2026-12-04 til 2026-12-06 som `hvem-kan-du-hjaelpe.html` (side-id `hvem-kan-du-hjaelpe`, som rummet allerede havde på vælg rum-siden) på branchen `bra-maalgruppe-001-hvem-kan-du-hjaelpe` – ikke de foreslåede `vaekstrum-maalgruppe.html` og `BRA-MAALGRUPPE` ovenfor (Heidis brief). "Vend tilbage" åbnes med `hvem-kan-du-hjaelpe.html?vend=tilbage`. Se SÅDAN-VIRKER-DET.md.*
+
 **Sådan læses dette dokument:** hvert modul er delt i bobler (én boble = én skærm). Hver boble har feltet "Hvad brugeren møder på denne skærm" og udfylder kun de øvrige felter, når det er relevant. **Se også** er det lille skilt, der viser, at emnet hører til et andet rum (kun informativt, ét pr. boble). En 💬-linje er en Guide-bemærkning med avatar. **Tekster, brugeren ser, henviser aldrig til modul- eller boblenumre.** *Kursiv i parentes* er noter til design og udvikling, ikke brugertekst.
 
 ## Rummets form

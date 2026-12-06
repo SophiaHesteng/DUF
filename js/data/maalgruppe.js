@@ -23,6 +23,13 @@
  *   overlap       - 2.4: de tre cirkler, feltet "Det, der går igen" og ét valg
  *   tjek          - 4.2: to spørgsmål med "Ja" / "Ikke helt"; motoren giver svaret og knapperne
  *   skrivTilDem   - 4.4: én sætning; "Sådan vil jeg sige det" folder svaret ud på samme skærm
+ *   lytteNotat    - 5.2: vælg 2-3 spørgsmål (+ "Mit eget") og print/kopiér/gem dem
+ *   afstemning    - 5.3: et valgfrit spørgsmål med op til fire svarmuligheder
+ *   spoergeskema  - 5.4: tjeklisten "Før du sender det ud" + op til fem spørgsmål
+ *   del03         - 6.1: forhåndsvisning af del 03 · Målgruppe, markeringen og "Gem i min brandguide"
+ *   biografiMaal  - 6.2: to linjer til biografien (valgfri)
+ *   videre        - 6.3: den lille målskive, de andre rum og "Tilbage til Branding"
+ *   vendTilbage   - V.1 (VEND_TILBAGE nederst): "Det har jeg hørt"
  *
  * MANUSKRIPTETS NUMRE: boble-id'et er det samme som i manuskriptet. Bruges af
  * testtilstanden (?test=1, se js/components/testTilstand.js).
@@ -144,9 +151,9 @@ export const SMAA_TEKSTER = {
     cirklerBeskrivelse: "Dine tre svar som tre cirkler, der overlapper. Det, der går igen, står i midten.",
     /*---- Målskiven (pladsholder, indtil Marcus' grafik er klar) ----*/
     maalskiveBeskrivelse: "En målskive. Hele skiven er alle, der kan komme hos dig. Ringene i midten er dem, du taler direkte til. Nogle pile rammer midten, andre rammer længere ude på skiven.",
-    /*---- MIDLERTIDIG, kun mens rummet bygges (fjernes, før rummet merges til branding-setup) ----*/
-    ikkeByggetOverskrift: "Her slutter det, der er bygget indtil videre",
-    ikkeByggetTekst: "Resten af rummet kommer i næste fase. Brug \"Tilbage\" for at prøve en anden vej."
+    lytteNotatKraever: "Vælg mindst ét spørgsmål, eller skriv dit eget, for at gå videre.",
+    markeringKraever: "Vælg, hvordan du vil markere din målgruppe, for at gemme.",
+    ideBankLinje: "Du har {antal} ting i din idé-bank."
 };
 
 export const BOBLER = {
@@ -614,5 +621,261 @@ export const BOBLER = {
         answerKey: "saetningTilDem",
         nextButtonText: "Hvordan prøver jeg den af?",
         next: "5.1"
+    },
+
+    /*---- Modul 5 — Prøv dit bud af (alle). At lære målgruppen bedre at kende - ikke at indsamle data om enkeltpersoner ----*/
+
+    "5.1": {
+        id: "5.1", modul: 5, type: "multiChoice",
+        heading: "Tre måder at lytte på",
+        paragraphs: [
+            "Dit bud er en arbejdshypotese. Den bliver skarpere, hver gang du hører, hvordan dem, du gerne vil hjælpe, selv taler om det, der fylder. Det kræver ikke en stor undersøgelse. Det kræver bare, at du lytter lidt mere bevidst.",
+            "Her er tre måder at gøre det på. De har hver deres styrke. Du behøver ikke bruge dem alle – vælg den eller dem, der passer til dig."
+        ],
+        list: [
+            "<strong>I de samtaler, du alligevel har.</strong> Den mest naturlige måde. Du skal ikke interviewe nogen – bare lægge mærke til, hvad de siger.",
+            "<strong>En lille afstemning på sociale medier.</strong> God til et enkelt spørgsmål og en hurtig pejling.",
+            "<strong>Et kort spørgeskema.</strong> Lidt mere systematisk, men kræver også lidt mere arbejde."
+        ],
+        listeNote: "Mange vælger at starte med samtalerne – men vælg det, du føler dig mest tryg ved.",
+        /*---- Id'erne gemmes i `lytteMaader[]` og afgør, hvilke af 5.2-5.4 hun ser (motoren: LYTTE_BOBLER) - ret kun teksterne ----*/
+        options: [
+            { id: "samtaler", text: "I de samtaler, jeg alligevel har" },
+            { id: "afstemning", text: "En lille afstemning på sociale medier" },
+            { id: "spoergeskema", text: "Et kort spørgeskema" }
+        ],
+        minValg: 1,
+        answerKey: "lytteMaader",
+        nextButtonText: "Vis mig hvordan",
+        next: null /* motoren viser kun de valgte af 5.2-5.4 (en kø) og går så til 5.5 */
+    },
+    "5.2": {
+        id: "5.2", modul: 5, type: "lytteNotat",
+        heading: "I de samtaler, du alligevel har",
+        paragraphs: [
+            "Dine klienter fortæller dig hele tiden, hvad der fylder for dem – tit helt i forbifarten. Når de brokker sig over noget, fortæller om en frustration eller nævner et problem, de prøver at finde en løsning på. Det sker, når de booker, når de sidder i dit rum, og når de skriver til dig. Du skal ikke stille nye spørgsmål. Du skal bare lytte lidt mere bevidst efter.",
+            "Vælg to eller tre ting, du vil lytte efter. Dem skriver du på en post-it og sætter et sted, hvor du ser den – ved telefonen, ved computeren eller i dit rum. Så har du den med dig, når samtalerne sker."
+        ],
+        nystartet: {
+            paragraphs: [
+                "Du taler allerede med mennesker, der ligner dem, du gerne vil hjælpe – dem, du øver dig på, og dem, der spørger dig til råds. Læg mærke til, når de brokker sig over noget, fortæller om en frustration eller nævner noget, de gerne vil have løst. Du skal ikke interviewe dem. Du skal bare lytte lidt mere bevidst efter.",
+                "Vælg to eller tre ting, du vil lytte efter. Dem skriver du på en post-it og sætter et sted, hvor du ser den – ved telefonen, ved computeren eller i dit rum. Så har du den med dig, når samtalerne sker."
+            ]
+        },
+        /*---- Spørgsmålene, hun kan vælge. Kun spørgsmålene gemmes - aldrig svar fra konkrete samtaler ----*/
+        spoergsmaalValg: [
+            "Hvordan beskriver de selv det, der fylder?",
+            "Hvilke ord bruger de?",
+            "Hvad fik dem til at søge hjælp netop nu?",
+            "Hvad er vigtigt for dem, når de vælger en behandler?",
+            "Hvad havde de prøvet før?"
+        ],
+        maxValg: 3,
+        maxBesked: "Du har valgt tre. Fravælg et, hvis du vil vælge et andet.",
+        egetLabel: "Mit eget",
+        /*---- Den rolige boks om, hvad notatet er til ----*/
+        privatBoks: {
+            overskrift: "Det her er et notat om din målgruppe – ikke om de mennesker, du taler med.",
+            punkter: [
+                "Skriv ikke navne, initialer eller andet, der kan føre tilbage til en bestemt person.",
+                "Skriv ikke noget om nogens sygdom, symptomer, medicin eller private forhold.",
+                "Skriv gerne de ord, vendinger og mønstre, du hører flere gange."
+            ]
+        },
+        postIt: { knap: "Print som post-it", overskrift: "Det lytter jeg efter" },
+        kopierKnap: "Kopiér",
+        gemKnap: "Gem i rummet",
+        gemt: "Gemt i rummet.",
+        kopieret: "Kopieret.",
+        ikkeKopieret: "Det lykkedes ikke at kopiere. Du kan markere teksten og kopiere den selv.",
+        /*---- Svaret efter "Print som post-it" eller "Kopiér" ----*/
+        efterPrint: "Sæt den der, hvor du ser den. Og når du har hørt noget, der går igen, kan du komme tilbage og skrive det ind.",
+        answerKey: "lytteNotat",
+        nextButtonText: "Videre",
+        next: null /* styret af køen fra 5.1 */
+    },
+    "5.3": {
+        id: "5.3", modul: 5, type: "afstemning",
+        heading: "En lille afstemning på sociale medier",
+        paragraphs: [
+            "En afstemning er en hurtig måde at få en pejling på. Ét enkelt spørgsmål, et par svarmuligheder – og du kan se, hvad der fylder hos dem, der svarer.",
+            "Spørg om hverdagen og det, der fylder – ikke om helbred eller sygdom, og ikke om noget, folk ikke ville sige højt."
+        ],
+        boks: {
+            paragraphs: [
+                "<span class=\"maal-fiktiv\">Fiktivt eksempel</span>",
+                "\"Hvad er sværest at finde tid til i en travl uge?\"",
+                "Ro til dig selv · Bevægelse · Venner · Noget kreativt"
+            ]
+        },
+        afterBoks: {
+            intro: "To ting er gode at vide:",
+            punkter: [
+                "<strong>Det er dine følgere, der svarer</strong> – ikke nødvendigvis dem, du gerne vil nå. Svarene er en pejling, ikke et bevis.",
+                "<strong>Afstemninger er sjældent anonyme.</strong> På mange platforme kan du se, hvem der har stemt, og andre kan se det, der står i kommentarerne. Derfor skal spørgsmålet være noget, alle gerne må svare på i fuld offentlighed."
+            ]
+        },
+        feltLabel: "Mit spørgsmål",
+        svarLabel: "Svarmulighed",
+        antalSvar: 4,
+        hjaelpelinje: "Spørg om hverdag og behov – ikke om helbred, og ikke om de ville købe noget.",
+        respons: "Godt. Det kan du lægge op, når det passer dig. Og husk: det er en pejling. Den fortæller dig noget, men ikke alt.",
+        seOgsaa: { maal: "sociale-medier", tekst: "Hvordan du bruger sociale medier i din praksis." },
+        ideBank: { tekst: "Vil du gemme spørgsmålet til senere? Læg det i idé-banken." },
+        answerKey: "afstemningSpoergsmaal",
+        nextButtonText: "Videre",
+        next: null /* styret af køen fra 5.1 */
+    },
+    "5.4": {
+        id: "5.4", modul: 5, type: "spoergeskema",
+        heading: "Et kort spørgeskema",
+        paragraphs: [
+            "Et spørgeskema giver dig lidt mere at gå efter end en afstemning. Det kan du fx sende til dit netværk eller dit nyhedsbrev. Men hold det kort – tre til fem spørgsmål er rigeligt. Du skal ikke lave en markedsundersøgelse. Du skal bare blive lidt klogere.",
+            "Et par gode råd, så det er trygt for dem, der svarer:"
+        ],
+        list: [
+            "Brug svarmuligheder frem for store tekstfelter. Så kommer folk ikke til at dele mere privat, end de havde tænkt sig.",
+            "Spørg ikke efter navne eller mailadresser.",
+            "Spørg ikke om helbred, sygdom eller medicin – heller ikke indirekte, fx gennem spørgsmål, hvor et svar kan afsløre en diagnose.",
+            "Undersøg, hvilke oplysninger dit spørgeskemaværktøj selv gemmer om dem, der svarer, og hvordan det kan indstilles. Nogle gemmer fx tekniske oplysninger, selvom du ikke spørger om noget personligt."
+        ],
+        /*---- Standardhenvisningen. Rummet anbefaler ikke et værktøj og vurderer ikke, om det er lovligt (vi peger - vi vejleder ikke) ----*/
+        boks: { paragraphs: ["Der er regler for, hvordan man håndterer oplysninger om andre. Læs mere hos Datatilsynet."] },
+        tjeklisteTitel: "Før du sender det ud",
+        /*---- Id'erne gemmes i `spoergeskema.tjekliste` og i browseren - ret kun teksterne ----*/
+        tjeklistePunkter: [
+            { id: "hoejstFem", tekst: "Højst fem spørgsmål" },
+            { id: "svarmuligheder", tekst: "Svarmuligheder frem for store tekstfelter" },
+            { id: "ingenNavn", tekst: "Ingen spørgsmål om navn eller mail" },
+            { id: "ingenHelbred", tekst: "Ingen spørgsmål om helbred, sygdom eller medicin" },
+            { id: "vaerktoej", tekst: "Jeg har tjekket, hvad værktøjet gemmer, og hvordan det er indstillet" }
+        ],
+        feltLabel: "Mine spørgsmål",
+        antalSpoergsmaal: 5,
+        hjaelpelinje: "fx \"Hvornår på ugen har du mest brug for en pause?\", \"Hvad er vigtigst for dig, når du vælger en behandler?\"",
+        seOgsaa: { maal: "den-gode-praksis", tekst: "Det, du skal vide om regler og jura, når du driver din praksis." },
+        answerKey: "spoergeskema",
+        nextButtonText: "Videre",
+        next: null /* styret af køen fra 5.1 */
+    },
+    "5.5": {
+        id: "5.5", modul: 5, type: "text",
+        heading: "Test tidligt, justér undervejs",
+        paragraphs: [
+            "Nu har du en måde at blive klogere på. Du behøver ikke vente med noget, til du har lyttet. Brug dit bud, lyt, og justér, når du hører noget nyt. Sådan bliver en god målgruppe til – ikke på én gang, men lidt ad gangen.",
+            "Når du har hørt noget, der går igen, kan du komme tilbage hertil og skrive det ind. Så kan du se, hvad du tror, og hvad du har hørt – og dit bud bliver skarpere for hver gang."
+        ],
+        guideLine: "Test tidligt, justér undervejs. Det er sådan, vi selv bygger DUF.",
+        guideAvatar: "Sophia",
+        nextButtonText: "Saml det i min brandguide",
+        next: "6.1"
+    },
+
+    /*---- Modul 6 — Ind i din brandguide (alle) ----*/
+
+    "6.1": {
+        id: "6.1", modul: 6, type: "del03",
+        heading: "Din brandguide · Målgruppe",
+        paragraphs: ["Her er den del af din brandguide, der handler om, hvem din praksis bedst kan hjælpe."],
+        del: {
+            titel: "03 · Målgruppe",
+            formulering: "Min målgruppe",
+            mennesker: "Menneskerne",
+            hoert: "Deres egne ord – hørt",
+            foreloebige: "Foreløbige bud på deres ord",
+            saetning: "Min sætning til dem",
+            vendeTilbage: "Det vil jeg vende tilbage til",
+            dato: "Senest gemt"
+        },
+        tom: "Kan skrives ind senere",
+        markeringSpoergsmaal: "Hvordan vil du markere din målgruppe? Uanset hvad du vælger, er den altid åben for justering. Du kan ændre den, hver gang du bliver klogere.",
+        brug: {
+            intro: "Sådan kan du bruge den:",
+            punkter: [
+                "<em>Når du skriver en tekst eller et opslag:</em> kig på din formulering og deres egne ord. Skriver du til dem?",
+                "<em>Når du skal beslutte noget:</em> hjælper det dem, du bedst kan hjælpe?",
+                "<em>Når du får hjælp af en anden</em> – en designer, en tekstforfatter eller et værktøj – giv dem din målgruppe, så de ved, hvem de skriver til."
+            ]
+        },
+        /*---- Markeringen vælger hun SELV. Intet er valgt på forhånd; koden ændrer den aldrig. Id'erne gemmes i `del03.markering` - ret kun teksterne ----*/
+        markeringer: [
+            { id: "afklaret", text: "Det er den målgruppe, jeg bruger nu", response: "Godt. Så er det den, du skriver til fra nu af – og du justerer, når du hører noget nyt." },
+            { id: "hypotese", text: "Det er et bud, jeg vil prøve af først", response: "Godt. Så ved du, at det er noget, du vil prøve af. Du kan ændre markeringen, når du har lyttet." }
+        ],
+        /*---- Lille mærke ved "afklaret", når hun kom ind ad eftersynet og har hørt dem sige det. Kun et forslag - det er ikke valgt ----*/
+        forslagMaerke: "Forslag",
+        gemKnap: "Gem i min brandguide",
+        gemt: "Gemt. De andre dele af din brandguide fylder du ud i de andre rum om branding – i den rækkefølge, du selv vil.",
+        ikkeGemt: "Det lykkedes ikke at gemme. Har du slået gemning i browseren fra, bliver din brandguide ikke gemt.",
+        answerKey: "markering",
+        nextButtonText: "Videre",
+        next: "6.2"
+    },
+    "6.2": {
+        id: "6.2", modul: 6, type: "biografiMaal",
+        heading: "To linjer til din biografi",
+        paragraphs: ["En lille ekstra øvelse, hvis du har lyst. Skriv en linje eller to om, hvem du især arbejder med – som du kunne forestille dig at skrive det på en \"Om mig\"-side. Beskriv dem som en gruppe, og skriv om situationen og hvad der sker hos dig – ikke om et resultat."],
+        feltLabel: "To linjer til min biografi",
+        startsaetning: "Jeg arbejder især med …",
+        medKnap: "Med i min biografi",
+        formuleringLabel: "Dit bud",
+        springOver: { tekst: "Spring over" },
+        nextButtonText: "Videre",
+        next: "6.3"
+    },
+    "6.3": {
+        id: "6.3", modul: 6, type: "videre",
+        heading: "Hvor går du hen nu?",
+        foerRum: "Dit bud på din målgruppe hænger sammen med de andre rum om branding:",
+        /*---- `kunHvisIkkeBesoegt`: vises kun, hvis hun ikke har været i Hvem er du ----*/
+        rum: [
+            { navn: "Sådan lyder din praksis", tekst: "her bliver deres egne ord en del af din stemme." },
+            { navn: "Din værdi og plads på markedet", tekst: "når du ved, hvem du taler til, bliver det lettere at sige, hvorfor de skal vælge dig." },
+            { navn: "Hvem er du som behandler?", tekst: "dine værdier og din brandpersonlighed kan gøre dit bud endnu skarpere.", kunHvisIkkeBesoegt: true }
+        ],
+        efterRum: [
+            "Og når du kommer til <strong>Det gode indhold</strong>, zoomer vi helt ind i midten af skiven.",
+            "Du vælger selv, hvor du vil hen – eller om du vil holde en pause først."
+        ],
+        ideBankLinje: "Du har {antal} ting i din idé-bank.",
+        nystartetLinje: "Når dine første klienter kommer, så læs dit bud igen. Det er der, du hører, om det holder.",
+        guideLine: "Din målgruppe er ikke et svar, du skal have rigtigt. Det er et bud, du bliver klogere på.",
+        guideAvatar: "Sophia",
+        nextButtonText: "Tilbage til Branding",
+        next: null /* motoren: saveAndFinish() */
     }
+};
+
+/*---- Vend tilbage — "Det har jeg hørt" (V.1). Ikke en boble i ruten: den åbnes, når hun kommer tilbage efter at være blevet færdig (vælg rum-sidens link "Opdatér med det, jeg har hørt", ?vend=tilbage). Se visVendTilbage() i motoren ----*/
+export const VEND_TILBAGE = {
+    id: "V.1", type: "vendTilbage",
+    heading: "Det har jeg hørt",
+    paragraphs: ["Velkommen tilbage. Hvad har du hørt, siden sidst? Skriv det, der går igen – de ord og vendinger, flere bruger, og det, der overraskede dig."],
+    oversigt: {
+        formulering: "Dit bud",
+        markering: "Din markering",
+        lytteNotat: "Det lytter du efter",
+        vendeTilbage: "Det ville du vende tilbage til",
+        fjern: "Fjern",
+        tidligere: "Det har du hørt før",
+        slet: "Slet"
+    },
+    markeringTekster: { afklaret: "Den målgruppe, jeg bruger nu", hypotese: "Et bud, jeg vil prøve af først" },
+    /*---- De to lister med korte kort (samme kort-felter som 2.2 og 3.3, højst KORT_MAKS tegn) ----*/
+    lister: [
+        { id: "moenstre", titel: "Det går igen" },
+        { id: "ord", titel: "Ord og vendinger, jeg har hørt" }
+    ],
+    maxPrListe: 5,
+    hjaelpelinje: "Korte ord og mønstre, der gælder for flere – ikke lange citater, ikke noget om en bestemt person, og ingen helbredsoplysninger.",
+    /*---- Id'erne bruges i motoren - ret kun teksterne ----*/
+    valg: [
+        { id: "holder", text: "Mit bud holder", response: "Godt. Nu har du noget, du har hørt, at holde dit bud op imod." },
+        { id: "juster", text: "Jeg vil justere mit bud", response: "Det er præcis sådan, det skal være. Et bud, der bliver justeret, er et bud, der bliver brugt." }
+    ],
+    formuleringLabel: "Mit bud på min målgruppe",
+    markeringLinje: "Din markering lige nu. Du kan ændre den, hvis du vil – ellers bliver den, som den er.",
+    gemKnap: "Gem",
+    ikkeGemt: "Det lykkedes ikke at gemme. Har du slået gemning i browseren fra, bliver det ikke gemt.",
+    tom: "Kan skrives ind senere"
 };

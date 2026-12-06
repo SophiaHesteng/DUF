@@ -2863,3 +2863,15 @@ h3.contrast-level--stor {
         display: block;
     }
 }
+
+/*---- Vælg rum-siden: et ekstra link under kortets knap (fx "Opdatér med det, jeg har hørt", js/vaelgRumBranding.js) ----*/
+.value-card-ekstra {
+    margin: 12px 0 0;
+    text-align: center;
+    font-size: 15px;
+
+    a {
+        color: colors.$textColor;
+        text-underline-offset: 3px;
+    }
+}

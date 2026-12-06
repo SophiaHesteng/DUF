@@ -27,7 +27,7 @@
  *   treOrd        - 2.5: ordliste med forslag, højst tre ord i alt
  *   haengerSammen - 2.7: retning og ord side om side, med "Justér et ord"
  *   ordLister     - 3.1, 3.6: to lister med egne ord-kort, der kan slettes og tilføjes
- *   ordValg       - 3.2, når målgruppens ord findes (ikke endnu): vælg blandt ord-chips
+ *   ordValg       - 3.2, når målgruppens ord findes (fra "Hvem kan du bedst hjælpe?"): vælg blandt ord-chips, delt i hørt og foreløbige
  *   fagsprog      - 3.3: ét valg med svar + et valgfrit felt + "Spring over"
  *   invitation    - 3.4: vælg et eksempel, ret sætningen, tjekliste med sælger-udtryk
  *   situationer   - 4.2: vælg to (eller én, efter "Jeg vil hellere nøjes med én")
@@ -627,9 +627,11 @@ export const BOBLER = {
                 "Tænk på de mennesker, du gerne vil hjælpe. Når de fortæller, hvad de slås med, hvilke ord tror du så, de bruger? Ikke fagets ord – deres. Det er et første bud, og det bliver skarpere, når du begynder at lytte til dem."
             ]
         },
-        /*---- Findes målgruppens egne ord (fra "Hvem kan du bedst hjælpe?", ikke bygget endnu), skifter motoren til denne udgave: hun vælger blandt ordene i stedet for at skrive dem. Se hentMaalgruppeOrd() i motoren ----*/
+        /*---- Findes målgruppens egne ord (fra "Hvem kan du bedst hjælpe?"), skifter motoren til denne udgave: hun vælger blandt ordene i stedet for at skrive dem, delt i to grupper. Se hentMaalgruppeOrd() i motoren ----*/
         medMaalgruppe: {
             type: "ordValg",
+            gruppeHoert: "Mine klienters ord",
+            gruppeForeloebige: "Foreløbige bud på mine kommende klienters ord",
             paragraphs: [
                 "Det her er de ord, du har hørt dine klienter bruge om det, de kommer med. Det er gode ord at have med i dine tekster – for så kan en ny klient genkende sig selv, når hun læser. Tryk på dem, du gerne vil bruge."
             ]
