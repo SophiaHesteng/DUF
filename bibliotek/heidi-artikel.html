@@ -3,153 +3,173 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hvordan får jeg min hjemmeside vist på Google?</title>
+    <title>Hvordan får jeg min hjemmeside vist på Google? | Din Ugentlige Fridag</title>
+
+    <!-- SEO: den korte tekst Google (og AI) viser under titlen i søgeresultatet. Maks ca. 155 tegn. -->
+    <meta name="description" content="Kend din målgruppe godt, fokuser på at skabe indhold der hjælper mennesker uden samtidig at blive overvældet af faglige formuleringer, der ikke giver mening (endnu)">
 
     <!-- Koblinger til CSS + JavaScript -->
-     <link rel="stylesheet" href="../css/style.css">
-     <script type="module" src="../js/app.js"></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <script type="module" src="../js/app.js"></script>
 
-     <!-- Skrifttyper -->
-      <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- Skrifttyper -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Nova+Flat&family=Outfit:wght@400&display=swap" rel="stylesheet">
 
     <!-- Font Awesome -->
-     <script src="https://kit.fontawesome.com/1cd7809a70.js" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/1cd7809a70.js" crossorigin="anonymous"></script>
 
+    <!-- Strukturerede data (princip 8 + E-E-A-T):
+         fortæller maskinerne, at det er en artikel, hvem der har skrevet den,
+         og hvilke artikler i clusteret den hænger sammen med.
+         -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Hvordan får jeg min hjemmeside vist på Google?",
+        "inLanguage": "da",
+        "datePublished": "2026-12-18",
+        "author": {
+            "@type": "Person",
+            "name": "Heidi Kristoffersen",
+            "jobTitle": "Alternativ behandler og medstifter af Din Ugentlige Fridag",
+            "sameAs": ["https://www.linkedin.com/in/heidi-desire-kristoffersen/"]
+        },
+        "publisher": {
+            "@type": "Organization",
+            "name": "Din Ugentlige Fridag",
+            "url": "https://din-uf.dk"
+        },
+        "hasPart": [
+            { "@type": "Article", "url": "https://din-uf.dk/bibliotek/hvem-skal-jeg-hjaelpe.html" },
+            { "@type": "Article", "url": "https://din-uf.dk/bibliotek/titel-som-behandler.html" },
+            { "@type": "Article", "url": "https://din-uf.dk/bibliotek/hjemmeside-ikke-set-af-google.html" }
+        ]
+    }
+    </script>
+    <!-- Artikel-finpudsning. Kan flyttes til css/_components.scss under "Artikel" senere. -->
+    <style>
+        .section-body h3 {
+            font-family: "Manrope", sans-serif;
+            font-weight: 600;
+            font-size: 18px;
+            margin: 32px 0 8px;
+        }
+        .section-body h3 + p { margin-top: 0; }
+        .article-figure { margin: 24px 0; }
+        .article-figure img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(15, 32, 27, 0.3);
+        }
+    </style>
 </head>
 <body>
     <header id="site-header"></header>
 
-
     <main>
         <section class="section">
-            <h1 class="section-heading">Find inspiration &amp; ny viden</h1>
-            <p class="section-subheading">Tag en bog ned fra hylden</p>
-            <div class="section-body">
-                <p>Fordyb dig i vores mange artikler, guides eller refleksioner, du finder her i DUF Biblioteket</p>
+            <h1 class="section-heading">Hvordan får jeg min hjemmeside vist på Google?</h1>
+
+            <div class="article-meta">
+                <span>Artikel → læsetid 6 min</span>
+                <span>Af <a href="https://www.linkedin.com/in/heidi-desire-kristoffersen/" target="_blank" rel="noopener author">Heidi Kristoffersen</a></span>
+                <a href="../library.html">Tilbage til biblioteket</a>
             </div>
-            <img class="section-illustration" src="../img/library-hero.png" alt="">
+
+            <img class="section-illustration" src="../img/article-hero.png" alt="">
+
+            <p class="section-subheading">Grundlæggende skal du kende din målgruppe rigtigt godt, fokusere på at skabe indhold der tilgodeser og hjælper din målgruppe og samtidig forsøge at undgå at blive forvirret af tekniske begreber der er skrevet til søgemaskiner.</p>
+
+            <div class="section-body">
+<p>Inden du kaster dig ud i at betale for store salgskurser, ansætte en markedsføringsekspert eller ligge søvnløs over følelsen af at være gemt i det store digitale ocean, så læs med her. Her er 3 trin til at øge sandsynligheden for at dine kommende kunder kan finde dig og din hjemmeside, når de googler.</p>
+            </div>
         </section>
 
-        <!-- TODO: der findes endnu ikke enkeltsider for artikler eller kategori-oversigter ("Alle") - links er placeholders -->
         <section class="section">
-            <div class="library-row">
-                <div class="library-row-header">
-                    <h2 class="library-row-heading">Kom godt i gang</h2>
-                    <a href="#" class="library-row-all">Alle →</a>
-                </div>
-                <div class="library-shelf library-shelf--core">
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Du behøver ikke have styr på alting for at komme i gang</p>
-                        <p class="book-card-time">Tidsforbrug:<br>2-3 min</p>
-                        <img class="book-card-badge" src="../img/badge-read.png" alt="Læs">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Hvorfor de fleste går i stå, før de får deres første klient</p>
-                        <p class="book-card-time">Tidsforbrug:<br>2-3 min</p>
-                        <img class="book-card-badge" src="../img/badge-read.png" alt="Læs">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">De første fem skridt mod din egen praksis</p>
-                        <p class="book-card-time">Tidsforbrug:<br>13-15 min</p>
-                        <img class="book-card-badge" src="../img/badge-saved.png" alt="Gem">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Hvad holder dig egentlig tilbage?</p>
-                        <p class="book-card-time">Tidsforbrug:<br>5-10 min</p>
-                        <img class="book-card-badge" src="../img/badge-default.png" alt="Prøv">
-                    </a>
+            <div class="panel">
+                <h2 class="section-subheading">Hvilken betydning har Google for din hjemmesides synlighed?</h2>
+                <div class="section-body">
+<p>Der er forskel på at blive set af Google og på at blive placeret i søgeresultaterne. Når du har lavet din hjemmeside, kan du fortælle Google at den eksisterer ved at registrere den i <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Google Search Console</a>. Din side kan også blive opdaget ved at andre sider linker til dig. Googles små automatiserede robotter (de kaldes crawlers) gennemgår sidens indhold. De følger links, læser sidernes indhold og forsøger at forstå hvad de handler om. Herefter vil Google vurdere om siderne skal optages i søgemaskinens indeks. Det kaldes indeksering.</p>
+<p>Hvis du har en hjemmeside allerede, kan du se om din side er blevet indekseret og hvilke sider der er med i indekseringen.</p>
+<p>Sådan gør du: i stedet for at skrive din hjemmesides adresse i Googles søgefelt, skriver du <code>site:dinhjemmesidesnavn.dk</code>.</p>
+<figure class="article-figure">
+<img src="site-din-uf-search-console.png" alt="Google-søgning på site:din-uf.dk, der viser hvilke af hjemmesidens sider Google har indekseret">
+</figure>
+<p>Her kan du se resultaterne for din-uf.dk. TIP: har du ikke en hjemmeside endnu, kan du stadig læse med. Du kan evt. teste på en andens side end din egen.<br />
+<br />
+Du må endelig ikke lade dig slå ud af hvis der er 0 resultater. Det er ret normalt ved nye eller små hjemmesider, da processen med at få Googles robotter til at se, læse og forstå hele din hjemmeside, kan strække sig over både dage og uger.</p>
+<h3>Placering i søgeresultater</h3>
+<p>Når en bruger af Google søger på noget, som din hjemmeside kan være svaret på, taler vi om at blive placeret i søgeresultaterne. Googles søgemaskine har ét enkelt formål, og det er at finde de bedst mulige resultater ud fra det, der er søgt efter. Og hvis du netop giver det svar, brugeren har søgt på, vil Google vurdere at her var et potentielt godt match, hvilket betyder at den sagtens kan sende flere brugere i din retning.</p>
                 </div>
             </div>
+        </section>
 
-            <div class="library-row">
-                <div class="library-row-header">
-                    <h2 class="library-row-heading">Sådan styrker du dit udtryk</h2>
-                    <a href="#" class="library-row-all">Alle →</a>
-                </div>
-                <div class="library-shelf library-shelf--visual">
-                    <a href="../artikel-flot-logo.html" class="book-card">
-                        <p class="book-card-title">Hvorfor et flot logo ikke skaber en stærk virksomhed</p>
-                        <p class="book-card-time">Tidsforbrug:<br>2-3 min</p>
-                        <img class="book-card-badge" src="../img/badge-read.png" alt="Læs">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">7 visuelle fejl der gør din hjemmeside svær at bruge</p>
-                        <p class="book-card-time">Tidsforbrug:<br>5-7 min</p>
-                        <img class="book-card-badge" src="../img/badge-saved.png" alt="Gem">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Sådan skaber du et roligt og troværdigt visuelt udtryk</p>
-                        <p class="book-card-time">Tidsforbrug:<br>10-12 min</p>
-                        <img class="book-card-badge" src="../img/badge-default.png" alt="Prøv">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Ser din visuelle stil ud som den, du gerne vil være?</p>
-                        <p class="book-card-time">Tidsforbrug:<br>2-3 min</p>
-                        <img class="book-card-badge" src="../img/badge-read.png" alt="Læs">
-                    </a>
+        <section class="section">
+            <div class="panel">
+                <h2 class="section-subheading">Trin 1 - Kender du din målgruppe rigtig godt?</h2>
+                <div class="section-body">
+<p>Hvilke spørgsmål stiller dine kunder dig når du møder dem i dine behandlinger? Ved at lægge mærke til hvad de er optaget af, kan du lettere spore dig ind på hvad de kunne finde på at gå hjem og google.</p>
+<p>Du kan også være ny i branchen eller ikke helt have besluttet dig for en målgruppe endnu. Uden en klar målgruppe kommer mange til at skabe indhold der forsøger at ramme for mange og kommer til at fremstå generisk. Vil du starte med at finde din målgruppe, så kan du med fordel læse <a href="hvem-skal-jeg-hjaelpe.html">Hvem skal jeg fokusere på at hjælpe?</a></p>
+<p>Når du ved hvad dine nuværende kunder googler, kan du hurtigere skabe indhold, som andre i din målgruppe ville kunne finde interessant.</p>
+<h3>Du kan også bruge Google selv</h3>
+<p>Når du skriver i søgefeltet, kommer Google selv med forslag til andre søgninger, hvilket kan give inspiration til for eksempel en guide eller måske et nyt produkt. Her kan du finde inspiration til hvad din målgruppe ellers kunne være optaget af.</p>
+<p>Google prioriterer indhold der er <a href="https://developers.google.com/search/docs/fundamentals/creating-helpful-content" target="_blank" rel="noopener">skrevet til og for mennesker</a> først og fremmest. Brug derfor gerne dit eget naturlige sprog uden at bruge fagsprog som din målgruppe ikke kender til.</p>
                 </div>
             </div>
+        </section>
 
-            <div class="library-row">
-                <div class="library-row-header">
-                    <h2 class="library-row-heading">Dine produkter &amp; ydelser</h2>
-                    <a href="#" class="library-row-all">Alle →</a>
-                </div>
-                <div class="library-shelf library-shelf--product">
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Dit produkt er mere end det, du sælger</p>
-                        <p class="book-card-time">Tidsforbrug:<br>2-3 min</p>
-                        <img class="book-card-badge" src="../img/badge-read.png" alt="Læs">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Sådan bygger du et forløb, der skaber værdi</p>
-                        <p class="book-card-time">Tidsforbrug:<br>20-30 min</p>
-                        <img class="book-card-badge" src="../img/badge-saved.png" alt="Gem">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Hvilken forandring ønsker du egentlig at skabe?</p>
-                        <p class="book-card-time">Tidsforbrug:<br>5-7 min</p>
-                        <img class="book-card-badge" src="../img/badge-default.png" alt="Prøv">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Hvorfor "lidt af det hele" sjældent hjælper nogen</p>
-                        <p class="book-card-time">Tidsforbrug:<br>2-3 min</p>
-                        <img class="book-card-badge" src="../img/badge-read.png" alt="Læs">
-                    </a>
+        <section class="section">
+            <div class="panel">
+                <h2 class="section-subheading">Trin 2 - Brug din faglighed til at vise vejen fra problem til løsning</h2>
+                <div class="section-body">
+<p>I jagten på det bedst mulige svar vurderer Google blandt andet ud fra faktorer som E-E-A-T. Det står for Experience (erfaring), Expertise (faglighed), Authoritativeness (omdømme), Trustworthiness (troværdighed).</p>
+<p>Du kan fortælle om dine erfaringer på en blog, mens din uddannelsesbaggrund ville passe fint på din om-mig-side. Metoder du bruger, som beskrives tydeligt for både læser og maskine, vil også komme med i betragtningen. Google kan ikke tjekke hverken din erfaring eller din baggrund, og vil derfor lede efter det på din side. Læs evt. denne artikel, <a href="titel-som-behandler.html">Er det nok at have en titel som zoneterapeut eller clairvoyant?</a>, hvor vi går mere i dybden med din faglige profil.</p>
+<p>Andre mennesker, som linker til din side, fortæller Google en del om hvordan dit omdømme er. Anbefalinger fra andre anses som en blåstempling, der tæller op i Googles samlede vurdering.</p>
+<h3>Vigtigst er dog troværdigheden</h3>
+<p>Her skal du vise at du er dig, at du er et ægte menneske, hvilket kan gøres ved hjælp af billeder af dig, billeder fra din klinik og med eksempler på oplevelser fra dine kunder.</p>
+<p>Der findes en række emner, fx helbred og økonomi, hvor Google har skærpet fokus på E-E-A-T, som de omtaler Your Money or Your Life. Det betyder at Google er ekstra opmærksomme på at indholdet ikke er skadeligt for læseren, hvilket gør fokuset på din faglighed særligt vigtigt. I forhold til sundhed og helbred er det for eksempel vigtigt at du ikke lover helbredelse, men bruger formuleringer som ”kan lindre” i stedet for at ”helbrede”, ”supplere” fremfor ”erstatte”.</p>
                 </div>
             </div>
+        </section>
 
-            <img class="sticker" src="../img/sticker-team.png" alt="">
-           
-            <div class="library-row">
-                <div class="library-row-header">
-                    <h2 class="library-row-heading">Bliv tydelig</h2>
-                    <a href="#" class="library-row-all">Alle →</a>
+        <section class="section">
+            <div class="panel">
+                <h2 class="section-subheading">Trin 3 – Sådan gør du din side let at læse for både mennesker og Google</h2>
+                <div class="section-body">
+<p>Inddel din tekst i afsnit. Det lyder simpelt, men mange kommer til at lave for store klumper af tekst som på en skærm kan føles lidt uoverskueligt at læse. Der er forskel på at læse i en fysisk bog og på en skærm, hvor meget tekst blot bliver skimmet igennem.</p>
+<p>Giver du tilmed dine afsnit sigende overskrifter, gør du det derfor både visuelt overskueligt for læseren og struktureret så søgemaskinerne hurtigt kan aflæse hvad der er hvad.</p>
+<h3>Billeder og links fortæller din historie på hver sin måde</h3>
+<p>Når du har billeder på din side, vil en alt-tekst fortælle skærmlæsere (som svagtseende benytter sig af) hvad billedet viser. Søgemaskiner bruger alt-tekster til at afkode hvad der er på billedet.</p>
+<p>Links der linker mellem dine egne sider, fortæller både læsere og søgemaskiner at der er en forbindelse mellem indholdet på siderne, hvilket giver en oplevelse af sammenhæng.</p>
+<p>Afsnit med overskrifter, alt-tekster og links giver søgemaskinerne en klar struktur at følge. Der er råd at hente hvis Google stadig ikke kan læse din side. <a href="hjemmeside-ikke-set-af-google.html">Hvorfor bliver min hjemmeside ikke set af Google?</a></p>
                 </div>
-                <div class="library-shelf library-shelf--branding">
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Byg et brand, der føles som dig</p>
-                        <p class="book-card-time">Tidsforbrug:<br>17-19 min</p>
-                        <img class="book-card-badge" src="../img/badge-default.png" alt="Prøv">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Hvordan vil du gerne huskes?</p>
-                        <p class="book-card-time">Tidsforbrug:<br>10-15 min</p>
-                        <img class="book-card-badge" src="../img/badge-saved.png" alt="Gem">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Branding handler ikke om farver og logoer</p>
-                        <p class="book-card-time">Tidsforbrug:<br>2-3 min</p>
-                        <img class="book-card-badge" src="../img/badge-read.png" alt="Læs">
-                    </a>
-                    <a href="#" class="book-card">
-                        <p class="book-card-title">Hvorfor mennesker husker følelsen – ikke designet</p>
-                        <p class="book-card-time">Tidsforbrug:<br>2-3 min</p>
-                        <img class="book-card-badge" src="../img/badge-read.png" alt="Læs">
-                    </a>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="panel">
+                <h2 class="section-subheading">Kort fortalt</h2>
+                <div class="section-body">
+<p>For at hjælpe dine kunder med at finde vej til dig, ved hjælp af Google, kan du starte med at lære din målgruppe bedre at kende ved at bide mærke i hvad der optager dem. Du kan vise din faglighed frem på din om-mig-side med billeder, så det er tydeligt at der står et menneske bag skærmen. Med korte afsnit, tydelige overskrifter, alt-tekster og links gør du læsningen langt lettere for både mennesker og søgemaskiner.</p>
+<p>Men husk at det tager tid at bygge op. Brug tiden, det tager at skabe kvalitetsindhold som både Google og dine kunder værdsætter.</p>
+<h3>Start i dag</h3>
+<p>Når tiden flyver afsted og du bare har tid til at gøre én ting, så sørg for at din om-mig-side har et billede af dig. Du kan helt naturligt lade din titel indgå i beskrivelsen af billedet.</p>
                 </div>
+            </div>
+        </section>
+
+        <img class="sticker" src="../img/sticker-emne.png" alt="">
+
+        <section class="section">
+            <h2 class="section-heading">Klar til næste skridt?</h2>
+            <img class="article-next-step-icon" src="../img/article-next-step-icon.png" alt="">
+            <div class="section-cta">
+                <a href="../hjemmeside.html" class="btn btn--regular btn--solid-orange">Gå til Hjemmeside</a>
             </div>
         </section>
 
@@ -161,16 +181,8 @@
                     <p>Prøv Spørgehjørnet, hvis du leder efter et hurtigt svar.</p>
                 </div>
                 <div class="section-cta">
-                    <a href="faq.html" class="btn btn--regular btn--solid-green">Gå til Spørgehjørnet</a>
+                    <a href="../faq.html" class="btn btn--regular btn--solid-green">Gå til Spørgehjørnet</a>
                 </div>
-            </div>
-        </section>
-
-        <section class="section">
-            <h2 class="section-heading">Er du klar?</h2>
-            <p class="section-subheading">Gå direkte til Receptionen og find dit næste emne.</p>
-            <div class="section-cta">
-                <a href="receptionen.html" class="btn btn--slim btn--solid-orange">Start her - i Receptionen</a>
             </div>
         </section>
     </main>
