@@ -1,0 +1,83 @@
+/* FORDYBELSESPROJEKT – kun til præsentationen. Slet hele mappen /fordybelse efter bedømmelsen. */
+
+/* Den sorte kasse rundt om det, der opfylder princippet */
+.princip-markering {
+    outline: 3px solid #000;
+    outline-offset: 6px;
+    border-radius: 6px;
+    transition: outline-color 0.2s;
+}
+
+/* Knappen, der åbner menuen */
+.princip-knap {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1000;
+    font-family: "Manrope", sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 12px 18px;
+    border: 2px solid #000;
+    border-radius: 999px;
+    background: #fff;
+    color: #000;
+    cursor: pointer;
+}
+
+/* Selve menuen */
+.princip-menu {
+    position: fixed;
+    left: 16px;
+    bottom: 72px;
+    z-index: 1000;
+    width: min(300px, calc(100vw - 32px));
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+    font-family: "Manrope", sans-serif;
+    background: #fff;
+    border: 2px solid #000;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.princip-menu[hidden] { display: none; }
+
+.princip-menu h2 {
+    font-size: 16px;
+    margin: 0 0 12px;
+}
+
+.princip-menu ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.princip-menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 10px;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+}
+.princip-menu button:hover { border-color: #000; }
+.princip-menu button[aria-pressed="true"] {
+    background: #000;
+    color: #fff;
+}
+
+/* Forklaringen under det valgte princip */
+.princip-forklaring {
+    font-size: 13px;
+    line-height: 1.4;
+    margin: 4px 10px 12px;
+    padding-left: 10px;
+    border-left: 3px solid #000;
+}
